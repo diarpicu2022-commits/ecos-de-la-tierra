@@ -29,6 +29,8 @@ var options := OptionsPanel.new()
 var _state: Node = null
 var _font: Font = null
 var _tween: Tween = null
+## Retratos ya cargados: lo que se pinta tiene que seguir vivo tras `_draw`.
+var _faces := {}
 
 
 func _ready() -> void:
@@ -279,8 +281,10 @@ func _draw_party() -> void:
 	var x := BODY.position.x + 206
 	var path: String = PORTRAITS + str(who.display_name).to_lower() + ".png"
 	TvFrame.draw(self, TvFrame.PORTRAIT, Rect2(x, BODY.position.y, 52, 56))
-	if ResourceLoader.exists(path):
-		draw_texture(load(path), Vector2(x + 6, BODY.position.y + 6))
+	if not _faces.has(path) and ResourceLoader.exists(path):
+		_faces[path] = load(path)
+	if _faces.has(path):
+		draw_texture(_faces[path], Vector2(x + 6, BODY.position.y + 6))
 	_text(Vector2(x + 62, BODY.position.y + 12), who.display_name)
 	_bars(who, Vector2(x + 62, BODY.position.y + 22), 110)
 	var y := _paragraph(Vector2(x, BODY.position.y + 76), who.specialty, 336)
@@ -312,7 +316,7 @@ func _draw_bag() -> void:
 		var at := BODY.position + Vector2(4, 12 + 18 * i)
 		_marker(at, 230, i == focused)
 		_text(at + Vector2(14, 0), items[i].display_name)
-		_text(at + Vector2(196, 0), "× %d" % _state.bag.get_amount(items[i]))
+		_text(at + Vector2(196, 0), "x %d" % _state.bag.get_amount(items[i]))
 	var x := BODY.position.x + 256
 	var y := _paragraph(Vector2(x, BODY.position.y + 12), items[focused].description, 284)
 	if not picking:

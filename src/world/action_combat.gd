@@ -571,7 +571,7 @@ func _cause_hint() -> String:
 				var presses := party.size() - ahead if back else ahead
 				var key := GameOptions.key_label("hero_prev" if back else "hero_next")
 				if presses > 1:
-					key += " × %d" % presses
+					key += " x %d" % presses
 				return "Cambia a %s [%s] y usa %s." % [c.display_name, key, s.display_name]
 	return "Nadie del grupo conoce todavía su contramedida."
 
@@ -744,7 +744,7 @@ func _tick_support() -> void:
 		for s in c.get_eco_skills():
 			if s.ally_healing <= 0 or not c.has_energy(s.energy_cost):
 				continue
-			var tune: float = 0.5 if GameOptions.calm_combat else sync
+			var tune: float = maxf(sync, 0.8) if GameOptions.calm_combat else sync
 			_support_wait = _frames(lerpf(FightRules.SUPPORT_SLOW, FightRules.SUPPORT_FAST, tune))
 			if tune < 0.3 and _turn % 2 == 0:
 				toast.emit(PackedStringArray(["%s duda: el grupo va sin rumbo." % c.display_name,

@@ -12,11 +12,11 @@ signal finished
 ## Lugar del paseo: casilla de salida, casilla de llegada y su panel.
 const TOUR := [
 	{"zone": "valdehoja", "from": [40, 20], "to": [66, 24], "lines": ["Ecos de la Tierra", "Un proyecto de Diseño de Interfaces de Software"]},
-	{"zone": "broken_coast", "from": [100, 18], "to": [70, 24], "lines": ["Dirección, diseño y desarrollo", "Diego Armando Pinta Cuasquen"]},
-	{"zone": "tar_basin", "from": [40, 24], "to": [64, 40], "lines": ["Desarrollo e integración", "Juan José Rueda"]},
-	{"zone": "withered_plain", "from": [24, 14], "to": [52, 20], "lines": ["Personajes y monstruos", "Generados con PixelLab desde el sistema Tierra Viva", "Mundo e interfaz hechos en código por el equipo"]},
-	{"zone": "waning_peak", "from": [70, 22], "to": [50, 40], "lines": ["Fuente Brote, música y sonido", "Hechos en código por el equipo", "Motor: Godot 4.7.2"]},
-	{"zone": "greed_crypt", "from": [40, 74], "to": [40, 54], "lines": ["Gracias por devolverle el color a Solmira"]},
+	{"zone": "broken_coast", "from": [64, 27], "to": [48, 29], "lines": ["Dirección, diseño y desarrollo", "Diego Armando Pinta Cuasquen"]},
+	{"zone": "tar_basin", "from": [60, 45], "to": [44, 47], "lines": ["Desarrollo e integración", "Juan José Rueda"]},
+	{"zone": "withered_plain", "from": [66, 28], "to": [80, 31], "lines": ["Personajes y monstruos", "Generados con PixelLab desde el sistema Tierra Viva", "Mundo e interfaz hechos en código por el equipo"]},
+	{"zone": "waning_peak", "from": [46, 47], "to": [60, 57], "lines": ["Fuente Brote, música y sonido", "Hechos en código por el equipo", "Motor: Godot 4.7.2"]},
+	{"zone": "greed_crypt", "from": [40, 67], "to": [40, 56], "lines": ["Gracias por devolverle el color a Solmira"]},
 ]
 const SECONDS := 7.0
 const HOME_CELL := Vector2i(66, 27)

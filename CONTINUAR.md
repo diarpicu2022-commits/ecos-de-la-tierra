@@ -1,4 +1,23 @@
-# Continuar Ecos de la Tierra: turno de noche
+# Continuar Ecos de la Tierra
+
+## Aquí quedamos (2026-12-30)
+
+El juego se puede jugar completo. Lo que sigue, en orden:
+
+1. Que Diego lo juegue y responda las preguntas de
+   `docs/ux/anexos/2026-12-30-juego-completo.md`.
+2. Fusionar el PR de `feature/juego-completo` hacia `master`.
+3. Exportar el `.exe`. Hacen falta las plantillas de exportación de Godot 4.7.2.
+4. Probarlo con dos o tres personas que no lo conozcan.
+
+Para comprobarlo todo, `verify_story` juega la partida entera sola. Se corre así, con
+`aliado`, `retirada` o `enemigo` al final:
+
+`godot --headless --fixed-fps 60 --path . res://tools/verify_story.tscn -- aliado`
+
+Lo de abajo es el encargo del turno de noche del 2026-11-04 y queda como registro.
+
+# Turno de noche del 2026-11-04
 
 Escrito el 2026-11-04 a las 00:20. Diego cambia de cuenta de Claude y quiere que el trabajo siga solo toda la noche, sesión tras sesión. Si estás leyendo esto al empezar una sesión, este archivo es tu encargo.
 

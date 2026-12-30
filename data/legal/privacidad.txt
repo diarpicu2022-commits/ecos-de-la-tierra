@@ -1,4 +1,5 @@
 El juego no recoge datos de nadie. No pide cuenta, no usa internet
-y no lleva analítica ni publicidad. Esta versión no guarda la partida.
-Godot solo escribe registros técnicos en tu equipo, en la carpeta
-AppData de Godot, dentro de «Ecos de la Tierra». Nada sale de ahí.
+y no lleva analítica ni publicidad.
+Guarda dos archivos en tu equipo: tu partida y tus opciones. Están en
+la carpeta AppData de Godot, dentro de «Ecos de la Tierra», y nada
+sale de ahí. En Opciones puedes borrar la partida guardada.

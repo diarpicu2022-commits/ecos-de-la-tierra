@@ -1,6 +1,6 @@
 # Plan de trabajo — *Ecos de la Tierra*
 
-Última actualización: 2026-11-04 (combate: al caer Ilan, Bruma sigue por su cuenta y «FUERA» ya no se adelanta)
+Última actualización: 2026-12-30 (el juego se puede jugar completo, de Valdehoja al final)
 
 **Este archivo se lee primero al abrir una sesión nueva.** Dice qué está hecho,
 qué toca ahora y qué decisiones ya están tomadas, para no volver a discutirlas
@@ -41,6 +41,16 @@ válidos:
 ---
 
 ## Punto de retome
+
+> **2026-12-30. El juego está completo de principio a fin** (rama `feature/juego-completo`).
+> Diego pidió terminarlo todo de una vez, así que las partes 6 a 12 se hicieron juntas. Hay seis
+> regiones con su puzzle y su jefe, cinco decisiones con Rasgo, tres finales, cuaderno, opciones,
+> guardado y créditos. El contrato, las medidas y las **preguntas para Diego** están en
+> `docs/ux/anexos/2026-12-30-juego-completo.md`.
+>
+> Falta probarlo con personas, oír la música nueva, decidir el arte definitivo de Rasgo y
+> exportar el `.exe` nuevo. Lo que sigue abajo es historia del proyecto.
+>
 
 > **2026-11-03. Reparto del trabajo entre Juan José y Diego: §3.2 de la guía.**
 >

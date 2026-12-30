@@ -64,7 +64,7 @@ func _build() -> void:
 func value_of(row: String) -> String:
 	if in_keys:
 		if row == waiting:
-			return "Pulsa una tecla…"
+			return "Pulsa una tecla..."
 		return GameOptions.key_label(row) if GameOptions.KEYS.has(row) else ""
 	match row:
 		"Texto": return GameOptions.TEXT_SPEEDS[GameOptions.text_speed]

@@ -288,7 +288,7 @@ func after_dialogue(id: String) -> void:
 	for gift in data["gifts"].get(id, []):
 		if not state.flag("gift_" + id):
 			state.add_item(gift[0], int(gift[1]))
-			got.append("Recibes %s × %d." % [gift[0], int(gift[1])])
+			got.append("Recibes %s x %d." % [gift[0], int(gift[1])])
 	if not got.is_empty():
 		if id == "yara_llamada":
 			got.append("%s abre el cuaderno de campo." % GameOptions.key_label("notebook"))

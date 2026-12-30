@@ -61,8 +61,8 @@ func _ready() -> void:
 		and not flow.world.body.visible and not flow.world.body.input_enabled)
 	_check("el fondo es Valdehoja real", flow.world.zone_id == "valdehoja")
 	_check("el menú lleva «Créditos»", "Créditos" in TitleScreen.ENTRIES)
-	_check("sin «Continuar» ni «Opciones», que no existen todavía",
-		not "Continuar" in TitleScreen.ENTRIES and not "Opciones" in TitleScreen.ENTRIES)
+	_check("sin historia no hay «Continuar», y «Opciones» está",
+		not "Continuar" in t.entries and "Opciones" in t.entries)
 	_check("dice «Partida nueva»", t.status_text() == "Partida nueva")
 	var img := await _shot("nueva")
 	if img != null:
@@ -77,7 +77,7 @@ func _ready() -> void:
 			white > 500 and ratio >= 7.0)
 
 	var font: Font = load(DesignTokens.FONT_PATH)
-	for k in [1, 2]:
+	for k in [2, 3]:
 		t.focused = k
 		var entry: String = TitleScreen.ENTRIES[k]
 		print("\n" + entry)
