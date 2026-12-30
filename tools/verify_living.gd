@@ -21,6 +21,11 @@ var falls := 0
 var least := 99
 var path: Array = []
 var was := ""
+var fight := 0
+var hidden := 0
+var starved := 0
+var fed := 0
+var feeding := false
 
 
 func check(text: String, good: bool) -> void:
@@ -41,6 +46,7 @@ func _ready() -> void:
 	seed(7)
 	world = load("res://scenes/living_forest.tscn").instantiate()
 	world.bot = _hands
+	print("  semilla fija, sin partida guardada")
 	add_child(world)
 
 
@@ -85,8 +91,10 @@ func _hands() -> Dictionary:
 	for f: Node2D in world._targets():
 		if f.position.distance_to(hero.position) < (400.0 if f == world.boss else 200.0) and (foe == null or f.position.distance_to(hero.position) < foe.position.distance_to(hero.position)):
 			foe = f
-	if world.stage == "walk":
+	if world.stage == "walk" or world.mark == 2 and not world.met:
 		foe = null
+	if world.boss.state in ["home", "feed"]:
+		return _cut_lines()
 	if foe:
 		var to := foe.position - hero.position
 		var danger: bool = foe.state in ["leap", "rush", "jump"] or (foe.state in ["raise", "warn", "brace"] and foe.clock > 0.3)
@@ -113,10 +121,58 @@ func _hands() -> Dictionary:
 		goal = Vector2(18.6, 24.2) * 32.0
 		if world.foes.size() <= 3:
 			goal = Vector2(18.5, 15.2) * 32.0
+		if world.foes.size() <= 3 and not world.met:
+			goal = world.soldier.position + Vector2(-26, 8)
 		if world.foes.is_empty():
 			goal = Vector2(36, 13.5) * 32.0
+			if world.mark < 5:
+				return _cave_hands()
+			if world.cave.inside(hero.position):
+				goal = world.cave.IN_EAST + Vector2(0, 26)
+				if hero.position.distance_to(goal) < 34.0:
+					out.move = Vector2.DOWN
+					return out
 	out.move = _route(goal).normalized()
 	return out
+
+
+func _go_dig(c: Vector2i, side: int) -> Dictionary:
+	var stand := LivingLitter.center(c + Vector2i(side, 0))
+	var d := stand - world.hero.position
+	if d.length() > 7.0:
+		return {"move": _route(stand).normalized() if d.length() > 22.0 else d.normalized() * minf(1.0, d.length() / 14.0)}
+	if signf(world.hero.face.x) != -side or absf(world.hero.face.y) > 0.4:
+		return {"move": Vector2(-side, 0)}
+	return {"move": Vector2.ZERO, "tool": tap % 8 == 0}
+
+
+func _cave_hands() -> Dictionary:
+	var hero := world.hero
+	var cave := world.cave
+	if not cave.inside(hero.position):
+		if hero.position.distance_to(cave.DOOR_WEST) < 20.0 or hero.position.y < 312.0 and absf(hero.position.x - 144.0) < 16.0:
+			return {"move": Vector2.UP}
+		return {"move": _route(cave.DOOR_WEST).normalized()}
+	if cave.state == "new":
+		return {"move": _route(cave.chest.position + Vector2(0, 22)).normalized()}
+	if cave.plug.visible:
+		return _go_dig(Vector2i(12, 6 + cave.off), -1)
+	if cave.state == "hoe":
+		return {"move": _route(cave.at(17.5, 7.5)).normalized()}
+	if cave.state in ["ready", "lit"]:
+		# La primera vez deja un camino abierto, para comprobar que perder también funciona.
+		for c: Vector2i in world.litter.goals.slice(0, 2 if cave.tries == 0 else 3):
+			if world.litter.cells[c].s == "leaf":
+				return _go_dig(c, -1)
+	return {"move": Vector2.ZERO}
+
+
+func _cut_lines() -> Dictionary:
+	if world.boss.state == "feed" and world.boss.meals == 2:
+		for c: Vector2i in world.litter.goals:
+			if world.litter.cells.has(c) and world.litter.cells[c].s == "leaf":
+				return _go_dig(c, -1 if c.x < 39 else 1)
+	return {"move": Vector2.ZERO}
 
 
 func _physics_process(_dt: float) -> void:
@@ -135,6 +191,20 @@ func _physics_process(_dt: float) -> void:
 		least = hero.hearts
 	if world.dark > 0.5 and frames % 60 == 0:
 		falls += 1
+	if world.stage == "boss" and not world.cinema:
+		fight += 1
+		hidden += int(world.covers(world.bruma.position))
+	if feeding and world.boss.state == "stuck":
+		starved += int(world.boss.rest > 0.0)
+		fed += int(world.boss.rest == 0.0)
+	feeding = world.boss.state == "feed"
+	if feeding and world.litter.burning() and world.boss.clock > 2.6: shot("jefe come %d" % world.boss.meals)
+	if world.boss.rest > 0.0 and world.boss.clock > 0.5: shot("jefe sin comida")
+	if world.cave.inside(hero.position) and world.dark < 0.1:
+		if world.cave.state == "new" and hero.position.y < world.cave.at(0, 14.8).y: shot("cueva entrada")
+		if hero.state == "dig" and hero.clock > 0.2 and world.cave.plug.visible: shot("cueva azada")
+		if world.cave.state == "lit" and world.cave.tries == 1 and world.cave.clock > 13.0: shot("cueva fuego")
+		if world.cave.state == "done" and world.hud.title_time > 1.0 and world.hud.title_time < 2.4: shot("cueva brote")
 	if frames == 60: shot("apertura")
 	if frames == 200: shot("cascada")
 	if world.talk.visible and world.talk.shown > 30:
@@ -173,6 +243,11 @@ func _finish() -> void:
 		await shot(spot[0])
 	check("se llega de la entrada al bosque sano en %.1f min" % (frames / 3600.0), true)
 	check("Ilan acelera poco a poco hasta %d px/s" % speeds.max(), speeds.max() > 100.0 and speeds.filter(func(v: float) -> bool: return v > 5.0 and v < 90.0).size() >= 3)
+	check("la primera vez el fuego llega al brote y se puede repetir, %d intento perdido" % world.cave.tries, world.cave.tries == 1)
+	check("la historia avanzó hasta la marca %d" % world.mark, world.mark == 7)
+	check("la Llama comió %d vez y se quedó sin comida %d" % [fed, starved], fed >= 1 and starved >= 1)
+	check("Bruma tapa a la Llama en %.1f %% de la pelea" % (100.0 * hidden / maxi(1, fight)), hidden * 50 < fight)
+	check("la decisión del soldado quedó guardada, habló %s, ayudó %s, elecciones %s" % [world.met, world.helped, world.talk.picks], world.met and world.helped)
 	check("el combo encadena %d golpes" % combo, combo == 3)
 	check("el golpe cargado gira", spun)
 	world.hero.position = Vector2(520, 560)

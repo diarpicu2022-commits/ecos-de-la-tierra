@@ -72,6 +72,13 @@ WHO = {
         "legs": ("legs/pants/male", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
+    "soldado": {"skin": "olive", "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "band"], "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male", skin("olive")),
+        "hair": ("hair/messy2/adult", ramp(HAIR, ["#260f10", "#4a201a", "#6e3222", "#8c4628", "#a85c34", "#c87c48"])),
+        "band": ("hat/headband/tied/adult", ramp(WHITE, ["#3a2e36", "#8a7a78", "#b8aaa0", "#d8ccb8", "#eee6d0", "#ffffff"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
     "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
         "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},

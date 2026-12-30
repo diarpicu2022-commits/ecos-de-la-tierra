@@ -19,6 +19,9 @@ var turn := 0
 var tired := false
 var tone := 0.0
 var from_jump := false
+var meals := 0  ## Veces que ya llamó a las hojas.
+var lit := false
+var rest := 0.0  ## Cansancio extra cuando se queda sin comida.
 var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_flame.json")).flame_boss
 
 
@@ -71,7 +74,10 @@ func tick(dt: float) -> void:
 			lift = absf(sin(phase * 4.0)) * 4.0
 			if to.length() < 34.0:
 				hero.damage(1, position)
-			if clock > (0.9 if angry() else 1.4):
+			if meals < 2 and life <= LIFE * (2 - meals) / 3:
+				meals += 1
+				_go("home")
+			elif clock > (0.9 if angry() else 1.4):
 				turn += 1
 				match turn % 3:
 					1:
@@ -82,6 +88,35 @@ func tick(dt: float) -> void:
 					_:
 						mark = hero.position
 						_go("brace")
+		"home":
+			var back := Vector2(1240, 408) - position
+			velocity = back.limit_length(1.0) * minf(110.0, back.length() * 6.0)
+			if back.length() < 6.0 or clock > 2.5:
+				lit = false
+				world.lay_feed(1 + meals)
+				world.sound("roar", 0.8)
+				world.hud.say("¡Está comiendo! Corta las hojas con %s" % GameOptions.key_label("eco"), 6.0)
+				_go("feed")
+		"feed":
+			velocity = Vector2.ZERO
+			if not lit and clock > 1.5:
+				lit = true
+				for c: Vector2i in world.feed_from:
+					world.litter.light(c)
+			elif lit and not world.litter.burning():
+				from_jump = false
+				if world.litter.eaten > 0:
+					life = mini(LIFE, life + 4 * world.litter.eaten)
+					world.fx.ring(position, 90, DesignTokens.EMBER_300, 0.5)
+					world.sound("fire", 0.8)
+					world.shake(5.0)
+				else:
+					rest = 2.2
+					world.sound("crit", 0.7)
+					world.fx.burst(position - Vector2(0, 40), [DesignTokens.ASH_200, Color("#5c5268")], 40, 120, 150, 3)
+					world.hud.say("Se quedó sin comida. ¡Ahora!", 3.0)
+				world.litter.cells.clear()
+				_go("stuck")
 		"raise":
 			velocity = Vector2.ZERO
 			squash = squash.lerp(Vector2(1.06, 0.95), 0.2)
@@ -145,8 +180,9 @@ func tick(dt: float) -> void:
 			velocity = Vector2.ZERO
 			tired = true
 			lift = 0.0
-			if clock > (1.1 if angry() else 1.6):
+			if clock > (1.1 if angry() else 1.6) + rest + (0.5 if GameOptions.calm_combat else 0.0):
 				tired = false
+				rest = 0.0
 				_go("stalk")
 		"kneel":
 			velocity = Vector2.ZERO
@@ -183,6 +219,12 @@ func _pose() -> void:
 		"inhale":
 			clip = "inhale"
 			f = mini(4, int(clock / 0.14))
+		"home":
+			clip = "walk"
+			f = int(phase * 12.0) % 8
+		"feed":
+			clip = "inhale"
+			f = 2 + int(clock * 7.0) % 3
 		"brace":
 			clip = "inhale"
 			f = 2 + int(clock * 12.0) % 3
@@ -206,6 +248,10 @@ func _pose() -> void:
 
 func strike(power: int, _push: Vector2) -> void:
 	if state in ["sleep", "kneel"]:
+		return
+	if state in ["home", "feed"]:
+		world.fx.burst(position - Vector2(0, 34), [DesignTokens.EMBER_300], 5, 90)
+		world.hud.say("El fuego la cubre mientras come. Corta las hojas con %s" % GameOptions.key_label("eco"), 3.0)
 		return
 	life = maxi(0, life - power * (2 if tired else 1))
 	flash = 1.0

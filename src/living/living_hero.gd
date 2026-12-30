@@ -12,6 +12,9 @@ const CHARGE_TIME := 0.5
 ## Cuadros dibujados de cada golpe: toma de impulso, golpe y recogida.
 const SWINGS := [["slash", [1, 2], [3, 4], [5, 4]], ["backslash", [0], [1, 2], [6, 9, 10]], ["halfslash", [0, 1], [2, 3], [4, 5]]]
 
+const STAFF: Texture2D = preload("res://assets/world/living/staff.png")
+const HOE: Texture2D = preload("res://assets/world/living/hoe.png")
+
 var world: LivingForest
 var sprite := LivingCast.new()
 var staff := Sprite2D.new()
@@ -39,7 +42,7 @@ var grip := 0
 
 func _ready() -> void:
 	sprite.setup("ilan")
-	staff.texture = load("res://assets/world/living/staff.png")
+	staff.texture = STAFF
 	staff.centered = false
 	staff.offset = Vector2(-4, -2)
 	staff.visible = false
@@ -76,6 +79,16 @@ func tick(dt: float, input: Vector2, pressed: Dictionary) -> void:
 				struck = true
 				world.hit(position, REACH + 18.0, Vector2.ZERO, TAU, 3, 220.0)
 			if clock > 0.30:
+				_go("free")
+		"dig":
+			velocity = velocity.lerp(Vector2.ZERO, dt * 14.0)
+			grip = mini(5, int(clock / 0.07))
+			sprite.pose("slash", grip)
+			if not struck and clock > 0.2:
+				struck = true
+				squash = Vector2(1.1, 0.9)
+				world.dig(position, face)
+			if clock > 0.42:
 				_go("free")
 		"dash":
 			sprite.pose("run", 3)
@@ -125,6 +138,11 @@ func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
 		face = input.normalized()
 	if pressed.get("attack", false):
 		_swing(0)
+		return
+	if pressed.get("tool", false) and world.mark >= 4:
+		held = 0.0
+		_go("dig")
+		world.sound("swing2", 0.8, -13.0)
 		return
 	if pressed.get("attack_held", false):
 		held += dt
@@ -240,7 +258,7 @@ func damage(amount: int, from: Vector2) -> void:
 	if safe > 0.0 or state in ["hop", "talk"]:
 		return
 	hearts = maxi(0, hearts - amount)
-	safe = 1.1
+	safe = 1.8 if GameOptions.calm_combat else 1.1
 	held = 0.0
 	_go("hurt")
 	velocity = (position - from).normalized() * 230.0
@@ -256,7 +274,9 @@ func _show() -> void:
 	sprite.scale = squash
 	sprite.position = Vector2(0, -lift).round()
 	sprite.modulate.a = 0.35 if safe > 0.0 and state != "dash" and int(safe * 20) % 2 == 0 else 1.0
-	staff.visible = state in ["attack", "spin"] or held > 0.15
+	staff.visible = state in ["attack", "spin", "dig"] or held > 0.15
+	staff.texture = HOE if state == "dig" else STAFF
+	staff.offset = Vector2(-4, -6) if state == "dig" else Vector2(-4, -2)
 	staff.show_behind_parent = false
 	staff.z_index = -1 if sprite.side() == 0 else 1
 	var a := face.angle()
@@ -265,6 +285,8 @@ func _show() -> void:
 		var side := -1.0 if step == 1 else 1.0
 		var k := clampf((clock - t[0]) / t[1], 0.0, 1.0)
 		a += side * lerpf(-1.5, 1.4, k)
+	elif state == "dig":
+		a += (-1.0 if sprite.side() == 1 else 1.0) * lerpf(-1.9, 0.5, clampf((clock - 0.08) / 0.14, 0.0, 1.0))
 	elif held > 0.15:
 		a += 2.4
 		staff.modulate = Color.WHITE.lerp(Color(2, 1.8, 1.2), minf(1.0, held / CHARGE_TIME))
@@ -274,5 +296,7 @@ func _show() -> void:
 	var hold := Vector2(cos(a) * 8.0, sin(a) * 6.4 - 17.0)
 	if state == "attack":
 		hold = sprite.hand(SWINGS[step][0], grip)
+	elif state == "dig":
+		hold = sprite.hand("slash", grip)
 	staff.position = hold.round()
 	queue_redraw()

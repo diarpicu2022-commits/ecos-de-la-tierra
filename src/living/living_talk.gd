@@ -5,7 +5,7 @@ extends Control
 
 signal finished
 
-const CAST := ["ilan", "bruma", "tito", "rasgo"]
+const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado"]
 const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque"}
 const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55}
 const WIDTH := 236.0
@@ -21,6 +21,7 @@ var open := 0.0
 var label := RichTextLabel.new()
 var plain := ""
 var voice := AudioStreamPlayer.new()
+var picks: Array = []  ## Opciones elegidas, en orden.
 var pulse := 0.0
 var choice := 0
 var picked := -1
@@ -39,7 +40,8 @@ func _ready() -> void:
 	label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	add_child(label)
 	voice.stream = _syllable()
-	voice.volume_db = -17.0
+	voice.volume_db = -10.0
+	voice.bus = GameAudio.BUS_EFFECTS
 	voice.max_polyphony = 3
 	add_child(voice)
 
@@ -107,7 +109,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 			var c := plain[int(shown)]
 			shown += 1
 			var slow: float = {"sad": 1.7, "scared": 0.8}.get(line().get("mood", ""), 1.0)
-			wait += (0.26 if c in ".?!" else 0.13 if c == "," else 0.026) * slow
+			wait += (0.26 if c in ".?!" else 0.13 if c == "," else 0.026) * slow * [0.0, 1.0, 0.5][GameOptions.text_speed]
 			if c != " " and int(shown) % 2 == 0:
 				pulse = 1.0
 				voice.pitch_scale = PITCH.get(line().who, 1.0) * randf_range(0.92, 1.1)
@@ -124,6 +126,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 			label.visible_characters = -1
 		elif not options.is_empty():
 			var reply: Dictionary = options[choice][1]
+			picks.append(choice)
 			lines.insert(index + 1, reply)
 			_next()
 		else:

@@ -1,13 +1,16 @@
 class_name LivingForest
 extends Node2D
 ## Tramo jugable del Bosque de las Cenizas: dirección nueva de movimiento, mundo y diálogo.
-## Suelto a propósito. No toca la partida guardada ni el juego que ya existe.
+## Suelto a propósito. Tiene su propia partida y no toca el juego que ya existe.
 
 const DATA := "res://data/world/living_forest.json"
 const ART := "res://assets/world/living/"
 const SWAY := {"oak": 1.3, "oak2": 1.3, "oak3": 1.1, "pine": 1.0, "fern": 1.6, "berry": 0.8}
 const LIFT_LIGHT := Color(0.70, 0.65, 0.84)
 const DAY := Color(1.0, 0.98, 0.94)
+const SOLDIER := Vector2(688, 712)
+const MUSIC_DB := -2.0
+const CAVE_LIGHT := Color(0.50, 0.45, 0.68)
 const ARENA := Rect2(1072, 292, 336, 240)
 
 var tile := 32
@@ -58,11 +61,23 @@ var ambient := AudioStreamPlayer.new()
 var voices: Array[AudioStreamPlayer] = []
 var spawn := Vector2(8.9, 31) * 32.0
 var last_attack := -9.0
+var cave := LivingCave.new()
+var litter := LivingLitter.new()
+var menu := LivingMenu.new()
+var soldier := LivingCast.new()
+## Hasta dónde va la historia: 1 Bruma, 2 prado, 3 terraza, 4 azada, 5 brote, 6 Rasgo, 7 bosque sano.
+var mark := 0
+var helped := false  ## Ilan compartió su agua con el soldado.
+var met := false  ## Ya habló con el soldado.
+var saving := true
+var feed_from: Array = []
 
 
 func _ready() -> void:
 	DesignTokens.load_settings()
-	GameAudio.process_mode = Node.PROCESS_MODE_DISABLED
+	saving = not bot.is_valid()
+	if saving:
+		GameOptions.load_all()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	cells = data.cells
 	canopy = data.canopy
@@ -70,11 +85,16 @@ func _ready() -> void:
 	_build_ground(data)
 	under.z_index = 0
 	under.draw.connect(_draw_under)
+	cave.world = self
+	add_child(cave)
+	litter.world = self
+	add_child(litter)
 	add_child(under)
 	things.y_sort_enabled = true
 	add_child(things)
 	_build_props(data)
 	_build_actors()
+	cave.build()
 	fx.z_index = 5
 	fx.material = CanvasItemMaterial.new()
 	fx.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -99,8 +119,14 @@ func _ready() -> void:
 	layer.add_child(hud)
 	talk.world = self
 	layer.add_child(talk)
-	music.volume_db = -17.0
-	ambient.volume_db = -20.0
+	menu.world = self
+	menu.chosen.connect(_menu_chosen)
+	layer.add_child(menu)
+	music.bus = GameAudio.BUS_MUSIC
+	music.process_mode = Node.PROCESS_MODE_ALWAYS
+	music.volume_db = MUSIC_DB
+	ambient.bus = GameAudio.BUS_AMBIENT
+	ambient.volume_db = -6.0
 	add_child(music)
 	add_child(ambient)
 	ambient.stream = _loop("amb_forest")
@@ -108,6 +134,7 @@ func _ready() -> void:
 	_play_music("music_forest")
 	for i in 12:
 		var v := AudioStreamPlayer.new()
+		v.bus = GameAudio.BUS_EFFECTS
 		add_child(v)
 		voices.append(v)
 	for i in 9:
@@ -115,7 +142,10 @@ func _ready() -> void:
 	for i in 10:
 		flies.append({"h": Vector2(randf_range(80, 1400), randf_range(330, 1000)), "o": randf() * 99, "c": [DesignTokens.BLOOM_500, DesignTokens.AQUA_300, DesignTokens.EMBER_300, DesignTokens.BLOOM_300].pick_random()})
 	hearts.append({"p": Vector2(172, 104), "t": 9.0, "z": 4.0, "v": 0.0, "big": true})
-	_opening()
+	if saving:
+		_title()
+	else:
+		_opening()
 
 
 func _glow() -> Texture2D:
@@ -144,7 +174,7 @@ func _play_music(file: String) -> void:
 	t.tween_callback(func() -> void:
 		music.stream = _loop(file)
 		music.play())
-	t.tween_property(music, "volume_db", -17.0, 1.0)
+	t.tween_property(music, "volume_db", MUSIC_DB, 1.0)
 
 
 func sound(file: String, pitch := 1.0, volume := -9.0) -> void:
@@ -152,7 +182,7 @@ func sound(file: String, pitch := 1.0, volume := -9.0) -> void:
 		if not v.playing:
 			v.stream = load("res://assets/audio/living/%s.ogg" % file)
 			v.pitch_scale = pitch
-			v.volume_db = volume
+			v.volume_db = volume + 7.0
 			v.play()
 			return
 
@@ -185,29 +215,33 @@ func _build_ground(data: Dictionary) -> void:
 
 func _build_props(data: Dictionary) -> void:
 	for p: Dictionary in data.props:
-		var kind: String = p.k
-		if not prop_mats.has(kind):
-			var m := ShaderMaterial.new()
-			m.shader = load("res://src/living/living_prop.gdshader")
-			m.set_shader_parameter("well", load(ART + kind + "_well.png"))
-			var still := kind.begins_with("rock") or kind in ["stump", "lily"]
-			m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
-			m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
-			prop_mats[kind] = m
-		var s := Sprite2D.new()
-		s.texture = load(ART + kind + "_sick.png")
-		s.centered = false
-		s.offset = Vector2(-s.texture.get_width() / 2, -s.texture.get_height())
-		s.position = Vector2(p.x, p.y)
-		s.material = prop_mats[kind]
-		if kind == "lily":
-			add_child(s)
-			continue
-		things.add_child(s)
-		if p.r > 0:
-			solids.append(Vector3(p.x, p.y - 4, p.r))
-		if kind.begins_with("grass") or kind.begins_with("bush"):
-			plants.append({"n": s, "k": kind, "i": solids.size() - 1 if p.r > 0 else -1})
+		add_prop(p)
+
+
+func add_prop(p: Dictionary) -> void:
+	var kind: String = p.k
+	if not prop_mats.has(kind):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://src/living/living_prop.gdshader")
+		m.set_shader_parameter("well", load(ART + kind + "_well.png"))
+		var still := kind.begins_with("rock") or kind in ["stump", "lily"]
+		m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
+		m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
+		prop_mats[kind] = m
+	var s := Sprite2D.new()
+	s.texture = load(ART + kind + "_sick.png")
+	s.centered = false
+	s.offset = Vector2(-s.texture.get_width() / 2, -s.texture.get_height())
+	s.position = Vector2(p.x, p.y)
+	s.material = prop_mats[kind]
+	if kind == "lily":
+		add_child(s)
+		return
+	things.add_child(s)
+	if p.r > 0:
+		solids.append(Vector3(p.x, p.y - 4, p.r))
+	if kind.begins_with("grass") or kind.begins_with("bush"):
+		plants.append({"n": s, "k": kind, "i": solids.size() - 1 if p.r > 0 else -1})
 
 
 func _build_actors() -> void:
@@ -232,6 +266,10 @@ func _build_actors() -> void:
 	rasgo.face = Vector2.LEFT
 	rasgo.position = Vector2(1168, 442)
 	things.add_child(rasgo)
+	soldier.setup("soldado")
+	soldier.position = SOLDIER
+	things.add_child(soldier)
+	solids.append(Vector3(SOLDIER.x, SOLDIER.y - 3, 7))
 	boss = LivingBoss.new()
 	boss.world = self
 	boss.position = Vector2(1240, 420)
@@ -295,7 +333,7 @@ func on_ladder(p: Vector2) -> bool:
 
 func open_at(p: Vector2, big := false) -> bool:
 	for d: Vector2 in [Vector2(-7, -5), Vector2(7, -5), Vector2(-7, 2), Vector2(7, 2)]:
-		if cell(p + d) in "FW":
+		if cell(p + d) in "FWX":
 			return false
 	if not big and shaded(p):
 		return false
@@ -306,6 +344,8 @@ func open_at(p: Vector2, big := false) -> bool:
 	for f in fires:
 		if not f.off and p.distance_to(f.n.position) < 20.0:
 			return false
+	if not big and cave.blocks(p):
+		return false
 	if stage == "boss" and not ARENA.has_point(p):
 		return false
 	return true
@@ -477,10 +517,11 @@ func release(foe: LivingFoe) -> void:
 	if not foes.any(func(f: LivingFoe) -> bool: return f.get_meta("group") == group):
 		if group == "meadow":
 			_open("gate_a")
+			reach(2)
 			_story([{"who": "bruma", "mood": "happy", "text": "¡El paso está libre! Sube por la escalera."},
 				{"who": "bruma", "text": "Y si tienes prisa por bajar, camina hacia el borde. [color=#b8443f]Se salta.[/color]"}])
 		elif group == "terrace":
-			_open("gate_b")
+			reach(3)
 			_meet_tito()
 
 
@@ -495,7 +536,7 @@ func _open(gate: String) -> void:
 # --- Historia --------------------------------------------------------------
 
 func actor(who: String) -> Node2D:
-	return {"ilan": hero, "bruma": bruma, "tito": tito, "rasgo": rasgo, "guardian": guardian}.get(who)
+	return {"ilan": hero, "bruma": bruma, "tito": tito, "rasgo": rasgo, "guardian": guardian, "soldado": soldier}.get(who)
 
 
 func point_at(who: Node2D) -> void:
@@ -518,6 +559,13 @@ func _wait(seconds: float) -> void:
 		await get_tree().physics_frame
 
 
+## Un cuadro de juego. En pausa no corre.
+func _step() -> void:
+	await get_tree().physics_frame
+	while get_tree().paused:
+		await get_tree().physics_frame
+
+
 func _opening() -> void:
 	cinema = true
 	hero._go("talk")
@@ -532,7 +580,7 @@ func _opening() -> void:
 	hero._go("free")
 	cinema = false
 	stage = "walk"
-	hud.say("Flechas o WASD para caminar   X esquiva")
+	hud.say("Flechas o WASD para caminar   %s esquiva   %s abre la pausa" % [GameOptions.key_label("dodge"), GameOptions.key_label("notebook")])
 
 
 func _meet_bruma() -> void:
@@ -547,7 +595,8 @@ func _meet_bruma() -> void:
 			["Solo si vienes conmigo.", {"who": "bruma", "mood": "happy", "text": "Menos mal. Me aburría hablando con los troncos."}]]},
 		{"who": "bruma", "text": "Esas [color=#b8443f]brasas[/color] se agachan antes de saltar. Espera, apártate y pega."},
 	])
-	hud.say("Z golpea, tres seguidos   Sostén Z y suelta para girar", 8.0)
+	reach(1)
+	hud.say("%s golpea, tres seguidos   Sostén y suelta para girar" % GameOptions.key_label("attack"), 8.0)
 
 
 func _meet_tito() -> void:
@@ -556,16 +605,22 @@ func _meet_tito() -> void:
 		{"who": "tito", "mood": "scared", "text": "¿Ya... ya se fueron? [shake rate=20 level=6]Escupían fuego[/shake]."},
 		{"who": "ilan", "text": "Ya pasó, Tito. ¿Qué haces tan arriba?"},
 		{"who": "tito", "mood": "sad", "text": "Mi cometa cayó pasando el puente. Pero allá hay algo [wave amp=16 freq=6]enorme[/wave]."},
-		{"who": "bruma", "text": "La Llama. Cuando se estrella contra el suelo queda sin aire. [color=#b8443f]Ahí es cuando.[/color]"},
+		{"who": "bruma", "text": "La Llama. Y ese fuego del puente no se apaga a golpes. Siempre encuentra más hojas."},
+		{"who": "ilan", "text": "¿Hay otro camino?"},
+		{"who": "bruma", "mood": "happy", "text": "La Raíz Hueca, junto a la escalera de arriba. [color=#b8443f]Al occidente.[/color] Ahí guardaba la azada mi abuela."},
 	])
-	hud.say("El puente está al oriente", 5.0)
+	hud.say("La cueva está al occidente, al lado de la escalera", 7.0)
 
 
 ## El hombre detrás del fuego: primero se le oye, después aparece lo que dejó arder.
 func _meet_rasgo() -> void:
 	stage = "rasgo"
-	hero.face = Vector2.RIGHT
+	hero.face = (rasgo.position - hero.position).normalized()
+	var word := {"who": "rasgo", "text": "Dejaste a uno de los míos tirado en el humo. No me hables de cuidar."}
+	if helped:
+		word = {"who": "rasgo", "mood": "sad", "text": "Uno de los míos dice que le diste tu agua. No lo entiendo."}
 	await _story([
+		word,
 		{"who": "rasgo", "text": "Alto. Este bosque es de la Compañía Áurea. Da pan a mil familias."},
 		{"who": "ilan", "text": "Lo que da es ceniza. Mira a tu alrededor."},
 		{"who": "rasgo", "mood": "sad", "text": "Yo también crecí entre campos muertos. ¿Y tú qué les das?", "options": [
@@ -582,10 +637,11 @@ func _meet_rasgo() -> void:
 			rasgo.position = next
 			if rasgo.position.x > 1400.0:
 				rasgo.modulate.a = maxf(0.0, rasgo.modulate.a - 0.03)
-			await get_tree().physics_frame
+			await _step()
 	rasgo.visible = false
 	focus = null
 	stage = "meadow"
+	reach(6)
 	_meet_boss()
 
 
@@ -604,7 +660,7 @@ func _meet_boss() -> void:
 		fx.burst(boss.position + Vector2(randf_range(-34, 34), randf_range(-10, 8)), [Color("#7d4b35"), Color("#a06741"), DesignTokens.EMBER_400], 3, 70, 120, 3)
 		boss.modulate.a = clampf((i - 22) / 20.0, 0.0, 1.0)
 		boss.squash = Vector2(1.0, lerpf(0.35, 1.0, clampf((i - 22) / 30.0, 0.0, 1.0)))
-		await get_tree().physics_frame
+		await _step()
 	boss.modulate.a = 1.0
 	boss.squash = Vector2(0.86, 1.2)
 	sound("roar", 0.7, -4.0)
@@ -639,15 +695,7 @@ func boss_down() -> void:
 		fx.drift(boss.position + Vector2(cos(a), sin(a)) * 80 - Vector2(0, 40), [DesignTokens.VITAL_300, Color.WHITE].pick_random(), -Vector2(cos(a), sin(a)) * 80, 1.0, 2, 2.0)
 	sound("heal", 0.8, -4.0)
 	await _wait(0.9)
-	guardian.texture = load(ART + "guardian.png")
-	guardian.region_enabled = true
-	guardian.region_rect = Rect2(0, 0, 200, 184)
-	guardian.centered = false
-	guardian.offset = Vector2(-100, -146)
-	guardian.position = boss.position
-	things.add_child(guardian)
-	solids.append(Vector3(boss.position.x, boss.position.y - 6, 24))
-	boss.visible = false
+	_plant_guardian()
 	healing = true
 	heal_radius = 4.0
 	shake(6.0)
@@ -661,8 +709,216 @@ func boss_down() -> void:
 		{"who": "bruma", "mood": "sad", "text": "El bosque respira otra vez. Hacía años que no veía este verde."},
 		{"who": "ilan", "mood": "happy", "text": "No era el fuego, Bruma. Era lo que lo alimentaba."}])
 	stage = "free"
-	hud.announce("El Bosque respira", "Camina con calma. Esta prueba termina aquí")
-	hud.say("Esc cierra   R empieza de nuevo", 12.0)
+	reach(7)
+	hud.announce("El Bosque respira", "Camina con calma. Ya nadie te sigue")
+	hud.say("La siguiente región todavía se está construyendo", 9.0)
+
+
+func _plant_guardian() -> void:
+	guardian.texture = load(ART + "guardian.png")
+	guardian.region_enabled = true
+	guardian.region_rect = Rect2(0, 0, 200, 184)
+	guardian.centered = false
+	guardian.offset = Vector2(-100, -146)
+	guardian.position = boss.position
+	things.add_child(guardian)
+	solids.append(Vector3(boss.position.x, boss.position.y - 6, 24))
+	boss.visible = false
+
+
+## El soldado que Rasgo dejó atrás. Ayudarlo cuesta de verdad y cambia lo que Rasgo dice.
+func _meet_soldier() -> void:
+	met = true
+	soldier.face = hero.position - soldier.position
+	talk.picks.clear()
+	await _story([
+		{"who": "soldado", "mood": "scared", "text": "No te acerques... El humo me quemó las manos. Los míos se fueron sin mí."},
+		{"who": "bruma", "text": "Es de la patrulla de Rasgo. Ellos prendieron esto."},
+		{"who": "ilan", "text": "Me queda agua en el calabazo. Es la mía.", "options": [
+			["Dársela, aunque me cueste un corazón.", {"who": "soldado", "mood": "sad", "text": "¿Por qué me ayudas? Se lo voy a contar al Comandante."}],
+			["Guardarla y seguir de largo.", {"who": "soldado", "text": "Claro. Para ustedes también somos solo un uniforme."}]]}])
+	helped = talk.picks == [0]
+	if helped:
+		hero.hearts = maxi(1, hero.hearts - 2)
+		sound("heal", 1.3, -10.0)
+		fx.ring(soldier.position - Vector2(0, 16), 26, DesignTokens.AQUA_300)
+	_save()
+
+
+# --- Partida, portada y cueva ----------------------------------------------
+
+func tell(script: Array) -> void:
+	await _story(script)
+	focus_point = Vector2.INF
+
+
+func pause(seconds: float) -> void:
+	cinema = true
+	hero._go("talk")
+	await _wait(seconds)
+
+
+func can_pause() -> bool:
+	return stage != "title" and dark < 0.5
+
+
+func open_gate(gate: String) -> void:
+	_open(gate)
+
+
+## La historia avanza y se guarda sola. Nunca retrocede.
+func reach(step: int) -> void:
+	mark = maxi(mark, step)
+	_save()
+
+
+func _save() -> void:
+	if not saving:
+		return
+	if LivingSave.write({"mark": mark, "max_hearts": hero.max_hearts, "helped": helped, "met": met}):
+		hud.saved = 2.2
+	else:
+		hud.say("No se pudo guardar la partida en este equipo", 5.0)
+
+
+func _title() -> void:
+	stage = "title"
+	cinema = true
+	hud.visible = false
+	hero._go("talk")
+	focus_point = Vector2(1040, 330)
+	camera.position = focus_point
+	menu.show_home("title")
+
+
+func _menu_chosen(what: String) -> void:
+	if what == "Salir":
+		get_tree().quit()
+	elif what == "Volver a la portada":
+		get_tree().reload_current_scene()
+	elif what in ["Empezar", "Empezar de nuevo", "Continuar"]:
+		var old := LivingSave.read() if what == "Continuar" else {}
+		if what == "Empezar de nuevo":
+			LivingSave.delete()
+		hud.visible = true
+		hud.black = 1.0
+		if int(old.get("mark", 0)) == 0:
+			_opening()
+		else:
+			restore(old)
+
+
+## Pone el mundo como quedó. Cada marca incluye todo lo anterior.
+func restore(d: Dictionary) -> void:
+	mark = int(d.mark)
+	helped = d.helped
+	met = d.met
+	hero.max_hearts = d.max_hearts
+	hero.hearts = hero.max_hearts
+	if hero.max_hearts > 10:
+		hearts = hearts.filter(func(h: Dictionary) -> bool: return not h.big)
+	if mark >= 2:
+		_clear("meadow", "gate_a")
+	if mark >= 3:
+		_clear("terrace", "")
+	if mark >= 5:
+		_clear("", "gate_b")
+	rasgo.visible = mark < 6
+	if mark >= 4:
+		cave.restore(mark >= 5, true)
+	hero.position = [spawn, Vector2(13.9, 27) * tile, Vector2(14, 16) * tile, Vector2(14, 16) * tile, cave.at(6.5, 7.4), Vector2(1010, 464), Vector2(1010, 464), Vector2(1150, 480)][mark]
+	bruma.position = hero.position + Vector2(-22, 2)
+	trail.clear()
+	stage = "free" if mark == 7 else "meadow"
+	if mark == 7:
+		_plant_guardian()
+		heal_radius = 2300.0
+		health = 1.0
+	cinema = false
+	focus_point = Vector2.INF
+	hero.face = Vector2.DOWN
+	hero._go("free")
+	_place_camera()
+	hud.say(["", "Las brasas del prado cierran el paso", "Arriba hay brasas nuevas", "La cueva está al occidente, al lado de la escalera", "La maraña del oriente cede con la azada", "La Llama está al oriente", "La Llama está al oriente", "El Bosque respira"][mark], 6.0)
+
+
+func _clear(group: String, gate: String) -> void:
+	for f: LivingFoe in foes.duplicate():
+		if f.get_meta("group") == group:
+			foes.erase(f)
+			f.queue_free()
+	for f in fires:
+		if f.g == gate:
+			f.off = true
+
+
+func _place_camera() -> void:
+	var inside := cave.inside(hero.position)
+	camera.limit_left = 0
+	camera.limit_top = cave.off * tile if inside else 0
+	camera.limit_right = 30 * tile if inside else cells[0].length() * tile
+	camera.limit_bottom = (cave.off + 19) * tile if inside else 34 * tile
+	sky.visible = not inside
+	tone.color = CAVE_LIGHT if inside else LIFT_LIGHT.lerp(DAY, health)
+	look = Vector2.ZERO
+	camera.position = hero.position - Vector2(0, 16)
+
+
+## Pasa de un lado al otro de la cueva con un fundido.
+func travel(to: Vector2, way: Vector2) -> void:
+	cinema = true
+	hero._go("talk")
+	dark = 1.0
+	hud.hint_time = 0.0
+	sound("step1", 0.7)
+	await _wait(0.7)
+	hero.position = to
+	hero.face = way
+	bruma.position = to - way * 4.0 + Vector2(-20, 0)
+	trail.clear()
+	_place_camera()
+	dark = 0.0
+	if cave.inside(to):
+		hud.announce("La Raíz Hueca", "Huele a tierra mojada")
+	await _wait(0.35)
+	cinema = false
+	hero._go("free")
+
+
+## La azada busca hojas delante de Ilan y, si no hay, bajo sus pies.
+func dig(from: Vector2, dir: Vector2) -> void:
+	var way := Vector2(signf(dir.x), 0) if absf(dir.x) > absf(dir.y) else Vector2(0, signf(dir.y))
+	if cave.dig(from + way * 16.0):
+		return
+	var said := ""
+	for at: Vector2 in [from + way * 26.0, from + way * 12.0, from]:
+		said = litter.dig(Vector2i(at / 32.0))
+		if said != "":
+			break
+	if said == "cut":
+		sound("cut", 0.8, -7.0)
+		shake(1.5)
+	elif said == "hot":
+		sound("hurt", 1.5, -14.0)
+		hud.say("Eso ya arde. Corta más adelante", 2.5)
+	else:
+		sound("step2", 0.7, -8.0)
+	fx.burst(from + way * 22.0, [Color("#7c5040"), Color("#a07058"), Color("#3a2226")], 10, 80, 90, 2)
+
+
+## La Llama llama a las hojas: líneas que van del borde del claro hasta ella.
+func lay_feed(many: int) -> void:
+	var rows := [[34, 13, 35, 13, 36, 13, 37, 13], [43, 13, 42, 13, 41, 13, 40, 13], [42, 15, 41, 15, 40, 15, 39, 15, 38, 15]]
+	var list: Array[Vector2i] = []
+	var ends: Array[Vector2i] = []
+	for i in many:
+		for k in rows[i].size() / 2:
+			list.append(Vector2i(rows[i][k * 2], rows[i][k * 2 + 1]))
+		ends.append(list[-1])
+	litter.lay(list, ends, 1.35)
+	feed_from = []
+	for i in many:
+		feed_from.append(Vector2i(rows[i][0], rows[i][1]))
 
 
 func fallen() -> void:
@@ -676,10 +932,15 @@ func fallen() -> void:
 	if stage == "boss":
 		hero.position = ARENA.position + Vector2(24, 150)
 		boss.life = LivingBoss.LIFE
+		boss.meals = 0
+		litter.cells.clear()
+		bruma.position = hero.position + Vector2(-14, 20)
 		boss.position = Vector2(1240, 400)
 		boss.lift = 0.0
 		boss.tired = false
 		boss._go("stalk")
+	elif cave.inside(hero.position):
+		hero.position = cave.IN_WEST
 	else:
 		hero.position = Vector2(13.9, 27) * tile if stage == "meadow" and hero.position.y > 640 else Vector2(14, 16) * tile
 	dark = 0.0
@@ -698,16 +959,8 @@ func _read() -> Dictionary:
 		return bot.call()
 	return {"move": Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized(),
 		"attack": Input.is_action_just_pressed("attack"), "attack_held": Input.is_action_pressed("attack"),
-		"dodge": Input.is_action_just_pressed("dodge"), "confirm": Input.is_action_just_pressed("confirm"),
+		"dodge": Input.is_action_just_pressed("dodge"), "tool": Input.is_action_just_pressed("eco"), "confirm": Input.is_action_just_pressed("confirm"),
 		"up": Input.is_action_just_pressed("move_up"), "down": Input.is_action_just_pressed("move_down")}
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_pressed() and not event.is_echo():
-		if event.physical_keycode == KEY_ESCAPE:
-			get_tree().quit()
-		elif event.physical_keycode == KEY_R and stage == "free":
-			get_tree().reload_current_scene()
 
 
 func _physics_process(dt: float) -> void:
@@ -731,6 +984,8 @@ func _physics_process(dt: float) -> void:
 	_tick_friends(dt)
 	_tick_air(dt)
 	_tick_heal(dt)
+	litter.tick(dt)
+	cave.tick(dt)
 	fx.tick(dt)
 	_camera(dt)
 	_paint()
@@ -740,9 +995,12 @@ func _physics_process(dt: float) -> void:
 func _triggers() -> void:
 	if cinema:
 		return
-	if stage == "walk" and hero.position.distance_to(bruma.position) < 96.0:
+	cave.doors()
+	if stage == "meadow" and not met and mark >= 2 and hero.position.distance_to(soldier.position) < 46.0:
+		_meet_soldier()
+	elif stage == "walk" and hero.position.distance_to(bruma.position) < 96.0:
 		_meet_bruma()
-	elif stage == "meadow" and not foes.any(func(f: LivingFoe) -> bool: return f.get_meta("group") == "terrace") and ARENA.grow(-14).has_point(hero.position):
+	elif stage == "meadow" and mark >= 5 and ARENA.grow(-14).has_point(hero.position):
 		if rasgo.visible:
 			_meet_rasgo()
 		else:
@@ -786,6 +1044,7 @@ func _tick_hearts(dt: float) -> void:
 				hero.max_hearts += 2
 				hero.hearts = hero.max_hearts
 				hud.announce("Un corazón más", "Lo guardaba el mirador")
+				_save()
 				fx.ring(hero.body(), 40, DesignTokens.BLOOM_500, 0.5)
 			hero.hearts = mini(hero.max_hearts, hero.hearts + 2)
 			sound("heart")
@@ -796,6 +1055,7 @@ func _tick_hearts(dt: float) -> void:
 ## Bruma sigue los pasos de Ilan con retraso, así nunca atraviesa un muro.
 func _tick_friends(_dt: float) -> void:
 	_tick_tito()
+	soldier.pose("sit" if not helped else "idle", 0 if not helped else int(clock * 1.8) % 2)
 	guardian.region_rect.position.x = 200.0 * (int(clock * 6.0) % 8)
 	for f in fires:
 		f.n.region_rect.position.x = 48.0 * (int(clock * 12.0 + f.n.position.y) % 8)
@@ -806,13 +1066,15 @@ func _tick_friends(_dt: float) -> void:
 		if stage == "walk":
 			bruma.face = hero.position - bruma.position
 		return
+	if stage == "boss" and boss.state != "sleep":
+		_bruma_in_fight(_dt)
+		return
 	if trail.is_empty() or trail[-1].distance_to(hero.position) > 4.0:
 		trail.append(hero.position)
 	var fight := _targets().any(func(f: Node2D) -> bool: return f.position.distance_to(hero.position) < 190.0)
 	var gap := 24 if fight else 9
 	var near := bruma.position.distance_to(hero.position) < 40.0
-	var scorched := stage == "boss" and bruma.position.distance_to(boss.position) < 74.0
-	if near and trail.size() <= gap + 2 and not scorched:
+	if near and trail.size() <= gap + 2:
 		if hero.state != "attack":
 			bruma.face = hero.position - bruma.position
 		bruma.travel(Vector2.ZERO, _dt)
@@ -824,20 +1086,42 @@ func _tick_friends(_dt: float) -> void:
 		bruma.position = bruma.position.move_toward(next, 2.0 + maxf(0.0, trail.size() - gap - 7.0) * 0.2)
 		if d.length() < 3.0:
 			trail.pop_front()
-		var away := bruma.position - boss.position
-		if stage == "boss" and away.length() < 74.0:
-			bruma.position = slide(bruma.position, away.normalized() * 3.0)
 		if on_ladder(bruma.position):
 			bruma.beat += (bruma.position - from).length() / 7.0
 			bruma.pose("climb", int(bruma.beat) % 6)
 		else:
 			bruma.travel(bruma.position - from, _dt)
-	elif scorched:
-		var step := slide(bruma.position, (bruma.position - boss.position).normalized() * 2.0)
-		bruma.travel(step - bruma.position, _dt)
-		bruma.position = step
 	else:
 		bruma.travel(Vector2.ZERO, _dt)
+
+
+## En la pelea Bruma se queda a un lado, donde nunca tapa la cara de la Llama.
+func _bruma_in_fight(dt: float) -> void:
+	var away := bruma.position - boss.position
+	var side := signf(away.x) if absf(away.x) > 20.0 else signf(boss.position.x - hero.position.x)
+	if side == 0.0:
+		side = 1.0
+	# Si por ese lado no cabe, cambia de lado.
+	if not ARENA.grow(-16).has_point(boss.position + Vector2(side * 104.0, 30)):
+		side = -side
+	var goal := boss.position + Vector2(side * 112.0, 26.0)
+	goal = goal.clamp(ARENA.position + Vector2(16, 40), ARENA.end - Vector2(16, 12))
+	var d := goal - bruma.position
+	# Primero se aparta de frente y después se acomoda.
+	if covers(bruma.position):
+		d = Vector2(side * 60.0, 0)
+	var step := Vector2.ZERO
+	if d.length() > 10.0:
+		step = slide(bruma.position, d.limit_length(clampf(d.length() * 0.06, 1.2, 3.4))) - bruma.position
+	bruma.position += step
+	bruma.travel(step, dt)
+	if step == Vector2.ZERO:
+		bruma.face = boss.position - bruma.position
+
+
+func covers(p: Vector2) -> bool:
+	var d := p - boss.position
+	return absf(d.x) < 62.0 and d.y > 0.0 and d.y < 74.0
 
 
 ## Se esconde sentado mientras hay brasas y salta de alegría cuando el bosque vuelve.
@@ -895,7 +1179,8 @@ func _tick_heal(dt: float) -> void:
 		return
 	heal_radius += (60.0 + heal_radius * 0.75) * dt
 	health = minf(1.0, health + dt * 0.4)
-	tone.color = LIFT_LIGHT.lerp(DAY, health)
+	if not cave.inside(hero.position):
+		tone.color = LIFT_LIGHT.lerp(DAY, health)
 	if heal_radius < 900.0:
 		for i in 6:
 			var a := randf() * TAU
@@ -932,12 +1217,13 @@ func _paint() -> void:
 		m.set_shader_parameter("heal_radius", heal_radius)
 	sky.material.set_shader_parameter("clock", clock)
 	sky.material.set_shader_parameter("health", health)
+	GameAudio._filter.cutoff_hz = 700.0 if cave.inside(hero.position) else lerpf(3500.0, 16000.0, health)
 	sky.material.set_shader_parameter("cam", camera.get_screen_center_position())
 	under.queue_redraw()
 
 
 func _draw_under() -> void:
-	for n: Node2D in [bruma, tito, rasgo, guardian]:
+	for n: Node2D in [bruma, tito, rasgo, guardian, soldier]:
 		if n.is_inside_tree() and n.visible:
 			under.draw_set_transform(n.position, 0.0, Vector2(1.0, 0.45))
 			under.draw_circle(Vector2.ZERO, 40.0 if n == guardian else 11.0, Color(0.07, 0.05, 0.16, 0.42))

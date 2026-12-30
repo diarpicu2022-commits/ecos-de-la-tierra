@@ -94,10 +94,38 @@ En la primera versión los brazos le tapaban los ojos. Ahora salen de los lados 
 
 Los demás referentes, con su enlace, están en el anexo `2026-12-30-bosque-vivo.md`.
 
+## El Bosque completo
+
+Diego aprobó los enemigos el 30 de diciembre. Con eso el Bosque pasó de ser un tramo suelto a una
+región que se empieza, se guarda y se termina.
+
+| Pieza | Qué hace | Por qué |
+|---|---|---|
+| La Raíz Hueca | Cueva junto a la escalera del occidente. Ahí está la azada y sale al claro de la Llama | El puente arde y no se apaga a golpes, así que hay que aprender algo antes de seguir |
+| Azada de Bruma | Abre zanjas en la hojarasca y corta raíces secas. Aguantan tres zanjas a la vez | Con tres hay que pensar dónde cortar |
+| Línea Cortafuegos | El fuego camina por las hojas y no cruza la tierra pelada | Es la práctica real que enseña esta región |
+| La Llama come | Dos veces en la pelea llama a las hojas. Si una línea llega, recupera vida. Si se cortan todas, queda rendida más tiempo | Lo aprendido en la cueva se usa en la pelea |
+| El soldado herido | Darle agua cuesta un corazón y cambia lo que dice Rasgo | Ayudar tiene un precio y una consecuencia |
+| Partida | Se guarda sola en siete momentos y avisa en pantalla | Nadie pierde lo andado |
+| Portada y pausa | Continuar, opciones, créditos y privacidad sobre papel | El mismo papel de los diálogos y del cuaderno |
+
+Al perder en la cueva el brote se cierra, no muere, y caen hojas nuevas. Desde el segundo intento Bruma
+da una pista. El combate tranquilo alarga la protección tras un golpe y frena el fuego.
+
+En la pelea Bruma se queda a un lado de la Llama. Antes se paraba delante y le tapaba la cara.
+
+| Medida | Resultado |
+|---|---|
+| Partida automática de principio a fin | 3,2 min, con un intento perdido a propósito en la cueva |
+| Tiempo de pelea con Bruma delante de la Llama | 0 % |
+| Continuar desde cada una de las siete marcas | Las siete quedan como estaban |
+| Texto de créditos y privacidad | Cabe en el papel y se lee hasta el final |
+
+Se comprueba con `tools/verify_living.tscn`, `tools/verify_living_rules.tscn` y `tools/verify_living_save.tscn`.
+
 ## Pendiente
 
 - El oído y el gusto no se miden con una prueba. Falta que una persona juegue el tramo.
 - Tito no tiene carrera dibujada.
 - Faltan Yara, Coral, Nix y Suri con este método.
-- Los créditos del arte tienen que verse dentro del juego antes de publicarlo.
 - Parte de la ropa y del pelo es CC-BY-SA 3.0. Las hojas de personajes que salen de ahí se comparten con esa misma licencia.

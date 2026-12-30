@@ -29,6 +29,7 @@ M1 = {(x, y) for x in range(W) for y in range(H) if y <= edge1(x)}
 FALLS = [(28, 5, FACE2), (28, 19, FACE1)]
 LADDERS = {(x, y) for x in (7, 8) for y in range(6, 9)} | {(x, y) for x in (13, 14) for y in range(18, 20)}
 CAVE = (37, 6)
+HOLLOW = (3, 6)  # Boca de La Raíz Hueca.
 BRIDGE = (26, 13)
 WATER = {(x, y) for x in range(28, 31) for y in range(0, 6)}
 WATER |= {(x, y) for x in range(28, 31) for y in range(9, 20)} | {(x, y) for x in range(27, 32) for y in range(9, 11)}
@@ -138,7 +139,7 @@ def ground(season, frame):
                     put(cut(mt, 6, 0), x, y)
                 continue
             put(cut(mt, cx, 5 + cy), x, y)
-    for x, y in ((2, 6), (22, 5), (42, 6), (3, 20), (24, 20)):
+    for x, y in ((0, 6), (22, 5), (42, 6), (3, 20), (24, 20)):
         put(cut(vines, 0, 0, 3, 3 if y < 10 else 2), x, y)
     for x0, y0 in WATER:
         cx, cy, has = ring((x0, y0), WATER | FALL_CELLS)
@@ -151,10 +152,8 @@ def ground(season, frame):
     for (x, y) in LADDERS:
         base = y == max(b for a, b in LADDERS if a == x and abs(b - y) < 4)
         put(cut(ft, 2 if x in (7, 13) else 3, 6 if base else 4 + y % 2), x, y)
-    cx, cy = CAVE
-    put(cut(ft, 1, 0, 3, 1), cx, cy)
-    put(cut(ft, 1, 1, 3, 1), cx, cy + 1)
-    put(cut(ft, 1, 2, 3, 1), cx, cy + 2)
+    for cx, cy in (CAVE, HOLLOW):
+        put(cut(ft, 1, 0, 3, 3), cx, cy)
     # Volumen: la pared arroja sombra al pie, y cada altura recibe algo más de luz.
     shade = Image.new("RGBA", img.size)
     d = ImageDraw.Draw(shade)
@@ -269,7 +268,7 @@ def small_art():
 
 
 CLEAR = [(38.5, 12.6, 5.6), (18.5, 24, 4.6), (8.5, 29.5, 2.4), (22.3, 15.6, 3.2), (5.4, 3.4, 2.4), (13.6, 16, 2.2),
-         (13.6, 22.5, 2.0), (16.3, 17, 1.6), (16.3, 21, 1.6), (13.2, 26, 2.2), (32, 14, 1.8)]
+         (13.6, 22.5, 2.0), (16.3, 17, 1.6), (16.3, 21, 1.6), (13.2, 26, 2.2), (32, 14, 1.8), (4.8, 10.4, 1.9)]
 
 
 def clearing():
@@ -407,7 +406,7 @@ def main():
             else:
                 row += "2" if c in M2 else "1" if c in M1 else "0"
         solid.append(row)
-    data = {"w": W, "h": H, "tile": T, "cells": solid, "falls": FALLS, "bridge": BRIDGE, "cave": CAVE,
+    data = {"w": W, "h": H, "tile": T, "cells": solid, "falls": FALLS, "bridge": BRIDGE, "cave": CAVE, "hollow": HOLLOW,
             "props": sorted(place(random.Random(5)), key=lambda p: p["y"])}
     data["canopy"] = canopies(data["props"])
     (ROOT / "data/world/living_forest.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf8")

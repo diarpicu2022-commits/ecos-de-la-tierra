@@ -20,6 +20,8 @@ func _ready() -> void:
 	world.set_physics_process(false)
 	for f in world.fires:
 		f.off = true
+	var shut := {"maraña": world.cave.blocks(world.cave.at(12.5, 6.9)), "roca": world.cave.blocks(world.cave.at(25, 13.5))}
+	world.cave.restore(true, true)
 	var seen := {Vector2i(world.spawn / 8.0): true}
 	var line: Array[Vector2i] = [Vector2i(world.spawn / 8.0)]
 	var i := 0
@@ -31,6 +33,12 @@ func _ready() -> void:
 			if not seen.has(n) and world.open_at(Vector2(n) * 8.0 + Vector2(4, 4)):
 				seen[n] = true
 				line.append(n)
+		for door: Array in [[world.cave.DOOR_WEST, world.cave.IN_WEST], [world.cave.IN_EAST, world.cave.DOOR_EAST]]:
+			var from := Vector2i(door[0] / 8.0)
+			var to := Vector2i(door[1] / 8.0)
+			if c == from and not seen.has(to):
+				seen[to] = true
+				line.append(to)
 	var trees: Array[Dictionary] = []
 	var art := {}
 	for p: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(LivingForest.DATA)).props:
@@ -58,7 +66,8 @@ func _ready() -> void:
 		hidden += int(cover > 0.12)
 	print("  puntos alcanzables ", line.size(), ", árboles ", trees.size())
 	check("ningún punto alcanzable queda detrás de una copa (peor caso %d %%, puntos tapados %d)" % [roundi(worst * 100), hidden], hidden == 0)
-	for spot: Array in [["Bruma", world.bruma.position + Vector2(-20, 30)], ["prado", Vector2(595, 774)], ["Tito", world.tito.position + Vector2(-24, 12)], ["Rasgo", world.rasgo.position + Vector2(-40, 0)], ["claro de la Llama", Vector2(1240, 470)], ["mirador", Vector2(176, 112)], ["borde para saltar", Vector2(520, 560)]]:
+	check("la maraña y la roca cierran la cueva hasta que se resuelve", shut["maraña"] and shut["roca"] and world.open_at(world.cave.at(12.5, 6.9)) and world.open_at(world.cave.at(25, 13.5)))
+	for spot: Array in [["la boca de la cueva", world.cave.DOOR_WEST], ["el cofre", world.cave.at(6.5, 6.7)], ["el brote", world.cave.at(23.5, 8.5)], ["la salida de la cueva", world.cave.IN_EAST], ["el soldado", world.soldier.position + Vector2(-26, 8)], ["Bruma", world.bruma.position + Vector2(-20, 30)], ["prado", Vector2(595, 774)], ["Tito", world.tito.position + Vector2(-24, 12)], ["Rasgo", world.rasgo.position + Vector2(-40, 0)], ["claro de la Llama", Vector2(1240, 470)], ["mirador", Vector2(176, 112)], ["borde para saltar", Vector2(520, 560)]]:
 		check("se llega a " + spot[0], line.any(func(c: Vector2i) -> bool: return (Vector2(c) * 8.0).distance_to(spot[1]) < 20.0))
 	for who: String in LivingCast.pages():
 		var book: Dictionary = LivingCast.pages()[who]
