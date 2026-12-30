@@ -5,9 +5,9 @@ extends Control
 
 signal finished
 
-const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado"]
-const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque"}
-const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55}
+const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario"]
+const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz"}
+const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9}
 const WIDTH := 236.0
 
 var world: LivingForest
@@ -178,7 +178,7 @@ func _draw() -> void:
 			draw_rect(Rect2(roundf(tx - w + 2), ty, w * 2 - 4, 1), Color(paper, k))
 	_bust(box, k)
 	var font: Font = load(DesignTokens.FONT_PATH)
-	var name: String = NAMES.get(line().who, line().who)
+	var name: String = world.guardian_name if line().who == "guardian" else NAMES.get(line().who, line().who)
 	var nw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 12
 	draw_rect(Rect2(box.position + Vector2(8, -7), Vector2(nw, 16)), Color(ink, k))
 	draw_rect(Rect2(box.position + Vector2(9, -6), Vector2(nw - 2, 14)), Color(DesignTokens.EMBER_300, k))
@@ -221,8 +221,8 @@ func _bust(box: Rect2, k: float) -> void:
 		var breath := int(clock * 1.8) % 2
 		src = Rect2(breath * 64 + 15, (int(idle.row) + 2) * 64 + (17 if who == "tito" else 9), 34, 33)
 	else:
-		tex = load("res://assets/world/living/guardian.png")
-		src = Rect2(66, 56, 68, 66)
+		tex = load("res://assets/world/living/%s.png" % world.guardian_art)
+		src = world.guardian_bust
 	var scale2 := Vector2(68, 66)
 	var dst := Rect2(frame.position + Vector2(3, 5) + bob, scale2)
 	var cut := maxf(0.0, dst.end.y - (frame.end.y - 2))

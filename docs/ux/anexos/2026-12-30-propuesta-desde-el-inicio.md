@@ -149,3 +149,37 @@ El mapa se revisa con `tools/verify_basin_map.py`. Se llega a pie a los siete lu
 - Tito no tiene carrera dibujada.
 - Faltan Yara, Nix y Suri con este método.
 - Parte de la ropa y del pelo es CC-BY-SA 3.0. Las hojas de personajes que salen de ahí se comparten con esa misma licencia.
+
+## La Cuenca de Alquitrán, jugable
+
+Diego aprobó el arte y pidió seguir. La región ya se juega completa, de la entrada por el occidente al río sano.
+
+### Lo que se juega
+
+1. Coral aparece trabajando en la orilla y se une al grupo. Camina detrás de Bruma, por donde pisó Bruma.
+2. Abajo están las ranas cubiertas de brea. Al vencerlas pierden la brea y se van brincando limpias. Ahí Coral entrega sus tres barreras.
+3. En el Desagüe Viejo el alquitrán baja por tres canales. La barrera se pone antes de que llegue, se llena y hay que usarla otra vez para absorber. Si nadie la atiende, se rompe a los siete segundos.
+4. En el patio hay barriles que avisan y ruedan derecho, y un operario con su llave que al perder suelta la herramienta y corre.
+5. El capataz pregunta a dónde manda a su gente. La respuesta cambia lo que dice Rasgo después y queda guardada para el final.
+6. El Devorador muerde sobre una franja marcada, escupe charcos y se hunde para salir debajo de Ilan. Dos veces vuelve al centro a beber. Con las barreras a tiempo se queda rendido, y si bebe recupera vida.
+7. La serpiente del río despierta y el agua sana se abre desde ella.
+
+La regla de Coral, contener primero y absorber después, se aprende en el desagüe y es la misma que gana la pelea. La barrera también limpia los charcos del suelo, que frenan y queman.
+
+### Paso entre regiones y partida
+
+Con el Bosque sano, el borde del oriente lleva a la Cuenca y se puede volver. La partida guarda cada región por separado y conserva las que se hicieron con la versión anterior.
+
+### Lo que encontró la revisión
+
+- Un canal de la pelea quedaba debajo de la barra de vida y otro debajo del jefe. Se movieron los tres al occidente del claro.
+- El canal seco no se distinguía del lleno. Ahora el seco es de piedra clara.
+- La tercera barrera se perdía por menos de un segundo. El alquitrán baja más despacio en la pelea.
+- Ilan podía quedar parado dentro de los anillos del Devorador. Ahora son macizos.
+- Empezar de nuevo dejaba guardada una partida vacía. Ya no.
+
+### Verificación
+
+`tools/verify_basin.tscn` juega sola la región y pasa sus 10 comprobaciones en 3,4 minutos de juego. Pierde el desagüe una vez a propósito, deja beber al jefe una vez y lo deja sin beber la otra. Los compañeros no tapan al jefe en ningún momento de la pelea. `tools/verify_living_save.tscn` pasa 34 de 34, con las siete marcas de la Cuenca y el paso entre regiones. El Bosque sigue en 14 de 14 y sus reglas en 23 de 23.
+
+Falta que una persona la juegue. La dificultad, el ritmo y el volumen no están medidos.

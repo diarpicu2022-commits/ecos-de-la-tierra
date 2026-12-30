@@ -13,7 +13,6 @@ const CHARGE_TIME := 0.5
 const SWINGS := [["slash", [1, 2], [3, 4], [5, 4]], ["backslash", [0], [1, 2], [6, 9, 10]], ["halfslash", [0, 1], [2, 3], [4, 5]]]
 
 const STAFF: Texture2D = preload("res://assets/world/living/staff.png")
-const HOE: Texture2D = preload("res://assets/world/living/hoe.png")
 
 var world: LivingForest
 var sprite := LivingCast.new()
@@ -132,14 +131,14 @@ func _go(next: String) -> void:
 
 
 func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
-	var speed := SPEED * (0.55 if world.on_ladder(position) else 1.0) * (0.5 if held > 0.2 else 1.0)
+	var speed := SPEED * world.drag(position) * (0.55 if world.on_ladder(position) else 1.0) * (0.5 if held > 0.2 else 1.0)
 	velocity = velocity.move_toward(input * speed, (900.0 if input != Vector2.ZERO else 1300.0) * dt)
 	if input != Vector2.ZERO:
 		face = input.normalized()
 	if pressed.get("attack", false):
 		_swing(0)
 		return
-	if pressed.get("tool", false) and world.mark >= 4:
+	if pressed.get("tool", false) and world.mark >= world.tool_mark:
 		held = 0.0
 		_go("dig")
 		world.sound("swing2", 0.8, -13.0)
@@ -275,7 +274,7 @@ func _show() -> void:
 	sprite.position = Vector2(0, -lift).round()
 	sprite.modulate.a = 0.35 if safe > 0.0 and state != "dash" and int(safe * 20) % 2 == 0 else 1.0
 	staff.visible = state in ["attack", "spin", "dig"] or held > 0.15
-	staff.texture = HOE if state == "dig" else STAFF
+	staff.texture = world.tool_texture if state == "dig" else STAFF
 	staff.offset = Vector2(-4, -6) if state == "dig" else Vector2(-4, -2)
 	staff.show_behind_parent = false
 	staff.z_index = -1 if sprite.side() == 0 else 1

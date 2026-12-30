@@ -16,7 +16,6 @@ var beat := 0.0
 var last := 10
 var black := 1.0
 var saved := 0.0
-var hoe: Texture2D = load("res://assets/world/living/hoe.png")
 var full: Texture2D = load("res://assets/world/living/heart_full.png")
 var empty: Texture2D = load("res://assets/world/living/heart_empty.png")
 var font: Font = load(DesignTokens.FONT_PATH)
@@ -78,17 +77,17 @@ func _draw() -> void:
 			if units > 0:
 				var part := 9.0 if units == 2 else 5.0
 				draw_texture_rect_region(full, Rect2(at, Vector2(part, 8) * grow), Rect2(0, 0, part, 8), Color(1, 1, 1, a))
-		if world.mark >= 4:
+		if world.mark >= world.tool_mark:
 			var key := GameOptions.key_label("eco")
 			draw_rect(Rect2(12, 36, 46.0 + TvFrame.width(font, key), 22), Color(DesignTokens.TV_INK_0, 0.72 * a))
-			draw_texture(hoe, Vector2(14, 38), Color(1, 1, 1, a))
+			draw_texture(world.tool_texture, Vector2(14, 38), Color(1, 1, 1, a))
 			_text(Vector2(52, 51), key, 11, Color(DesignTokens.EMBER_300, a))
 	if saved > 0.0:
 		_text(Vector2(562, 24), "Guardado", 11, Color(DesignTokens.ASH_050, minf(1.0, saved * 2.0)))
 	if boss_bar > 0.0:
 		var w := roundf(300.0 * boss_bar)
 		var p := Vector2(320 - w / 2.0, 334)
-		_text(Vector2(320, 328), "Llama de la Deforestación", 11, Color(DesignTokens.ASH_050, boss_bar), true)
+		_text(Vector2(320, 328), world.boss.title, 11, Color(DesignTokens.ASH_050, boss_bar), true)
 		draw_rect(Rect2(p - Vector2(2, 2), Vector2(w + 4, 11)), DesignTokens.TV_INK_0)
 		draw_rect(Rect2(p, Vector2(w, 7)), DesignTokens.TV_INK_2)
 		draw_rect(Rect2(p, Vector2(roundf(w * boss_ghost), 7)), DesignTokens.EMBER_300)

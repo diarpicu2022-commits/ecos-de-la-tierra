@@ -55,6 +55,57 @@ func _pick(item: String) -> void:
 	await _press("confirm")
 
 
+## Pasar de una región a otra y continuar en la Cuenca desde cada marca.
+func _regions() -> void:
+	var went: Array[String] = []
+	LivingSave.keep("forest", 12, {"mark": 7, "helped": true, "met": true})
+	await _open()
+	await _pick("Continuar")
+	await _wait(30)
+	world.leaving.connect(func(to: String) -> void: went.append(to))
+	world.hero.position = Vector2(1425, 378)
+	Input.action_press("move_right")
+	await _wait(110)
+	Input.action_release("move_right")
+	check("con el Bosque sano, el borde del oriente lleva a la Cuenca", went == ["res://scenes/living_basin.tscn"] and LivingForest.arrive == "walk")
+	await _enter_basin("walk")
+	check("la Cuenca empieza por su apertura y guarda la región", world.mark == 0 and world.cinema and LivingSave.read().region == "basin" and world.hero.max_hearts == 12 and LivingSave.region("forest").mark == 7)
+	for m in range(1, 8):
+		LivingSave.keep("basin", 12, {"mark": m, "helped": true, "met": m >= 5})
+		await _enter_basin("continue")
+		await _wait(50)
+		var h := world.hero
+		var right := world.mark == m and h.state == "free" and not world.cinema and world.open_at(h.position)
+		right = right and world.foes.size() == (6 if m == 1 else 3 if m <= 3 else 0)
+		right = right and (world.cave.state == "done") == (m >= 3) and world.fires.all(func(f: Dictionary) -> bool: return f.off) == (m >= 3) and (world.health == 1.0) == (m == 7)
+		check("la Cuenca continúa bien desde la marca %d" % m, right)
+	went.clear()
+	world.leaving.connect(func(to: String) -> void: went.append(to))
+	world.hero.position = Vector2(30, 480)
+	Input.action_press("move_left")
+	await _wait(110)
+	Input.action_release("move_left")
+	check("por el occidente se vuelve al Bosque", went == ["res://scenes/living_forest.tscn"])
+	LivingForest.arrive = ""
+	await _open()
+	world.leaving.connect(func(to: String) -> void: went.append(to))
+	went.clear()
+	await _pick("Continuar")
+	await _wait(10)
+	check("continuar abre la región donde se quedó", went == ["res://scenes/living_basin.tscn"] and LivingForest.arrive == "continue")
+
+
+func _enter_basin(how: String) -> void:
+	if world:
+		world.queue_free()
+		await _wait(2)
+	LivingForest.arrive = how
+	world = load("res://scenes/living_basin.tscn").instantiate()
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	await _wait(3)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	LivingSave.path = "user://prueba bosque.json"
@@ -98,7 +149,7 @@ func _ready() -> void:
 	await _wait(5)
 	check("seguir lo reanuda", world.clock > still and not get_tree().paused)
 	for m in range(1, 8):
-		LivingSave.write({"mark": m, "max_hearts": 12, "helped": true, "met": true})
+		LivingSave.keep("forest", 12, {"mark": m, "helped": true, "met": true})
 		await _open()
 		await _pick("Continuar")
 		await _wait(50)
@@ -109,12 +160,18 @@ func _ready() -> void:
 		check("continúa bien desde la marca %d" % m, right)
 		if m == 7:
 			await shot("continuar sano")
+	await _regions()
+	LivingForest.arrive = ""
+	var f1 := FileAccess.open(LivingSave.path, FileAccess.WRITE)
+	f1.store_string("{\"version\":1,\"mark\":4,\"max_hearts\":12,\"helped\":true,\"met\":true}")
+	f1.close()
+	check("la partida de la versión anterior se conserva", LivingSave.region("forest").mark == 4 and LivingSave.region("forest").max_hearts == 12 and LivingSave.region("basin").mark == 0)
 	for text: String in ["esto no es una partida", "{\"version\":1}", "{\"version\":9,\"mark\":3,\"max_hearts\":10}"]:
 		var f := FileAccess.open(LivingSave.path, FileAccess.WRITE)
 		f.store_string(text)
 		f.close()
 		check("una partida dañada no se usa", LivingSave.read().is_empty())
-	LivingSave.write({"mark": 3, "max_hearts": 10, "helped": false, "met": false})
+	LivingSave.keep("forest", 10, {"mark": 3, "helped": false, "met": false})
 	await _open()
 	await _pick("Empezar de nuevo")
 	check("empezar de nuevo pregunta antes de borrar", world.menu.asking and not LivingSave.read().is_empty())

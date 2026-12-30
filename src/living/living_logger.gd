@@ -10,16 +10,19 @@ var axe := Sprite2D.new()
 var aim := Vector2.LEFT
 var hit_done := false
 var leaving := 0.0
+var who := "talador"
+var tool := "axe"
+var goodbye := "El talador suelta el hacha y corre"
 
 
 func _ready() -> void:
 	home = position
 	life = 6
-	man.setup("talador")
+	man.setup(who)
 	man.material = ShaderMaterial.new()
 	man.material.shader = load("res://src/living/living_beast.gdshader")
 	man.material.set_shader_parameter("flicker", 0.0)
-	axe.texture = load("res://assets/world/living/axe.png")
+	axe.texture = load("res://assets/world/living/%s.png" % tool)
 	axe.centered = false
 	axe.offset = Vector2(-4, -6)
 	add_child(axe)
@@ -104,7 +107,7 @@ func _act(step: Vector2, dt: float) -> void:
 	if state != "roam":
 		man.face = aim
 		man.pose(clip, f)
-	axe.position = (man.hand(clip, f) if LivingCast.pages()["talador"][clip].has("hands") else Vector2(8, -22)).round()
+	axe.position = (man.hand(clip, f) if LivingCast.pages()[who][clip].has("hands") else Vector2(8, -22)).round()
 	axe.rotation = snappedf(a, PI / 16.0)
 	axe.scale.y = -1.0 if absf(wrapf(a, -PI, PI)) > PI / 2.0 else 1.0
 	axe.show_behind_parent = false

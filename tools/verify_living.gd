@@ -19,7 +19,9 @@ var combo := 0
 var spun := false
 var falls := 0
 var least := 99
-var path: Array = []
+var known: Array[Vector2i] = []
+var known_goal := Vector2i.MAX
+var known_age := 0
 var was := ""
 var fight := 0
 var hidden := 0
@@ -54,6 +56,11 @@ func _route(goal: Vector2) -> Vector2:
 	# Búsqueda en la rejilla de 16 px con la misma regla de paso que usa el juego.
 	var s := Vector2i(world.hero.position / 16.0)
 	var g := Vector2i(goal / 16.0)
+	# Mientras siga sobre la ruta recordada y el destino no cambie, no la vuelve a buscar.
+	var at := known.find(s)
+	if g == known_goal and at >= 0 and at < known.size() - 1 and known_age < 90:
+		known_age += 1
+		return Vector2(known[at + 1]) * 16.0 + Vector2(8, 8) - world.hero.position
 	var from := {s: s}
 	var line: Array[Vector2i] = [s]
 	var i := 0
@@ -71,8 +78,13 @@ func _route(goal: Vector2) -> Vector2:
 				from[n] = c
 				line.append(n)
 	var c := best
+	known = [best]
 	while from[c] != s and from[c] != c:
 		c = from[c]
+		known.push_front(c)
+	known.push_front(s)
+	known_goal = g
+	known_age = 0
 	return (Vector2(c) * 16.0 + Vector2(8, 8) - world.hero.position)
 
 

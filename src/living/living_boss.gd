@@ -3,6 +3,11 @@ extends Node2D
 ## La Llama de la Deforestación. Tres ataques anunciados y un hueco claro después de cada uno.
 
 const LIFE := 46
+var title := "Llama de la Deforestación"
+var girth := 30.0
+var feed_say := "¡Está comiendo! Corta las hojas con %s"
+var starve_say := "Se quedó sin comida. ¡Ahora!"
+var cover_say := "El fuego la cubre mientras come. Corta las hojas con %s"
 var world: LivingForest
 var sprite := Sprite2D.new()
 var glow := PointLight2D.new()
@@ -89,34 +94,9 @@ func tick(dt: float) -> void:
 						mark = hero.position
 						_go("brace")
 		"home":
-			var back := Vector2(1240, 408) - position
-			velocity = back.limit_length(1.0) * minf(110.0, back.length() * 6.0)
-			if back.length() < 6.0 or clock > 2.5:
-				lit = false
-				world.lay_feed(1 + meals)
-				world.sound("roar", 0.8)
-				world.hud.say("¡Está comiendo! Corta las hojas con %s" % GameOptions.key_label("eco"), 6.0)
-				_go("feed")
+			_go_home()
 		"feed":
-			velocity = Vector2.ZERO
-			if not lit and clock > 1.5:
-				lit = true
-				for c: Vector2i in world.feed_from:
-					world.litter.light(c)
-			elif lit and not world.litter.burning():
-				from_jump = false
-				if world.litter.eaten > 0:
-					life = mini(LIFE, life + 4 * world.litter.eaten)
-					world.fx.ring(position, 90, DesignTokens.EMBER_300, 0.5)
-					world.sound("fire", 0.8)
-					world.shake(5.0)
-				else:
-					rest = 2.2
-					world.sound("crit", 0.7)
-					world.fx.burst(position - Vector2(0, 40), [DesignTokens.ASH_200, Color("#5c5268")], 40, 120, 150, 3)
-					world.hud.say("Se quedó sin comida. ¡Ahora!", 3.0)
-				world.litter.cells.clear()
-				_go("stuck")
+			_feed()
 		"raise":
 			velocity = Vector2.ZERO
 			squash = squash.lerp(Vector2(1.06, 0.95), 0.2)
@@ -202,6 +182,39 @@ func tick(dt: float) -> void:
 	queue_redraw()
 
 
+func _go_home() -> void:
+	var back := world.boss_home - Vector2(0, 12) - position
+	velocity = back.limit_length(1.0) * minf(110.0, back.length() * 6.0)
+	if back.length() < 6.0 or clock > 2.5:
+		lit = false
+		world.lay_feed(1 + meals)
+		world.sound("roar", 0.8)
+		world.hud.say(feed_say % GameOptions.key_label("eco"), 6.0)
+		_go("feed")
+
+
+func _feed() -> void:
+	velocity = Vector2.ZERO
+	if not lit and clock > 1.5:
+		lit = true
+		for c: Vector2i in world.feed_from:
+			world.litter.light(c)
+	elif lit and not world.litter.burning():
+		from_jump = false
+		if world.litter.eaten > 0:
+			life = mini(LIFE, life + 4 * world.litter.eaten)
+			world.fx.ring(position, 90, DesignTokens.EMBER_300, 0.5)
+			world.sound("fire", 0.8)
+			world.shake(5.0)
+		else:
+			rest = 2.2
+			world.sound("crit", 0.7)
+			world.fx.burst(position - Vector2(0, 40), [DesignTokens.ASH_200, Color("#5c5268")], 40, 120, 150, 3)
+			world.hud.say(starve_say, 3.0)
+		world.litter.cells.clear()
+		_go("stuck")
+
+
 ## Cada estado tiene sus cuadros: el hacha sube antes de caer y los brazos cuelgan al cansarse.
 func _pose() -> void:
 	var clip := "idle"
@@ -251,7 +264,7 @@ func strike(power: int, _push: Vector2) -> void:
 		return
 	if state in ["home", "feed"]:
 		world.fx.burst(position - Vector2(0, 34), [DesignTokens.EMBER_300], 5, 90)
-		world.hud.say("El fuego la cubre mientras come. Corta las hojas con %s" % GameOptions.key_label("eco"), 3.0)
+		world.hud.say(cover_say % GameOptions.key_label("eco"), 3.0)
 		return
 	life = maxi(0, life - power * (2 if tired else 1))
 	flash = 1.0

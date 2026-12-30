@@ -21,6 +21,7 @@ low = [(x, 11) for x in range(17, 25)] + [(24, 10), (24, 9)]
 link = [(20, 6), (20, 7), (20, 9), (20, 10)]
 LITTER = list(dict.fromkeys(top + mid + low + link))
 PLUG = [(12, 6), (12, 7)]
+BIG_ROOTS, LIGHTS, TINT = True, ((6, 17), (25, 16)), (.86, .84, 1.14)
 ROCKS = [(18, 6, 1), (22, 7, 2), (18, 10, 3), (22, 10, 1), (26, 6, 2)]
 
 
@@ -34,7 +35,7 @@ def dim(im, light, color):
 def cave():
     rnd = random.Random(4)
     img = Image.new("RGBA", (W * T, H * T), "#120c1a")
-    mt = dim(load(LPC / "Terrain/Mountain (Autumn).png"), .95, (.86, .84, 1.14))
+    mt = dim(load(LPC / "Terrain/Mountain (Autumn).png"), .95, TINT)
     dirt = dim(load(LPC / "Terrain/Dirt (Non-Winter).png"), .98, (.88, .86, 1.12))
     d = ImageDraw.Draw(img)
     for x, y in FLOOR:
@@ -75,11 +76,12 @@ def cave():
             p.limb([(a, z), (a + bend, z + drop * .55), (a + bend * .3, z + drop)], [6, 4, 1], pal, a)
             p.limb([(a + bend * .7, z + drop * .4), (a + bend + 12, z + drop * .75)], [2.6, .8], pal, a, False)
     # Dos raíces grandes que cruzan el piso junto al brote.
-    p.limb([(27 * T, 5 * T), (26 * T, 7 * T), (25.2 * T, 8.6 * T)], [9, 6, 2], pal, 2)
-    p.limb([(27 * T, 11 * T), (26.2 * T, 9.6 * T), (25.2 * T, 8.8 * T)], [8, 5, 2], pal, 5)
+    if BIG_ROOTS:
+        p.limb([(27 * T, 5 * T), (26 * T, 7 * T), (25.2 * T, 8.6 * T)], [9, 6, 2], pal, 2)
+        p.limb([(27 * T, 11 * T), (26.2 * T, 9.6 * T), (25.2 * T, 8.8 * T)], [8, 5, 2], pal, 5)
     img.alpha_composite(p.image())
     # La salida deja entrar el día.
-    for cx, cy in ((6, 17), (25, 16)):
+    for cx, cy in LIGHTS:
         for r in range(56, 0, -4):
             g = Image.new("RGBA", img.size)
             ImageDraw.Draw(g).ellipse((cx * T - r, cy * T - 14 - r // 2, cx * T + r, cy * T - 14 + r // 2), fill=(255, 206, 130, 9))

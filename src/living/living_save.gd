@@ -1,8 +1,9 @@
 class_name LivingSave
 extends RefCounted
-## Partida del Bosque. Un archivo local de texto, sin nombre ni datos de quien juega.
+## Partida de las regiones nuevas. Un archivo local de texto, sin nombre ni datos de quien juega.
 
-const VERSION := 1
+const VERSION := 2
+const REGIONS := ["forest", "basin"]
 static var path := "user://bosque vivo.json"
 
 
@@ -17,6 +18,14 @@ static func write(d: Dictionary) -> bool:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path)) == OK
 
 
+## Guarda una región sin tocar lo hecho en las demás.
+static func keep(name: String, max_hearts: int, state: Dictionary) -> bool:
+	var d := read()
+	var all: Dictionary = d.get("regions", {})
+	all[name] = state
+	return write({"region": name, "max_hearts": max_hearts, "regions": all})
+
+
 ## La partida, o vacío si no hay o no se puede usar.
 static func read() -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -25,13 +34,24 @@ static func read() -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return {}
 	var d: Dictionary = json.data
-	if d.get("version") != float(VERSION) or not d.get("mark") is float or not d.get("max_hearts") is float:
+	if d.get("version") == 1.0 and d.get("mark") is float:  # La primera versión solo tenía el Bosque.
+		d = {"version": 2.0, "region": "forest", "max_hearts": d.get("max_hearts"), "regions": {"forest": d}}
+	if d.get("version") != float(VERSION) or not d.get("max_hearts") is float or not d.get("region") in REGIONS or not d.get("regions") is Dictionary:
 		return {}
-	d.mark = clampi(int(d.mark), 0, 7)
-	d.max_hearts = clampi(int(d.max_hearts), 10, 12)
-	d.helped = d.get("helped") is bool and d.helped
-	d.met = d.get("met") is bool and d.met
-	return d
+	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 14), "regions": {}}
+	for name: String in REGIONS:
+		var r: Variant = d.regions.get(name)
+		if r is Dictionary and r.get("mark") is float:
+			out.regions[name] = {"mark": clampi(int(r.mark), 0, 7), "helped": r.get("helped") is bool and r.helped, "met": r.get("met") is bool and r.met}
+	return out if out.regions.has(out.region) else {}
+
+
+static func region(name: String) -> Dictionary:
+	var d := read()
+	var out := {"mark": 0, "helped": false, "met": false}
+	out.merge(d.get("regions", {}).get(name, {}), true)
+	out["max_hearts"] = d.get("max_hearts", 10)
+	return out
 
 
 static func delete() -> void:

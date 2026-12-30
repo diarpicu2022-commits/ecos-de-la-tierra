@@ -10,6 +10,11 @@ const IN_WEST := Vector2(192, 1786)
 const IN_EAST := Vector2(800, 1756)
 
 var world: LivingForest
+var title := "La Raíz Hueca"
+var motto := "Huele a tierra mojada"
+var tall := 19
+var wide := 30
+var back := IN_WEST  ## Dónde se levanta Ilan si cae adentro.
 var data: Dictionary
 var off := 40
 var chest := Sprite2D.new()

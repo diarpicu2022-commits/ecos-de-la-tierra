@@ -2,6 +2,8 @@ class_name LivingFoe
 extends Node2D
 ## Brasas del Bosque: tocones que saltan y piñas que abren las escamas y escupen semillas.
 
+const ART := {"leaper": "stump_foe", "spitter": "cone_foe", "frog": "tar_frog", "drum": "drum_foe"}
+const REACH := {"leaper": 92.0, "spitter": 160.0, "frog": 92.0, "drum": 150.0}
 var world: LivingForest
 var kind := "leaper"
 var sprite := Sprite2D.new()
@@ -17,22 +19,23 @@ var flash := 0.0
 var squash := Vector2.ONE
 var phase := randf() * 9.0
 var gone := false
+var side := 1.0
 
 
 func _ready() -> void:
 	home = position
-	sprite.texture = load("res://assets/world/living/%s.png" % ("stump_foe" if kind == "leaper" else "cone_foe"))
+	sprite.texture = load("res://assets/world/living/%s.png" % ART[kind])
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(0, 0, 64, 72)
 	sprite.centered = false
 	sprite.offset = Vector2(-32, -62)
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = load("res://src/living/living_beast.gdshader")
-	if kind == "spitter":
+	if kind in ["spitter", "drum"]:
 		life = 4
 	add_child(sprite)
 	glow.texture = world.glow_texture
-	glow.color = Color(1.0, 0.55, 0.25)
+	glow.color = Color(1.0, 0.55, 0.25) if kind in ["leaper", "spitter"] else Color(0.62, 0.5, 0.95)
 	glow.energy = 0.85
 	glow.texture_scale = 0.8
 	glow.position = Vector2(0, -20)
@@ -64,7 +67,7 @@ func tick(dt: float) -> void:
 			var aim := home + Vector2(cos(phase * 0.5), sin(phase * 0.7)) * 40.0
 			if to.length() < 170.0 and hero.state != "talk":
 				aim = hero.position
-				if clock > 0.8 and to.length() < (92.0 if kind == "leaper" else 160.0) and world.may_attack(self):
+				if clock > 0.8 and to.length() < REACH[kind] and world.may_attack(self):
 					_go("warn")
 					return
 				if kind == "spitter" and to.length() < 90.0:
@@ -79,7 +82,13 @@ func tick(dt: float) -> void:
 			squash = squash.lerp(Vector2(1.12, 0.86), 0.25)
 			flash = 0.5 if int(clock * 14) % 2 == 0 else 0.0
 			if clock > 0.48:
-				if kind == "leaper":
+				if kind == "drum":
+					# Rueda derecho: se esquiva de lado.
+					velocity = to.normalized() * 250.0
+					side = signf(to.x) if absf(to.x) > 3.0 else 1.0
+					world.sound("slam", 1.5, -14.0)
+					_go("leap")
+				elif kind in ["leaper", "frog"]:
 					target = hero.position + hero.velocity * 0.15
 					velocity = (target - position).limit_length(120.0) / 0.42
 					squash = Vector2(0.88, 1.16)
@@ -89,6 +98,16 @@ func tick(dt: float) -> void:
 					world.spit(position - Vector2(0, 18), to.normalized())
 					squash = Vector2(0.8, 1.3)
 					_go("rest")
+		"leap" when kind == "drum":
+			facing = side
+			if to.length() < 22.0:
+				hero.damage(1, position)
+			if int(clock * 60) % 6 == 0:
+				world.fx.burst(position, [Color("#2c2538"), Color("#61557a")], 2, 50, 30)
+			if clock > 0.8:
+				velocity = Vector2.ZERO
+				squash = Vector2(0.9, 1.12)
+				_go("rest")
 		"leap":
 			lift = sin(minf(1.0, clock / 0.42) * PI) * 30.0
 			if lift < 14.0 and clock > 0.2 and to.length() < 20.0:
@@ -101,7 +120,7 @@ func tick(dt: float) -> void:
 				_go("rest")
 		"rest":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 8.0)
-			if clock > (0.75 if kind == "leaper" else 1.3):
+			if clock > (0.75 if kind in ["leaper", "frog"] else 1.3):
 				_go("roam")
 		"hit":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 7.0)
@@ -119,8 +138,8 @@ func tick(dt: float) -> void:
 	sprite.position = Vector2(0, -lift).round()
 	sprite.material.set_shader_parameter("clock", phase)
 	sprite.material.set_shader_parameter("flash", flash)
-	glow.energy = 0.8 + sin(phase * 11.0) * 0.12
-	if randf() < 0.12:
+	glow.energy = (0.8 if kind in ["leaper", "spitter"] else 0.4) + sin(phase * 11.0) * 0.12
+	if randf() < 0.12 and kind != "frog":
 		world.fx.drift(position + Vector2(randf_range(-9, 9), -26 - lift), [DesignTokens.EMBER_300, DesignTokens.EMBER_400].pick_random(), Vector2(0, -34), 0.7, 1, 3.0)
 	queue_redraw()
 
