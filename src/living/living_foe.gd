@@ -21,11 +21,13 @@ var gone := false
 
 func _ready() -> void:
 	home = position
-	sprite.texture = load("res://assets/sprites/monsters/deforestation_flame.png")
+	sprite.texture = load("res://assets/world/living/flame_cub.png")
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(0, 0, 64, 64)
 	sprite.centered = false
-	sprite.offset = Vector2(-24, -46)
+	sprite.offset = Vector2(-32, -61)
 	sprite.material = ShaderMaterial.new()
-	sprite.material.shader = load("res://src/living/living_fire.gdshader")
+	sprite.material.shader = load("res://src/living/living_beast.gdshader")
 	if kind == "spitter":
 		life = 4
 		sprite.modulate = Color(0.86, 0.72, 1.35)
@@ -75,13 +77,13 @@ func tick(dt: float) -> void:
 		"warn":
 			velocity = Vector2.ZERO
 			lift = 0.0
-			squash = squash.lerp(Vector2(1.35, 0.62), 0.25)
+			squash = squash.lerp(Vector2(1.12, 0.86), 0.25)
 			flash = 0.5 if int(clock * 14) % 2 == 0 else 0.0
 			if clock > 0.48:
 				if kind == "leaper":
 					target = hero.position + hero.velocity * 0.15
 					velocity = (target - position).limit_length(120.0) / 0.42
-					squash = Vector2(0.72, 1.4)
+					squash = Vector2(0.88, 1.16)
 					world.sound("foe_leap", randf_range(0.9, 1.1))
 					_go("leap")
 				else:
@@ -95,7 +97,7 @@ func tick(dt: float) -> void:
 			if clock > 0.42:
 				lift = 0.0
 				velocity = Vector2.ZERO
-				squash = Vector2(1.45, 0.6)
+				squash = Vector2(1.2, 0.82)
 				world.fx.burst(position, [DesignTokens.EMBER_400, DesignTokens.EMBER_300], 8, 70, 40)
 				_go("rest")
 		"rest":
@@ -114,6 +116,7 @@ func tick(dt: float) -> void:
 	position = world.slide(position, velocity * dt)
 	sprite.flip_h = facing < 0
 	sprite.scale = squash
+	_pose()
 	sprite.position = Vector2(0, -lift).round()
 	sprite.material.set_shader_parameter("clock", phase)
 	sprite.material.set_shader_parameter("flash", flash)
@@ -121,6 +124,28 @@ func tick(dt: float) -> void:
 	if randf() < 0.12:
 		world.fx.drift(position + Vector2(randf_range(-9, 9), -26 - lift), [DesignTokens.EMBER_300, DesignTokens.EMBER_400].pick_random(), Vector2(0, -34), 0.7, 1, 3.0)
 	queue_redraw()
+
+
+func _pose() -> void:
+	var row := 1
+	var f := int(phase * 13.0) % 8
+	match state:
+		"warn":
+			row = 2 if kind == "leaper" else 4
+			f = mini(4, int(clock / 0.09))
+		"leap":
+			row = 3
+			f = 0
+		"rest":
+			row = 3 if kind == "leaper" else 5
+			f = mini(4 if kind == "leaper" else 3, 1 + int(clock / 0.1))
+			if clock > 0.5:
+				row = 7
+				f = int(phase * 7.0) % 6
+		"hit":
+			row = 8
+			f = 0 if clock < 0.18 else 1
+	sprite.region_rect = Rect2(f * 64, row * 64, 64, 64)
 
 
 func strike(power: int, push: Vector2) -> void:

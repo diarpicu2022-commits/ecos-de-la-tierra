@@ -18,14 +18,17 @@ var mark := Vector2.ZERO
 var turn := 0
 var tired := false
 var tone := 0.0
+var from_jump := false
+var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_flame.json"))
 
 
 func _ready() -> void:
-	sprite.texture = load("res://assets/sprites/world/cast/monster_ashen_forest_sick.png")
+	sprite.texture = load("res://assets/world/living/flame_boss.png")
+	sprite.region_enabled = true
 	sprite.centered = false
-	sprite.offset = Vector2(-54, -110)
+	sprite.offset = Vector2(-84, -154)
 	sprite.material = ShaderMaterial.new()
-	sprite.material.shader = load("res://src/living/living_fire.gdshader")
+	sprite.material.shader = load("res://src/living/living_beast.gdshader")
 	add_child(sprite)
 	glow.texture = world.glow_texture
 	glow.color = Color(1.0, 0.5, 0.2)
@@ -81,18 +84,19 @@ func tick(dt: float) -> void:
 						_go("brace")
 		"raise":
 			velocity = Vector2.ZERO
-			squash = squash.lerp(Vector2(1.18, 0.82), 0.2)
+			squash = squash.lerp(Vector2(1.06, 0.95), 0.2)
 			if clock > 0.75:
 				_go("jump")
 				squash = Vector2(0.8, 1.25)
 				velocity = (mark - Vector2(0, 14) - position) / 0.34
 				world.sound("swing3", 0.6)
+				from_jump = true
 		"jump":
 			lift = sin(minf(1.0, clock / 0.34) * PI) * 54.0
 			if clock > 0.34:
 				lift = 0.0
 				velocity = Vector2.ZERO
-				squash = Vector2(1.35, 0.66)
+				squash = Vector2(1.16, 0.86)
 				world.shake(8.0)
 				world.freeze(4)
 				world.sound("slam")
@@ -106,7 +110,7 @@ func tick(dt: float) -> void:
 				_go("stuck")
 		"inhale":
 			velocity = Vector2.ZERO
-			squash = squash.lerp(Vector2(0.88, 1.12), 0.2)
+			squash = squash.lerp(Vector2(0.97, 1.04), 0.2)
 			if int(clock * 60) % 4 == 0:
 				var a := randf() * TAU
 				world.fx.drift(position + Vector2(cos(a), sin(a)) * 60 - Vector2(0, 50), DesignTokens.EMBER_300, -Vector2(cos(a), sin(a)) * 90, 0.6, 2, 0.0)
@@ -116,7 +120,8 @@ func tick(dt: float) -> void:
 					world.spit(position - Vector2(0, 40), to.normalized().rotated((i - (shots - 1) / 2.0) * 0.27))
 				world.sound("fire")
 				world.shake(3.0)
-				squash = Vector2(1.25, 0.8)
+				squash = Vector2(1.1, 0.92)
+				from_jump = false
 				_go("stuck")
 		"brace":
 			velocity = -to.normalized() * 24.0
@@ -124,6 +129,7 @@ func tick(dt: float) -> void:
 			if clock > 0.6:
 				velocity = to.normalized() * 330.0
 				world.sound("fire", 1.2)
+				from_jump = false
 				_go("rush")
 		"rush":
 			if int(clock * 60) % 3 == 0:
@@ -147,7 +153,8 @@ func tick(dt: float) -> void:
 			tone = minf(1.0, tone + dt * 0.8)
 	position = world.slide(position, velocity * dt, true)
 	sprite.flip_h = to.x > 0.0 and state != "kneel"
-	sprite.scale = squash * Vector2(1.0, 1.0 + sin(phase * 2.6) * 0.015)
+	sprite.scale = squash
+	_pose()
 	sprite.position = Vector2(0, -lift).round()
 	sprite.modulate = Color.WHITE.lerp(Color(0.62, 0.55, 0.72), tone if state == "kneel" else (0.55 if tired else 0.0))
 	sprite.material.set_shader_parameter("clock", phase)
@@ -157,6 +164,44 @@ func tick(dt: float) -> void:
 	if randf() < (0.1 if tired else 0.45):
 		world.fx.drift(position + Vector2(randf_range(-38, 38), -60 - lift), [DesignTokens.EMBER_300, DesignTokens.EMBER_400, DesignTokens.EMBER_500].pick_random(), Vector2(0, randf_range(-60, -30)), 1.0, randi_range(1, 2), 4.0)
 	queue_redraw()
+
+
+## Cada estado tiene sus cuadros: el hacha sube antes de caer y los brazos cuelgan al cansarse.
+func _pose() -> void:
+	var clip := "idle"
+	var f := int(phase * 8.0)
+	match state:
+		"stalk":
+			clip = "walk"
+			f = int(phase * 10.0) % 8
+		"raise":
+			clip = "raise"
+			f = mini(5, int(clock / 0.11))
+		"jump":
+			clip = "slam"
+			f = 0
+		"inhale":
+			clip = "inhale"
+			f = mini(4, int(clock / 0.14))
+		"brace":
+			clip = "inhale"
+			f = 2 + int(clock * 12.0) % 3
+		"rush":
+			clip = "rush"
+			f = int(phase * 14.0) % 4
+		"stuck":
+			clip = "slam" if from_jump else "blow"
+			f = (1 if from_jump else 0) + int(clock / 0.09)
+			if f >= int(clips[clip][1]):
+				clip = "tired"
+				f = int(phase * 6.0) % 6
+		"kneel":
+			clip = "tired"
+			f = int(phase * 3.0) % 6
+	if flash > 0.55 and state in ["stalk", "stuck"]:
+		clip = "hurt"
+		f = 0
+	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 168, int(clips[clip][0]) * 168, 168, 168)
 
 
 func strike(power: int, _push: Vector2) -> void:

@@ -5,12 +5,9 @@ extends Control
 
 signal finished
 
-const SHEETS := {
-	"ilan": "res://assets/world/living/ilan_moves.png",
-	"bruma": "res://assets/world/living/bruma_moves.png",
-}
-const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "guardian": "Guardián del Bosque"}
-const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "guardian": 0.55}
+const CAST := ["ilan", "bruma", "tito", "rasgo"]
+const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque"}
+const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55}
 const WIDTH := 236.0
 
 var world: LivingForest
@@ -215,12 +212,11 @@ func _bust(box: Rect2, k: float) -> void:
 	draw_rect(Rect2(frame.position + Vector2(2, 46), Vector2(70, 26)), Color(DesignTokens.TV_INK_2 if mood in ["sad", "scared"] else Color("#b4623f"), k))
 	var tex: Texture2D
 	var src: Rect2
-	if SHEETS.has(who):
-		tex = load(SHEETS[who])
-		src = Rect2(15, 6, 34, 33)
-	elif who == "tito":
-		tex = world.tito_texture
-		src = Rect2(7, 0, 34, 33)
+	if CAST.has(who):
+		tex = load("res://assets/world/living/cast_%s.png" % who)
+		var idle: Dictionary = LivingCast.pages()[who].idle
+		var breath := int(clock * 1.8) % 2
+		src = Rect2(breath * 64 + 15, (int(idle.row) + 2) * 64 + (17 if who == "tito" else 9), 34, 33)
 	else:
 		tex = load("res://assets/sprites/world/cast/monster_ashen_forest_pure.png")
 		src = Rect2(14, 4, 68, 66)

@@ -1,0 +1,242 @@
+"""Reparto animado: compone a cada personaje por capas, con cuadros dibujados a mano.
+
+Fuente: assets/source/ulpc (Universal LPC Spritesheet, créditos en CREDITS.csv).
+La ruana, el abrigo y la ropa de Tito se dibujan aquí sobre cada cuadro y siguen al cuerpo.
+Escribe assets/world/living/cast_<nombre>.png y data/world/living_cast.json.
+"""
+import json
+import math
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "assets/source/ulpc"
+OUT = ROOT / "assets/world/living"
+CLIPS = ["idle", "walk", "run", "combat_idle", "slash", "backslash", "halfslash", "jump", "hurt", "climb", "emote", "sit"]
+FIGHT = ("slash", "backslash", "halfslash")
+COLS = 13
+rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+LIGHT = ["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba", "#faece7"]
+SKINS = {"light": LIGHT, "bronze": ["#1a1213", "#442725", "#644133", "#7f4c31", "#ae6b3f", "#d38b59"],
+         "olive": ["#271920", "#442725", "#7f4c31", "#ae6b3f", "#d38b59", "#e4a47c"]}
+HAIR = ["#260d14", "#6a1108", "#a42600", "#bf4000", "#e55600", "#ff8a00"]
+WHITE = ["#281820", "#4d4a5d", "#958080", "#c4b59f", "#e5e6c7", "#ffffff"]
+BROWN = ["#1d131e", "#411e05", "#4b2b13", "#62351c", "#744b30", "#996b4a"]
+INK = ["#3a313a", "#4b444c", "#302732", "#5e5252"]
+RED = ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]
+TEAL = ["#12303a", "#1c5560", "#2b8a86", "#4fc0a8"]
+RUANA = ["#3a1426", "#8c2c3a", "#c4482e", "#e06a2c", "#f29a3c", "#ffc65a"]
+COAT = ["#12101e", "#1d1d36", "#292b4c", "#363c66", "#475082", "#d8a040"]
+BLACK = ["#0e0b12", "#1d1620", "#2f2430", "#443540", "#5d4a50", "#80686a"]
+
+
+def ramp(a, b):
+    return {rgb(x): rgb(y) for x, y in zip(a, b)}
+
+
+def skin(n):
+    m = ramp(LIGHT, SKINS[n])
+    m.update({rgb("#57cee4"): rgb("#7e4e20"), rgb("#2a3c49"): rgb("#232017")})
+    return m
+
+
+WHO = {
+    "ilan": {"skin": "bronze", "staff": True, "cloak": "ruana", "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "band"], "layers": {
+        "body": ("body/bodies/male", skin("bronze")), "head": ("head/heads/human/male", skin("bronze")),
+        "hair": ("hair/messy2/adult", ramp(HAIR, BLACK)),
+        "band": ("hat/headband/tied/adult", ramp(WHITE, ["#12222c", "#12303a", "#1c5560", "#2b8a86", "#4fc0a8", "#9be8cc"])),
+        "legs": ("legs/pants/male", ramp(WHITE, ["#141c28", "#1b2a38", "#26404e", "#33586a", "#467484", "#6b98a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#1d0f0e", "#3e2613", "#62351c", "#744b30", "#996b4a", "#c49a6c"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#281820", "#6b5a66", "#958080", "#c4b59f", "#e5e6c7", "#ffffff"]))}},
+    "bruma": {"skin": "light", "under": ["tail", "body", "legs", "feet", "shirt"], "over": ["head", "hair", "scarf", "hat"], "shift": {"scarf": 3, "hat": -2}, "layers": {
+        "body": ("body/bodies/female", skin("light")), "head": ("head/heads/human/female", skin("light")),
+        "tail": ("hair/braid/adult/bg", ramp(HAIR, ["#1d0f14", "#3a1a20", "#5a2a28", "#743a30", "#94503a", "#b87450"])),
+        "hair": ("hair/parted/adult", ramp(HAIR, ["#1d0f14", "#3a1a20", "#5a2a28", "#743a30", "#94503a", "#b87450"])),
+        "hat": ("hat/pirate/cavalier/adult", ramp(BROWN, ["#1a1c14", "#2c3018", "#3d4420", "#56602a", "#707c38", "#98a050"])),
+        "scarf": ("neck/scarf", ramp(WHITE, RED)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e2c20", "#8c402a", "#ac5a38", "#cc805a"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, ["#1a1c14", "#343a20", "#4c5528", "#66723a", "#84904c", "#a8b06a"]))}},
+    "rasgo": {"skin": "olive", "cloak": "coat", "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "beard", "hat"], "shift": {"hat": -4}, "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male", skin("olive")),
+        "hair": ("hair/plain/adult", ramp(HAIR, BLACK)), "beard": ("beards/beard/trimmed", ramp(HAIR, BLACK)),
+        "hat": ("hat/formal/bowler/adult", ramp(INK, ["#2a2c4e", "#3c4270", "#1d1d36", "#d8a040"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
+    "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
+        "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},
+}
+
+
+def layer(path, clip, colors):
+    f = SRC / "spritesheets" / path / f"{clip}.png"
+    if not f.exists():
+        return None
+    im = Image.open(f).convert("RGBA")
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            q = px[x, y]
+            if q[3] and q[:3] in colors:
+                px[x, y] = (*colors[q[:3]], q[3])
+    return im
+
+
+def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
+    """Tela sobre los hombros: se abre abajo, se retrasa al andar y ondea."""
+    d = ImageDraw.Draw(frame)
+    pal, side, ahead = (RUANA if kind == "ruana" else COAT), face in (1, 3), -1 if face == 1 else 1
+    rows = []
+    for i in range(tall):
+        t = i / (tall - 1)
+        wide = (3.4 + 5.2 * t ** .75) if side else (4 + 8.2 * t ** .62)
+        off = lag * t * 1.2 + sway * 1.4 * t * t - (ahead * back * t * t if side else 0)
+        rows.append((round(cx - wide + off), round(cx + wide + off), top - 1 + i))
+    for x0, x1, y in rows:
+        d.line((x0 - 1, y, x1 + 1, y), fill=rgb(pal[0]))
+    for i, (x0, x1, y) in enumerate(rows[1:], 1):
+        w = max(1, x1 - x0)
+        for x in range(x0, x1 + 1):
+            u = (x - x0) / w
+            shade = 4 if u < .16 else 3 if u < .55 else 1 if u > .86 else 2
+            color, v = pal[shade], int(u * 8 + .5)
+            if kind == "ruana":
+                if v in (2, 6):
+                    color = pal[5] if shade >= 3 else pal[4]
+                if v == 4 and not side:
+                    color = TEAL[2] if shade >= 3 else TEAL[1]
+                if i == tall - 4:
+                    color = TEAL[2] if u < .6 else TEAL[1]
+                if i == tall - 1:
+                    color = pal[1] if x % 2 else pal[0]
+            else:
+                if i <= 2 and (u < .28 or u > .72):
+                    color = pal[5]
+                if face == 2 and v == 4:
+                    color = pal[5] if i % 4 == 2 else pal[0]
+                if i == tall - 1:
+                    color = pal[1]
+            d.point((x, y), fill=rgb(color))
+    if face:
+        d.line((round(cx) - 2, top, round(cx) + 2, top), fill=rgb(pal[0]))
+
+
+def back_staff(frame, x0, y0, ang, a, b):
+    d = ImageDraw.Draw(frame)
+    pts = [(round(x0 + math.cos(ang) * t / 2), round(y0 + math.sin(ang) * t / 2), t / 2) for t in range(a * 2, b * 2 + 1)]
+    for x, y, _ in pts:
+        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill="#2b1c1d")
+    for x, y, t in pts:
+        d.point((x, y), fill="#ffe08a" if t > b - 4 else "#8f5030" if int(t) % 6 == 0 else "#d7bd76")
+
+
+def child_clothes(body, cx, face):
+    """Camiseta amarilla y pantalón azul sobre el cuerpo del niño, conservando su sombreado."""
+    px, box = body.load(), body.getbbox()
+    tone = {rgb(c): i for i, c in enumerate(SKINS["olive"])}
+    y0, y1 = box[1], box[3]
+    shirt = ["#3a1a14", "#8a4a18", "#b87020", "#dc9428", "#f0b83c", "#ffd868"]
+    pants = ["#101828", "#1c3050", "#284870", "#35608e", "#4a7cab", "#70a0c8"]
+    shoes = ["#280e14", "#6a1c24", "#983034", "#c44a40", "#e07058", "#f0a080"]
+    for y in range(y0, y1):
+        t = (y - y0) / (y1 - y0)
+        for x in range(64):
+            q = px[x, y]
+            if not q[3] or q[:3] not in tone:
+                continue
+            arm = abs(x - cx) > (4 if face in (0, 2) else 5) and .28 < t < .62
+            pal = None if arm else shirt if t < .52 else pants if t < .8 else shoes if t > .86 else None
+            if pal:
+                px[x, y] = (*rgb(pal[tone[q[:3]]]), 255)
+
+
+def compose(name, clip):
+    who = WHO[name]
+    sheets = {n: layer(p, clip, m) for n, (p, m) in who["layers"].items()}
+    sheets = {n: i for n, i in sheets.items() if i}
+    if "body" not in sheets:
+        return None, None
+    base = sheets["body"]
+    cols, rows = base.width // 64, base.height // 64
+    out, hands_at = Image.new("RGBA", base.size), []
+    tones = {rgb(c) for c in SKINS[who["skin"]]}
+    outline = rgb(SKINS[who["skin"]][0])
+    for r in range(rows):
+        before, lag, line = None, 0.0, []
+        for k in range(cols):
+            at = (k * 64, r * 64)
+            cut = {n: i.crop((*at, at[0] + 64, at[1] + 64)) for n, i in sheets.items()}
+            if not cut["body"].getbbox():
+                continue
+            face = r if rows > 1 else 0 if clip == "climb" else 2
+            torso = cut.get("shirt", cut["body"])
+            tp, top = torso.load(), torso.getbbox()[1]
+            xs = [x for y in range(top, min(64, top + 4)) for x in range(64) if tp[x, y][3]]
+            cx = sum(xs) / len(xs)
+            frame = Image.new("RGBA", (64, 64))
+            if who.get("child"):
+                child_clothes(cut["body"], cx, face)
+            bp = cut["body"].load()
+            hidden = [cut[n].load() for n in ("shirt", "legs", "feet", "head") if n in cut]
+            hands = []
+            if not who.get("child"):
+                hands = [(x, y) for y in range(max(0, top - 8), min(62, top + 19)) for x in range(64)
+                         if bp[x, y][3] and bp[x, y][:3] in tones and abs(x - cx) > 3 and not any(h[x, y][3] for h in hidden)]
+            grip = max(hands, key=lambda q: q[0] * {1: -1, 3: 1}.get(face, 0) + (abs(q[0] - cx) + abs(q[1] - top - 7) if face in (0, 2) else 0)) if hands else (int(cx), top + 9)
+            line.append(list(grip))
+            resting = who.get("staff") and clip not in FIGHT and rows > 1
+            if resting and face:
+                back_staff(frame, cx + {1: 5, 3: -5, 2: 7}[face], top + 13, -math.pi / 2 + {1: .5, 3: -.5, 2: .55}[face], -9, 21)
+            for n in who["under"]:
+                if n in cut:
+                    frame.alpha_composite(cut[n])
+            if who.get("cloak"):
+                if before is not None:
+                    lag = lag * .4 + (before - cx) * .9
+                before = cx
+                sway = math.sin(k * math.tau / max(4, cols) * (2 if clip in ("walk", "run") else 1))
+                tall = (24 if who["cloak"] == "coat" else 18) - (2 if clip == "run" else 0)
+                cloak(frame, who["cloak"], cx, top, face, lag, sway, {"run": 4, "walk": 2}.get(clip, 0), tall)
+            fp, seen = frame.load(), set(hands)
+            for x, y in hands:
+                fp[x, y] = bp[x, y]
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    z = (x + a, y + b)
+                    if 0 <= z[0] < 64 and 0 <= z[1] < 64 and z not in seen and bp[z][3] and bp[z][:3] == outline:
+                        fp[z] = bp[z]
+            if resting and not face:
+                back_staff(frame, cx, top + 11, -math.pi / 2 - .55, -12, 17)
+            for n in who["over"]:
+                if n in cut:
+                    dy = who.get("shift", {}).get(n, 0)
+                    frame.alpha_composite(cut[n].transform((64, 64), Image.AFFINE, (1, 0, 0, 0, 1, -dy)))
+            out.paste(frame, at)
+        hands_at.append(line)
+    return out, hands_at
+
+
+def main():
+    info = {}
+    for name in WHO:
+        info[name], rows, y = {}, [], 0
+        for clip in CLIPS:
+            sheet, hands = compose(name, clip)
+            if not sheet:
+                continue
+            info[name][clip] = {"row": y, "count": len(hands[0]), "dirs": len(hands)}
+            if clip in FIGHT:
+                info[name][clip]["hands"] = hands
+            rows.append((sheet, y))
+            y += len(hands)
+        atlas = Image.new("RGBA", (COLS * 64, y * 64))
+        for sheet, at in rows:
+            atlas.paste(sheet, (0, at * 64))
+        atlas.save(OUT / f"cast_{name}.png")
+        print(name, sum(c["count"] * c["dirs"] for c in info[name].values()), "cuadros,", len(info[name]), "acciones")
+    (ROOT / "data/world/living_cast.json").write_text(json.dumps(info, separators=(",", ":")), encoding="utf8")
+
+
+if __name__ == "__main__":
+    main()

@@ -246,38 +246,6 @@ def props():
     return well, sick
 
 
-def moves(name):
-    """Poses de acción sacadas del sprite original: se inclina el torso, no se redibuja.
-
-    Columnas: 0-1 respira, 2-5 camina, 6 toma impulso, 7 golpea, 8 recoge, 9 esquiva, 10 herido.
-    Filas: sur, norte, oeste, este.
-    """
-    src = load(ROOT / f"assets/sprites/world/cast/{name}.png")
-    out = Image.new("RGBA", (64 * 11, 56 * 4))
-    for row in range(4):
-        cell = lambda c: src.crop((c * 48, row * 48, c * 48 + 48, row * 48 + 48))
-        face = (0, 0, -1, 1)[row]
-        depth = (1, -1, 0, 0)[row]
-
-        def pose(col, lean=0.0, drop=0, squash=0):
-            im, res = cell(col), Image.new("RGBA", (64, 56))
-            foot = 45
-            for y in range(48):
-                t = max(0.0, (foot - y) / 40.0)
-                dy = int(round(t * squash)) + (drop if y < 32 else 0)
-                line = im.crop((0, y, 48, y + 1))
-                ty = y + 8 + dy
-                if 0 <= ty < 56:
-                    res.paste(line, (8 + int(round(lean * t * face)), ty), line)
-            return res
-        frames = [pose(0), pose(0, 0, 1), pose(1), pose(2), pose(3), pose(4),
-                  pose(2, -7, 1, 1), pose(4, 11, 2, 3 if depth else 1),
-                  pose(4, 6, 1, 1), pose(2, 15, 3, 5), pose(0, -8, 0, 2)]
-        for i, f in enumerate(frames):
-            out.alpha_composite(f, (i * 64, row * 56))
-    out.save(OUT / f"{name}_moves.png")
-
-
 def small_art():
     staff = Image.new("RGBA", (30, 5))
     d = ImageDraw.Draw(staff)
@@ -300,6 +268,45 @@ def small_art():
         h.save(OUT / f"heart_{n}.png")
 
 
+CLEAR = [(38.5, 12.6, 5.6), (18.5, 24, 4.6), (8.5, 29.5, 2.4), (22.3, 15.6, 3.2), (5.4, 3.4, 2.4), (13.6, 16, 2.2),
+         (13.6, 22.5, 2.0), (16.3, 17, 1.6), (16.3, 21, 1.6), (13.2, 26, 2.2), (32, 14, 1.8)]
+
+
+def clearing():
+    """Celdas de 16 px que se caminan: senderos con margen, claros, escaleras y puente."""
+    out = set()
+    for y in range(H * 2):
+        for x in range(W * 2):
+            a, b = (x + .5) / 2, (y + .5) / 2
+            near = any((int(a + i), int(b + j)) in DIRT | LADDERS for i in (-.5, 0, .5) for j in (-.5, 0, .5))
+            bridge = BRIDGE[0] - 1 <= a < BRIDGE[0] + 6 and BRIDGE[1] <= b < BRIDGE[1] + 2
+            if near or bridge or any((a - p) ** 2 + (b - q) ** 2 < r * r for p, q, r in CLEAR):
+                out.add((x, y))
+    return out
+
+
+def canopies(props):
+    """Rejilla de 8 px con lo que tapa cada árbol, de la punta de la copa al pie del tronco."""
+    grid = [[0] * (W * 4) for _ in range(H * 4)]
+    art = {}
+    for p in props:
+        if not (p["k"].startswith("oak") or p["k"] == "pine"):
+            continue
+        if p["k"] not in art:
+            art[p["k"]] = [Image.open(OUT / f"{p['k']}_{s}.png").convert("RGBA").getchannel("A") for s in ("sick", "well")]
+        a, b = art[p["k"]]
+        w, h = a.size
+        for x in range(w):
+            for y in range(h):
+                if a.getpixel((x, y)) > 60 or b.getpixel((x, y)) > 60:
+                    gx = (p["x"] - w // 2 + x) // 8
+                    for gy in range((p["y"] - h + y + 5) // 8, (p["y"] + 7) // 8):
+                        if 0 <= gx < W * 4 and 0 <= gy < H * 4:
+                            grid[gy][gx] = 1
+                    break
+    return ["".join(map(str, r)) for r in grid]
+
+
 def place(rnd):
     """Los árboles enmarcan. El centro de cada sala queda libre para moverse y pelear."""
     out, used = [], []
@@ -313,31 +320,38 @@ def place(rnd):
             used.append((x, y))
         return True
     oaks = ["oak", "oak2", "oak3", "oak", "pine"]
-    clear = [(38.5, 12.5, 6.4), (18.5, 24, 5.0), (8.5, 29, 2.6), (22.5, 15.5, 3.4), (5, 2.8, 2.6), (13.5, 16, 2.4), (13.5, 22, 2.4)]
-    for i in range(1500):
+    room = clearing()
+    size = {k: Image.open(OUT / f"{k}_sick.png").convert("RGBA").getchannel("A").getbbox() + Image.open(OUT / f"{k}_sick.png").size for k in set(oaks)}
+
+    def shades(kind, x, y):
+        """Nada de lo que se camina puede quedar detrás de una copa."""
+        x0, y0, x1, _, w, h = size[kind]
+        left, right, top = x - w / 2 + x0 - 11, x - w / 2 + x1 + 11, y - h + y0
+        return any((a, b) in room for a in range(int(left // 16), int(right // 16) + 1) for b in range(int(top // 16), int((y + 4) // 16) + 1))
+    for i in range(9000):
         x, y = rnd.uniform(0, W * T), rnd.uniform(40, H * T + 40)
         cx, cy = int(x // T), int(y // T)
-        if any((x / T - a) ** 2 + (y / T - b) ** 2 < r * r for a, b, r in clear):
+        kind = oaks[rnd.randrange(5)]
+        if not all(free(cx + a, cy) for a in (-1, 0, 1)) or shades(kind, x, y):
             continue
-        if not all(free(cx + a, cy + b) for a in (-1, 0, 1) for b in (-1, 0)):
-            continue
-        add(oaks[rnd.randrange(5)], x, y, 11, 62)
+        add(kind, x, y, 11, 40 if i > 3000 else 50)
     for i in range(900):
         x, y = rnd.uniform(8, W * T - 8), rnd.uniform(20, H * T - 4)
         cx, cy = int(x // T), int(y // T)
         if not (free(cx, cy) and free(cx, int((y - 14) // T))):
             continue
+        trail = any((cx + i, cy + j) in DIRT | LADDERS for i in (-1, 0, 1) for j in (-1, 0, 1))
         roll = rnd.random()
         wet = any((cx + a, cy + b) in WATER for a in (-1, 0, 1) for b in (-1, 0, 1))
         if wet and roll < 0.25:
             add("fern", x, y, 0, 40)
-        elif roll < 0.10:
+        elif roll < 0.10 and not trail:
             add(f"bush{rnd.randrange(3)}", x, y, 9, 34)
-        elif roll < 0.14:
+        elif roll < 0.14 and not trail:
             add("berry", x, y, 9, 34)
-        elif roll < 0.20:
+        elif roll < 0.20 and not trail:
             add(f"rock{rnd.randrange(1, 4)}", x, y, 11, 46)
-        elif roll < 0.24:
+        elif roll < 0.24 and not trail:
             add("stump", x, y, 9, 40)
         elif roll < 0.30:
             add(f"mush{rnd.randrange(3)}", x, y, 0, 22)
@@ -363,8 +377,6 @@ def main():
     for name, group in (("well", well), ("sick", sick)):
         for k, im in group.items():
             im.save(OUT / f"{k}_{name}.png")
-    moves("ilan")
-    moves("bruma")
     small_art()
     wf = load(LPC / "Terrain/Waterfall.png")
     for f in range(4):
@@ -397,6 +409,7 @@ def main():
         solid.append(row)
     data = {"w": W, "h": H, "tile": T, "cells": solid, "falls": FALLS, "bridge": BRIDGE, "cave": CAVE,
             "props": sorted(place(random.Random(5)), key=lambda p: p["y"])}
+    data["canopy"] = canopies(data["props"])
     (ROOT / "data/world/living_forest.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf8")
     print(len(data["props"]), "adornos")
 

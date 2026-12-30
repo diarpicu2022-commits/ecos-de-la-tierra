@@ -145,6 +145,7 @@ func _physics_process(_dt: float) -> void:
 		shot("combo")
 	if hero.state == "spin" and hero.clock > 0.06: shot("giro")
 	if hero.state == "hop" and hero.clock > 0.16: shot("salto")
+	if world.stage == "boss" and world.boss.visible and world.boss.modulate.a > 0.5 and world.boss.modulate.a < 0.95: shot("jefe brota")
 	if hero.state == "dash" and hero.clock > 0.1: shot("esquive")
 	if world.shots.size() > 0 and world.stage == "meadow": shot("brasas arriba")
 	if world.boss.state == "raise" and world.boss.clock > 0.5: shot("jefe anuncia")
