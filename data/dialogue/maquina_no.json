@@ -1,0 +1,10 @@
+{
+	"_doc": "La máquina, rota.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Ya no hace daño. Tampoco hace nada más."
+		}
+	]
+}

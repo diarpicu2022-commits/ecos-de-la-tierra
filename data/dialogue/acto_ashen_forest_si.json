@@ -1,0 +1,10 @@
+{
+	"_doc": "Ilan cura al soldado.",
+	"lines": [
+		{
+			"who": "soldado",
+			"mood": "neutral",
+			"text": "¿Por qué me ayudas? Nosotros prendimos esto. Se lo voy a contar al Comandante."
+		}
+	]
+}

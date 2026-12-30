@@ -1,0 +1,15 @@
+{
+	"_doc": "Ilan la hace callar.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Mejor así. Las historias no dan de comer."
+		},
+		{
+			"who": "suri",
+			"mood": "firme",
+			"text": "Tampoco el silencio."
+		}
+	]
+}

@@ -20,6 +20,9 @@ const VOLUME_AMBIENT := -14.0
 const VOLUME_EFFECTS := -7.0
 const VOLUME_UI := -13.0
 const SILENCE := -60.0
+## Nivel de mezcla de cada bus. `GameOptions` sube o baja desde aquí.
+const LEVELS := {BUS_MUSIC: VOLUME_MUSIC, BUS_AMBIENT: VOLUME_AMBIENT,
+	BUS_EFFECTS: VOLUME_EFFECTS, BUS_UI: VOLUME_UI}
 
 ## Corte del filtro del ambiente, en Hz: apagado en lo enfermo, abierto en lo sano.
 const CUTOFF_SICK := 500.0
@@ -30,8 +33,9 @@ const VOICES := 8
 
 const UI_SOUNDS := ["ui_move", "ui_confirm", "ui_cancel", "ui_denied"]
 const EFFECT_SOUNDS := ["hit", "hit_resisted", "heal", "regen", "purify", "wave", "blinds",
-	"victory", "defeat", "slash", "dodge", "swap", "stun"]
-const LOOPS := ["amb_wind", "amb_life", "music_world", "music_battle"]
+	"victory", "defeat", "slash", "dodge", "swap", "stun",
+	"push", "solve", "save"]
+const LOOPS := ["amb_wind", "amb_life", "music_world", "music_battle", "music_shadow", "music_ending"]
 
 var alive := false
 var in_battle := false
@@ -66,13 +70,11 @@ func _ready() -> void:
 
 
 func _make_buses() -> void:
-	var levels := {BUS_MUSIC: VOLUME_MUSIC, BUS_AMBIENT: VOLUME_AMBIENT,
-		BUS_EFFECTS: VOLUME_EFFECTS, BUS_UI: VOLUME_UI}
-	for bus_name: String in levels:
+	for bus_name: String in LEVELS:
 		var index := AudioServer.bus_count
 		AudioServer.add_bus(index)
 		AudioServer.set_bus_name(index, bus_name)
-		AudioServer.set_bus_volume_db(index, levels[bus_name])
+		AudioServer.set_bus_volume_db(index, LEVELS[bus_name])
 	_filter = AudioEffectLowPassFilter.new()
 	_filter.cutoff_hz = CUTOFF_SICK
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(BUS_AMBIENT), _filter)

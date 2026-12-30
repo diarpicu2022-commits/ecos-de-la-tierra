@@ -1,0 +1,20 @@
+{
+	"_doc": "El canal queda cerrado: Barrera Absorbente.",
+	"lines": [
+		{
+			"who": "coral",
+			"mood": "risa",
+			"text": "¡Eso! Primero contener y después absorber. Al revés no funciona nunca."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "¿Y el monstruo?"
+		},
+		{
+			"who": "coral",
+			"mood": "neutral",
+			"text": "Igual. Cuando salte, deja charcos que queman. Espera a que pasen y me avisas."
+		}
+	]
+}

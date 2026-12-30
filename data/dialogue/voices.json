@@ -126,6 +126,69 @@
 				"neutral",
 				"duda"
 			]
+		},
+		"soldado": {
+			"name": "Soldado",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"petrolero": {
+			"name": "Capataz",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"gemela": {
+			"name": "Amparo",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"nino_costa": {
+			"name": "Milo",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"campesina": {
+			"name": "Eulalia",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"nina_llanura": {
+			"name": "Inés",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
+		},
+		"abuela_paramo": {
+			"name": "Mama Tona",
+			"side": "right",
+			"name_color": "secondary",
+			"moods": [
+				"neutral"
+			],
+			"portrait": false
 		}
 	}
 }

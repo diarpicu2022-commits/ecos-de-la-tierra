@@ -16,14 +16,14 @@ const DENSITY := 5
 
 var combat: ActionCombat = null
 
-var _zone_tex: ImageTexture = null
+## Texturas ya hechas, por radio.
+var _zones := {}
 var _slash_tex: ImageTexture = null
 var _slash := Sprite2D.new()
 var _slash_frames := 0
 
 
 func _ready() -> void:
-	_zone_tex = ImageTexture.create_from_image(_zone_image(DesignTokens.MONSTER_ATTACK_RADIUS))
 	_slash_tex = ImageTexture.create_from_image(_slash_image())
 	_slash.texture = _slash_tex
 	_slash.visible = false
@@ -52,10 +52,39 @@ func _physics_process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if combat == null or combat.foe != ActionCombat.Foe.TELEGRAPH:
+	if combat == null:
 		return
-	var r := DesignTokens.MONSTER_ATTACK_RADIUS
-	draw_texture(_zone_tex, (combat.strike_at - Vector2(r, r)).round())
+	for p in combat.puddles:
+		_draw_zone(p["at"], true)
+	if combat.foe != ActionCombat.Foe.TELEGRAPH:
+		return
+	for s in combat.strikes:
+		_draw_zone(s, false)
+
+
+func _draw_zone(at: Vector3, oil: bool) -> void:
+	var r := int(at.z)
+	var key := "%d%s" % [r, "o" if oil else ""]
+	if not _zones.has(key):
+		_zones[key] = ImageTexture.create_from_image(_puddle_image(r) if oil else _zone_image(r))
+	draw_texture(_zones[key], Vector2(at.x - r, at.y - r).round())
+
+
+## Charco de crudo: casi opaco, con dos vetas de brillo. No lleva el aro de brasa
+## del aviso, para que se distinga lo que va a pasar de lo que ya está ahí.
+static func _puddle_image(r: int) -> Image:
+	var size := r * 2 + 1
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var d := Vector2(x - r, (y - r) * 1.25).length()
+			if d > r - 2.0 + 2.0 * sin(Vector2(x - r, y - r).angle() * 5.0):
+				continue
+			var c := DesignTokens.TV_OIL_1 if d < r - 5.0 else DesignTokens.TV_OIL_3
+			if (x + y * 2) % 23 == 0 and d < r - 8.0:
+				c = DesignTokens.TV_SHEEN_1
+			img.set_pixel(x, y, c)
+	return img
 
 
 static func _zone_image(r: int) -> Image:

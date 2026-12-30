@@ -1,0 +1,575 @@
+{
+	"_doc": "Qué pasa en el mundo durante la historia (src/world/world_story.gd). Condiciones de «if» (Story.meets): «bandera», «!bandera», «?bandera» (decidida en cualquier sentido), «!?bandera» (sin decidir) y «=aliado|retirada|enemigo». En «talk» gana la última que se cumple. En «arrive» y «after», la primera sin oír.",
+	"entities": {
+		"ashen_forest": [
+			{
+				"id": "rasgo",
+				"sprite": "rasgo",
+				"cell": [
+					5,
+					16
+				],
+				"if": [
+					"!heard_rasgo_bosque"
+				]
+			},
+			{
+				"id": "soldier",
+				"sprite": "soldier",
+				"cell": [
+					78,
+					31
+				],
+				"if": [
+					"purified_ashen_forest"
+				]
+			}
+		],
+		"tar_basin": [
+			{
+				"id": "rasgo",
+				"sprite": "rasgo",
+				"cell": [
+					77,
+					4
+				],
+				"if": [
+					"!heard_rasgo_cuenca"
+				]
+			}
+		],
+		"broken_coast": [
+			{
+				"id": "rasgo",
+				"sprite": "rasgo",
+				"cell": [
+					122,
+					15
+				],
+				"if": [
+					"!heard_rasgo_costa",
+					"!heard_rasgo_costa_frio"
+				]
+			},
+			{
+				"id": "machine",
+				"sprite": "machine",
+				"cell": [
+					57,
+					27
+				],
+				"if": [
+					"!act_broken_coast"
+				]
+			},
+			{
+				"id": "machine_on",
+				"sprite": "machine_fixed",
+				"cell": [
+					57,
+					27
+				],
+				"if": [
+					"act_broken_coast"
+				]
+			}
+		],
+		"withered_plain": [
+			{
+				"id": "rasgo",
+				"sprite": "rasgo",
+				"cell": [
+					4,
+					16
+				],
+				"if": [
+					"!?act_withered_plain"
+				]
+			}
+		],
+		"waning_peak": [
+			{
+				"id": "rasgo",
+				"sprite": "rasgo_ice",
+				"cell": [
+					64,
+					61
+				],
+				"if": [
+					"!act_waning_peak",
+					"!purified_waning_peak"
+				]
+			}
+		],
+		"greed_crypt": [
+			{
+				"id": "rasgo_door",
+				"sprite": "rasgo_civil",
+				"cell": [
+					74,
+					47
+				],
+				"if": [
+					"=aliado"
+				]
+			},
+			{
+				"id": "rasgo_leaves",
+				"sprite": "rasgo",
+				"cell": [
+					74,
+					47
+				],
+				"if": [
+					"=retirada",
+					"!heard_cripta_retirada"
+				]
+			},
+			{
+				"id": "rasgo_foe",
+				"sprite": "rasgo",
+				"cell": [
+					46,
+					61
+				],
+				"if": [
+					"=enemigo",
+					"!purified_greed_crypt"
+				]
+			}
+		]
+	},
+	"arrive": {
+		"ashen_forest": [
+			{
+				"id": "yara_ave_bosque",
+				"if": []
+			}
+		],
+		"tar_basin": [
+			{
+				"id": "coral_se_une",
+				"if": []
+			}
+		],
+		"broken_coast": [
+			{
+				"id": "nix_se_une",
+				"if": []
+			}
+		],
+		"withered_plain": [
+			{
+				"id": "suri_se_une",
+				"if": []
+			}
+		],
+		"waning_peak": [
+			{
+				"id": "cumbre_llegada",
+				"if": []
+			}
+		],
+		"greed_crypt": [
+			{
+				"id": "cripta_aliado",
+				"if": [
+					"=aliado"
+				]
+			},
+			{
+				"id": "cripta_retirada",
+				"if": [
+					"=retirada"
+				]
+			},
+			{
+				"id": "cripta_enemigo",
+				"if": [
+					"=enemigo"
+				]
+			}
+		]
+	},
+	"after": {
+		"yara_ave_bosque": [
+			{
+				"id": "rasgo_bosque",
+				"if": []
+			}
+		],
+		"rasgo_bosque": [
+			{
+				"id": "bruma_se_une",
+				"if": []
+			}
+		],
+		"coral_se_une": [
+			{
+				"id": "rasgo_cuenca",
+				"if": []
+			}
+		],
+		"nix_se_une": [
+			{
+				"id": "rasgo_costa",
+				"if": [
+					"act_ashen_forest"
+				]
+			},
+			{
+				"id": "rasgo_costa_frio",
+				"if": [
+					"!act_ashen_forest"
+				]
+			}
+		],
+		"suri_se_une": [
+			{
+				"id": "rasgo_llanura",
+				"if": []
+			}
+		],
+		"cripta_aliado": [
+			{
+				"id": "sombra_aviso",
+				"if": []
+			}
+		],
+		"cripta_retirada": [
+			{
+				"id": "sombra_aviso",
+				"if": []
+			}
+		],
+		"cripta_enemigo": [
+			{
+				"id": "sombra_aviso",
+				"if": []
+			}
+		]
+	},
+	"gifts": {
+		"yara_inicio": [
+			[
+				"Hierba de Valdehoja",
+				3
+			],
+			[
+				"Agua Purificada",
+				2
+			]
+		],
+		"aprende_tar_basin": [
+			[
+				"Agua Purificada",
+				2
+			]
+		],
+		"aprende_broken_coast": [
+			[
+				"Ración de Campo",
+				2
+			]
+		],
+		"aprende_withered_plain": [
+			[
+				"Ración de Campo",
+				2
+			],
+			[
+				"Hierba de Valdehoja",
+				2
+			]
+		],
+		"rosa_1": [
+			[
+				"Ración de Campo",
+				2
+			]
+		],
+		"abuela_paramo": [
+			[
+				"Agua Purificada",
+				2
+			]
+		]
+	},
+	"sets": {
+		"cripta_aliado": "rasgo_left_company",
+		"final_retirada": "rasgo_left_company"
+	},
+	"closed": {
+		"valdehoja>greed_crypt": {
+			"id": "cripta_cerrada",
+			"if": [
+				"!purified_greed_crypt"
+			]
+		}
+	},
+	"verbs": {
+		"sign_bosque": "Leer",
+		"machine": "Mirar",
+		"machine_on": "Mirar"
+	},
+	"talk": {
+		"valdehoja:person": [
+			{
+				"id": "yara_inicio",
+				"if": []
+			},
+			{
+				"id": "yara_recuerda",
+				"if": [
+					"heard_yara_inicio"
+				]
+			},
+			{
+				"id": "yara_recuerda_1",
+				"if": [
+					"purified_ashen_forest"
+				]
+			},
+			{
+				"id": "yara_recuerda_2",
+				"if": [
+					"purified_tar_basin"
+				]
+			},
+			{
+				"id": "yara_recuerda_3",
+				"if": [
+					"purified_broken_coast",
+					"?act_broken_coast"
+				]
+			},
+			{
+				"id": "yara_recuerda_4",
+				"if": [
+					"purified_withered_plain"
+				]
+			},
+			{
+				"id": "yara_recuerda_5",
+				"if": [
+					"purified_waning_peak"
+				]
+			},
+			{
+				"id": "yara_recuerda_6",
+				"if": [
+					"purified_greed_crypt"
+				]
+			}
+		],
+		"valdehoja:npc_rosa": [
+			{
+				"id": "vecino_rosa",
+				"if": []
+			},
+			{
+				"id": "rosa_1",
+				"if": [
+					"purified_withered_plain"
+				]
+			}
+		],
+		"valdehoja:npc_aurelio": [
+			{
+				"id": "vecino_aurelio",
+				"if": []
+			},
+			{
+				"id": "aurelio_1",
+				"if": [
+					"purified_tar_basin"
+				]
+			}
+		],
+		"valdehoja:npc_tito": [
+			{
+				"id": "vecino_tito",
+				"if": []
+			},
+			{
+				"id": "tito_1",
+				"if": [
+					"purified_ashen_forest"
+				]
+			}
+		],
+		"valdehoja:npc_julian": [
+			{
+				"id": "vecino_julian",
+				"if": []
+			},
+			{
+				"id": "julian_1",
+				"if": [
+					"purified_waning_peak"
+				]
+			}
+		],
+		"valdehoja:npc_pescadora": [
+			{
+				"id": "vecino_pescadora",
+				"if": []
+			},
+			{
+				"id": "pescadora_1",
+				"if": [
+					"purified_broken_coast"
+				]
+			}
+		],
+		"valdehoja:sign_bosque": [
+			{
+				"id": "cartel_bosque",
+				"if": []
+			}
+		],
+		"ashen_forest:soldier": [
+			{
+				"id": "acto_ashen_forest",
+				"if": [
+					"!?act_ashen_forest"
+				]
+			},
+			{
+				"id": "soldado_gracias",
+				"if": [
+					"act_ashen_forest"
+				]
+			},
+			{
+				"id": "soldado_solo",
+				"if": [
+					"?act_ashen_forest",
+					"!act_ashen_forest"
+				]
+			}
+		],
+		"tar_basin:npc_petrolero": [
+			{
+				"id": "acto_tar_basin",
+				"if": [
+					"!?act_tar_basin"
+				]
+			},
+			{
+				"id": "capataz_si",
+				"if": [
+					"act_tar_basin"
+				]
+			},
+			{
+				"id": "capataz_no",
+				"if": [
+					"?act_tar_basin",
+					"!act_tar_basin"
+				]
+			}
+		],
+		"broken_coast:machine": [
+			{
+				"id": "acto_broken_coast",
+				"if": [
+					"!?act_broken_coast",
+					"purified_broken_coast"
+				]
+			},
+			{
+				"id": "maquina_no",
+				"if": [
+					"?act_broken_coast"
+				]
+			}
+		],
+		"broken_coast:machine_on": [
+			{
+				"id": "maquina_si",
+				"if": []
+			}
+		],
+		"broken_coast:npc_pescadora": [
+			{
+				"id": "pescadora_costa",
+				"if": []
+			},
+			{
+				"id": "pescadora_costa_sana",
+				"if": [
+					"purified_broken_coast"
+				]
+			}
+		],
+		"broken_coast:npc_nino_costa": [
+			{
+				"id": "nino_costa",
+				"if": []
+			},
+			{
+				"id": "nino_costa_sana",
+				"if": [
+					"purified_broken_coast"
+				]
+			}
+		],
+		"withered_plain:npc_campesina": [
+			{
+				"id": "campesina",
+				"if": []
+			},
+			{
+				"id": "campesina_sana",
+				"if": [
+					"purified_withered_plain"
+				]
+			}
+		],
+		"withered_plain:npc_nina_llanura": [
+			{
+				"id": "nina_llanura",
+				"if": []
+			},
+			{
+				"id": "nina_llanura_sana",
+				"if": [
+					"purified_withered_plain"
+				]
+			}
+		],
+		"waning_peak:npc_abuela_paramo": [
+			{
+				"id": "abuela_paramo",
+				"if": []
+			},
+			{
+				"id": "abuela_paramo_sana",
+				"if": [
+					"purified_waning_peak"
+				]
+			}
+		],
+		"waning_peak:rasgo": [
+			{
+				"id": "acto_waning_peak",
+				"if": [
+					"!?act_waning_peak"
+				]
+			},
+			{
+				"id": "rasgo_hielo",
+				"if": [
+					"?act_waning_peak"
+				]
+			}
+		],
+		"greed_crypt:rasgo_door": [
+			{
+				"id": "rasgo_puerta",
+				"if": []
+			}
+		]
+	}
+}

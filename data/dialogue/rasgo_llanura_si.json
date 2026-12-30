@@ -1,0 +1,20 @@
+{
+	"_doc": "Suri cuenta la historia de Rasgo.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Tu madre repartió su última harina entre las dos casas. Yo comí de ese pan. Nunca lo pude decir."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Yo tenía quince años. La Compañía pagaba en monedas y con comida. No pregunté nada más."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Gracias por acordarte de ella."
+		}
+	]
+}

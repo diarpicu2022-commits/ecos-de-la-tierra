@@ -1,0 +1,29 @@
+{
+	"_doc": "Acto 3 de Rasgo: la máquina.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "La prensa todavía funciona. Puedo ajustarla para que coma basura y saque piezas útiles."
+		},
+		{
+			"who": "bruma",
+			"mood": "dolida",
+			"text": "O la tiramos al mar de una vez, que bastante daño hizo.",
+			"choice": [
+				{
+					"text": "Reconvertirla con Nix",
+					"flag": "act_broken_coast",
+					"value": true,
+					"goto": "acto_broken_coast_si"
+				},
+				{
+					"text": "Destruirla",
+					"flag": "act_broken_coast",
+					"value": false,
+					"goto": "acto_broken_coast_no"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"_doc": "Antes de la Sombra: cómo se vence.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Aquí hay algo de cada tierra. La madera de Bruma, el crudo de Coral, el grano de mi casa."
+		},
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "Esa cosa aprende. Si repetimos una habilidad, la próxima vez ya la conoce."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Entonces las cinco, una tras otra, y sin repetir."
+		}
+	]
+}

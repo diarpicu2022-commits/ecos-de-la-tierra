@@ -1,0 +1,33 @@
+{
+	"_doc": "Acto 5 de Rasgo: atrapado en el hielo.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "No te molestes. El hielo me agarró las piernas y tu monstruo está ahí adelante."
+		},
+		{
+			"who": "coral",
+			"mood": "neutral",
+			"text": "Con dos frascos de Agua Purificada tibia lo soltamos. Son los que llevas para el camino.",
+			"choice": [
+				{
+					"text": "Gastar 2 de Agua Purificada para soltarlo",
+					"flag": "act_waning_peak",
+					"value": true,
+					"goto": "acto_waning_peak_si",
+					"take": [
+						"Agua Purificada",
+						2
+					]
+				},
+				{
+					"text": "Seguir hacia el Coloso",
+					"flag": "act_waning_peak",
+					"value": false,
+					"goto": "acto_waning_peak_no"
+				}
+			]
+		}
+	]
+}

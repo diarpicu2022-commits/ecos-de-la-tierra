@@ -1,0 +1,15 @@
+{
+	"_doc": "La roca queda tapada: Escudo de Albedo.",
+	"lines": [
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Lo claro devuelve la luz. Eso es el Escudo de Albedo, y con el Coloso me toca a mí."
+		},
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Suelta avalanchas por todos lados. Siempre queda un hueco. Búscalo antes de correr."
+		}
+	]
+}

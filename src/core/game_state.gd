@@ -75,6 +75,57 @@ func ensure_party(encounter_index: int) -> void:
 		bag = Encounters.build_inventory(encounter_index)
 
 
+## Partida nueva: sin grupo, sin bolsa y sin banderas.
+func reset() -> void:
+	for c in party:
+		c.queue_free()
+	party = []
+	bag = Inventory.new()
+	flags = {}
+	party_minds = {}
+	party_sync = DesignTokens.SYNC_START
+	facing = Vector2i.DOWN
+
+
+## El grupo de la historia: quienes se han unido (`Story.party_keys`), con lo que
+## han aprendido en los puzzles. Nadie se va ni pierde lo suyo al volver atrás.
+func sync_story_party() -> void:
+	var here := party.map(func(c): return str(c.display_name).to_lower())
+	for key in Story.party_keys(self):
+		if key in here:
+			continue
+		var c := Encounters._build_character(key)
+		add_child(c)
+		# Quien se une llega con el nivel del grupo.
+		if not party.is_empty():
+			while c.level < party[0].level:
+				c.add_experience(Character.EXPERIENCE_PER_LEVEL)
+		party.append(c)
+	for c in party:
+		for eco in Story.knowledge(self):
+			c.gain_knowledge(eco)
+
+
+func add_item(item_name: String, amount: int) -> void:
+	var item := ItemLibrary.by_name(item_name)
+	if item != null:
+		bag.add(item, amount)
+
+
+func item_count(item_name: String) -> int:
+	for item in bag.get_all():
+		if item.display_name == item_name:
+			return bag.get_amount(item)
+	return 0
+
+
+func take_item(item_name: String, amount := 1) -> bool:
+	for item in bag.get_all():
+		if item.display_name == item_name:
+			return bag.remove(item, amount)
+	return false
+
+
 func set_zone(id: String) -> void:
 	zone_id = id
 	zone_changed.emit(id)

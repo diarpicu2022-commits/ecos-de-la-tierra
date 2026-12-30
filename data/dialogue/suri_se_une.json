@@ -1,0 +1,25 @@
+{
+	"_doc": "Llanura, llegada: Suri se une.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "firme",
+			"text": "No corten esas matas. Son las únicas raíces que sujetan el suelo."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "¿Esto era maíz?"
+		},
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Maíz, y maíz, y más maíz. Treinta años sin descansar. Soy Suri. Mi familia vendió la última cosecha."
+		},
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Junto a la entrada quedan nueve parcelas vivas. Si las rotamos, la tierra nos dice el resto."
+		}
+	]
+}

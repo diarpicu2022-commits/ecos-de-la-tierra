@@ -137,7 +137,7 @@ func _meter(at: Vector2, label: String, ratio: float, fill: Color, value: String
 
 func _draw_relay() -> void:
 	var x := CARD.position.x + 14.0
-	_key_chip(Vector2(CARD.position.x, RELAY_Y + 6), "Q")
+	_key_chip(Vector2(CARD.position.x, RELAY_Y + 6), GameOptions.key_label("hero_prev"))
 	for i in combat.party.size():
 		if i == combat.active:
 			continue
@@ -148,7 +148,7 @@ func _draw_relay() -> void:
 		TvFrame.bar(self, Vector2(x, RELAY_Y + RELAY_FACE + 3), RELAY_FACE, 4, c.get_hp_ratio(),
 			TvFrame.hp_fill(c.get_hp_ratio()))
 		x += RELAY_FACE + 6.0
-	_key_chip(Vector2(x, RELAY_Y + 6), "E")
+	_key_chip(Vector2(x, RELAY_Y + 6), GameOptions.key_label("hero_next"))
 
 
 func _face(key: String, r: Rect2) -> void:
@@ -185,18 +185,19 @@ func _draw_bag() -> void:
 func _draw_pad() -> void:
 	var eco := combat.eco_skill()
 	var h := combat.hero()
-	var eco_ready := eco != null and h != null and h.has_energy(eco.energy_cost)
+	var eco_ready := eco != null and h != null and h.has_energy(eco.energy_cost) \
+		and (not combat.needs_knowledge or h.has_knowledge(eco.weakness_type))
 	# Rombo: V arriba, C a la izquierda, Z a la derecha y X abajo (maqueta).
 	var list := combat.items()
 	var item_icon: Texture2D = _item_icon(list[clampi(combat.slot, 0, list.size() - 1)]) 		if not list.is_empty() else null
-	_button(PAD_CENTER + Vector2(0, -PAD_STEP), DesignTokens.TV_CMD_BAG, "V", item_icon)
+	_button(PAD_CENTER + Vector2(0, -PAD_STEP), DesignTokens.TV_CMD_BAG, GameOptions.key_label("use_item"), item_icon)
 	var eco_at := PAD_CENTER + Vector2(-PAD_STEP, 0)
-	_button(eco_at, DesignTokens.TV_CMD_ECO if eco_ready else DesignTokens.TV_UI_2, "C", _icons["hoja"])
+	_button(eco_at, DesignTokens.TV_CMD_ECO if eco_ready else DesignTokens.TV_UI_2, GameOptions.key_label("eco"), _icons["hoja"])
 	# Sin energía el botón se apaga, pero sigue diciendo cuánto cuesta (ActionHUD).
 	if eco != null:
 		_key_chip((eco_at + Vector2(-BUTTON_R - 2, BUTTON_R - 8)).round(), str(eco.energy_cost))
-	_button(PAD_CENTER + Vector2(PAD_STEP, 0), DesignTokens.TV_CMD_FIGHT, "Z", _icons["espada"])
-	_button(PAD_CENTER + Vector2(0, PAD_STEP), DesignTokens.TV_CMD_RUN, "X", _icons["bota"])
+	_button(PAD_CENTER + Vector2(PAD_STEP, 0), DesignTokens.TV_CMD_FIGHT, GameOptions.key_label("attack"), _icons["espada"])
+	_button(PAD_CENTER + Vector2(0, PAD_STEP), DesignTokens.TV_CMD_RUN, GameOptions.key_label("dodge"), _icons["bota"])
 
 
 func _button(center: Vector2, fill: Color, key: String, icon: Texture2D) -> void:
@@ -220,7 +221,7 @@ func _draw_plate() -> void:
 	TvFrame.draw(self, TvFrame.PLATE, Rect2(at, PLATE_SIZE))
 	TvFrame.slate_text(self, _font, at + Vector2(8, 13), m.display_name)
 	var x := at.x + 8.0
-	var cause := Enums.eco_type_name(m.required_counter_type).to_upper()
+	var cause := "AVARICIA" if combat.is_shadow() else Enums.eco_type_name(m.required_counter_type).to_upper()
 	x += TvFrame.badge(self, _font, Vector2(x, at.y + 17), cause, TvFrame.type_fill(m.required_counter_type)) + 3.0
 	match combat.foe:
 		ActionCombat.Foe.PURIFIED:
@@ -229,8 +230,17 @@ func _draw_plate() -> void:
 		ActionCombat.Foe.STUNNED:
 			TvFrame.badge(self, _font, Vector2(x, at.y + 17), "ATURDIDO", DesignTokens.TV_GOLD_1)
 		_:
-			TvFrame.badge(self, _font, Vector2(x, at.y + 17), "SE REHACE",
-				DesignTokens.TV_STATUS_CORRUPT, DesignTokens.TV_PAPER_4)
+			var word := "SE REHACE"
+			if combat.is_shadow():
+				_draw_marks(Vector2(x + 2, at.y + 18))
+				word = ""
+			elif not combat.echoes.is_empty():
+				word = "%d ECO%s" % [combat.echoes.size(), "S" if combat.echoes.size() > 1 else ""]
+			elif combat.rules.get("guard", false):
+				word = "CERRADO" if combat.is_guarded() else "ABIERTO"
+			if word != "":
+				TvFrame.badge(self, _font, Vector2(x, at.y + 17), word,
+					DesignTokens.TV_GOLD_1 if word == "ABIERTO" else DesignTokens.TV_STATUS_CORRUPT, DesignTokens.TV_PAPER_4)
 	var ratio := m.get_hp_ratio()
 	# Aturdido, la barra dice cuánto queda de la ventana: es la cuenta atrás.
 	if combat.foe == ActionCombat.Foe.STUNNED:
@@ -238,6 +248,19 @@ func _draw_plate() -> void:
 		TvFrame.bar(self, at + Vector2(8, 33), PLATE_SIZE.x - 16, 5, ratio, DesignTokens.TV_GOLD_3)
 	else:
 		TvFrame.bar(self, at + Vector2(8, 33), PLATE_SIZE.x - 16, 5, ratio, TvFrame.hp_fill(ratio))
+
+
+## Las cinco marcas de la Sombra: encendidas con el color de su tipo, y debajo lo
+## que queda de la ventana.
+func _draw_marks(at: Vector2) -> void:
+	var used: Array[int] = (combat.monster as AdaptiveBoss).used_eco_types
+	for i in 5:
+		var r := Rect2(at + Vector2(i * 13, 0), Vector2(10, 6))
+		draw_rect(r.grow(1), DesignTokens.TV_INK_0)
+		draw_rect(r, TvFrame.type_fill(used[i]) if i < used.size() else DesignTokens.TV_UI_2)
+		if i < used.size():
+			draw_rect(Rect2(r.position, Vector2(10, 1)), DesignTokens.TV_UI_6)
+	TvFrame.bar(self, at + Vector2(-1, 9), 64, 3, combat.combo_ratio(), DesignTokens.TV_GOLD_3)
 
 
 func _draw_toast() -> void:

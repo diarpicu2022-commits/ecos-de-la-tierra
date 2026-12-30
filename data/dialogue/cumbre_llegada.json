@@ -1,0 +1,20 @@
+{
+	"_doc": "Cumbre, llegada: esta región es la de Ilan.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Aquí debería haber nieve hasta la rodilla."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "La roca oscura guarda el calor y derrite lo que queda. Mi abuela tapaba el hielo con mantas claras."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Hay mantos doblados aquí mismo, a la derecha. Tres bastan, si los ponemos bien."
+		}
+	]
+}

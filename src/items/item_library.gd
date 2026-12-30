@@ -1,6 +1,20 @@
 class_name ItemLibrary
 extends RefCounted
 
+
+## Una sola instancia por objeto: la bolsa cuenta por instancia, así que dos
+## hierbas creadas aparte saldrían en dos casillas.
+static var _shared := {}
+
+
+## El objeto por su nombre visible, o null si no existe. Lo usa el guardado.
+static func by_name(item_name: String) -> Item:
+	if _shared.is_empty():
+		for item: Item in [healing_herb(), purified_water(), suri_antidote(), field_ration(), scrap_plastic()]:
+			_shared[item.display_name] = item
+	return _shared.get(item_name)
+
+
 ## Catálogo de objetos de la Bolsa, con el mismo criterio que SkillLibrary:
 ## una función por objeto, todas devolviendo una instancia ya configurada.
 

@@ -1,0 +1,15 @@
+{
+	"_doc": "Yara con las cinco regiones sanas.",
+	"lines": [
+		{
+			"who": "yara",
+			"mood": "alerta",
+			"text": "Las cinco raíces beben, y aun así algo tira de ellas desde abajo. Entra a la Cripta por la Cumbre."
+		},
+		{
+			"who": "yara",
+			"mood": "neutral",
+			"text": "Ninguno de ustedes puede solo con eso. Vayan los cinco y usen todo lo que aprendieron."
+		}
+	]
+}

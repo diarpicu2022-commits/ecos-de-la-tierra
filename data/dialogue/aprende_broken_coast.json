@@ -1,0 +1,20 @@
+{
+	"_doc": "Los fardos quedan separados.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Separado en la fuente. Mezclado es basura, separado es material."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "El Gólem es todo lo mezclado junto."
+		},
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "Y se cierra como un candado. Solo queda abierto un momento, justo después de golpear."
+		}
+	]
+}

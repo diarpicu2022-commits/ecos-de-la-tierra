@@ -21,6 +21,9 @@ extends Node
 
 signal finished(result: Enums.BattleResult)
 signal toast(lines: PackedStringArray)
+## Lo que hizo el jugador con la causa: `true` si acertó. Lo leen las pistas de
+## Yara y la sintonía del grupo.
+signal judged(good: bool)
 
 enum Foe { REST, APPROACH, TELEGRAPH, STUNNED, PURIFIED }
 
@@ -59,6 +62,30 @@ var _trail: Array[Vector2] = []
 var _follow_travel := 0.0
 var _warned_cause := false
 
+## Reglas de la región (`FightRules`).
+var rules := {}
+## Todas las zonas del golpe que se avisa: `Vector3(x, y, radio)`.
+var strikes: Array[Vector3] = []
+## Charcos que quedan en el suelo: `{at: Vector3, frames}`.
+var puddles: Array[Dictionary] = []
+## Ecos del Espectro que siguen en pie.
+var echoes: Array[Sprite2D] = []
+## Con historia, la habilidad eco se aprende en el puzzle de la región.
+var needs_knowledge := false
+## Sintonía del grupo, 0 a 1 (IA-5). La pone `GameFlow` y vuelve a `GameState`.
+var sync := DesignTokens.SYNC_START
+var support := false
+## La Sombra: el final de Rasgo cambia la ventana del combo o le añade un golpe.
+var ally := false
+var foe_partner := false
+var _turn := 0
+var _combo := 0
+var _far := 0
+var _energy_clock := 0
+var _puddle_clock := 0
+var _support_wait := 0
+var _fallen := {}
+
 
 ## Empieza la pelea. `party` son los `Character` de `GameState`.
 func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Array,
@@ -69,6 +96,7 @@ func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Ar
 	map = world.monster
 	party = p_party
 	bag = p_bag
+	rules = FightRules.of(world.zone_id)
 	map.active = false
 	running = true
 	result = -1
@@ -90,6 +118,8 @@ func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Ar
 	_trail.clear()
 	_apply_sheet()
 	monster.regenerated.connect(_on_regenerated)
+	for i in int(rules.get("echoes", 0)):
+		_spawn_echo()
 	hud.bind(self)
 	# Quien tomó la ventaja golpea primero.
 	if adv == MapMonster.Advantage.MONSTER:
@@ -97,7 +127,7 @@ func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Ar
 	else:
 		_enter(Foe.REST)
 		if adv == MapMonster.Advantage.PLAYER:
-			_timer = -_frames(DesignTokens.DUR_MONSTER_REST)
+			_timer = -_frames(rules["rest"])
 
 
 func hero() -> Character:
@@ -110,6 +140,15 @@ func hero_feet() -> Vector2:
 
 func monster_feet() -> Vector2:
 	return map.position
+
+
+func is_shadow() -> bool:
+	return monster is AdaptiveBoss
+
+
+## El Gólem va cerrado salvo al terminar su golpe o aturdido.
+func is_guarded() -> bool:
+	return rules.get("guard", false) and not (foe in [Foe.REST, Foe.STUNNED])
 
 
 ## La habilidad eco del héroe activo, o null.
@@ -178,6 +217,7 @@ func attack() -> bool:
 	_ground.slash()
 	if not _in_reach(DesignTokens.MONSTER_BODY_RADIUS + DesignTokens.HERO_REACH):
 		return false
+	judged.emit(false)
 	var dmg := SkillLibrary.basic_attack().calculate_damage(hero())
 	_hit_monster(dmg, Enums.EcoType.NONE)
 	if not _warned_cause:
@@ -191,22 +231,38 @@ func use_eco() -> bool:
 	var h := hero()
 	if skill == null or h == null or foe == Foe.PURIFIED:
 		return false
+	if needs_knowledge and not h.has_knowledge(skill.weakness_type):
+		GameAudio.play("ui_denied")
+		toast.emit(PackedStringArray(["%s todavía no domina %s." % [h.display_name, skill.display_name],
+			"Primero hay que ensayarla en la región."]))
+		return false
 	if not h.has_energy(skill.energy_cost):
 		GameAudio.play("ui_denied")
 		toast.emit(PackedStringArray(["%s no tiene energía para %s." % [h.display_name, skill.display_name]]))
 		return false
+	if not echoes.is_empty() and skill.weakness_type == monster.required_counter_type:
+		return _clear_echo(skill)
 	if not _in_reach(DesignTokens.MONSTER_BODY_RADIUS + DesignTokens.ECO_REACH):
 		GameAudio.play("ui_denied")
 		toast.emit(PackedStringArray(["%s está demasiado lejos para %s." % [monster.display_name, skill.display_name]]))
 		return false
+	if skill.weakness_type == monster.required_counter_type and is_guarded():
+		GameAudio.play("ui_denied")
+		toast.emit(PackedStringArray(["%s está cerrado y nada le entra." % monster.display_name,
+			"Espera a que termine de golpear."]))
+		return false
 	h.spend_energy(skill.energy_cost)
+	if is_shadow():
+		return _teach_shadow(skill)
 	if skill.weakness_type != monster.required_counter_type:
+		judged.emit(false)
 		_hit_monster(skill.calculate_damage(h), skill.weakness_type)
 		toast.emit(PackedStringArray([
 			"%s resiste: %s no corrige el daño que lo origina." % [monster.display_name, skill.display_name],
 			_cause_hint()]))
 		return false
 	counters += 1
+	judged.emit(true)
 	if counters >= DesignTokens.COUNTER_SUSTAIN_ROUNDS:
 		_purify(skill)
 	else:
@@ -220,6 +276,71 @@ func use_eco() -> bool:
 			"%s frena a %s. ¡Está aturdido!" % [skill.display_name, monster.display_name],
 			"Úsala otra vez antes de que se rehaga."]))
 	return true
+
+
+## Un eco del Espectro se deshace con una sola contramedida.
+func _clear_echo(skill: EcoSkill) -> bool:
+	var near: Sprite2D = null
+	for e in echoes:
+		if near == null or e.position.distance_to(hero_feet()) < near.position.distance_to(hero_feet()):
+			near = e
+	if near.position.distance_to(hero_feet()) > DesignTokens.MONSTER_BODY_RADIUS + DesignTokens.ECO_REACH:
+		GameAudio.play("ui_denied")
+		toast.emit(PackedStringArray(["Los ecos están demasiado lejos para %s." % skill.display_name]))
+		return false
+	hero().spend_energy(skill.energy_cost)
+	judged.emit(true)
+	echoes.erase(near)
+	hud.number(near.position, "eco", DesignTokens.TV_GOLD_4)
+	GameAudio.play("purify")
+	var tween := near.create_tween()
+	tween.tween_property(near, "modulate:a", 0.0, DesignTokens.DUR_MENU_IN * 2.0)
+	tween.tween_callback(near.queue_free)
+	toast.emit(PackedStringArray(["%s deshace un eco." % skill.display_name,
+		"Queda %d." % echoes.size() if not echoes.is_empty() else "El Espectro se quedó solo. ¡Ahora él!"]))
+	return true
+
+
+func _spawn_echo() -> void:
+	var side := 1.0 if echoes.size() % 2 == 0 else -1.0
+	var sprite := Sprite2D.new()
+	sprite.texture = load("res://assets/sprites/world/story/specter_echo.png")
+	sprite.centered = false
+	sprite.offset = Vector2(-sprite.texture.get_width() / 2, -sprite.texture.get_height())
+	sprite.position = monster_feet() + Vector2(74.0 * side, 14.0)
+	world.entities.add_child(sprite)
+	echoes.append(sprite)
+
+
+## Cada habilidad distinta enciende una marca. Repetir no suma y la endurece.
+func _teach_shadow(skill: EcoSkill) -> bool:
+	var boss := monster as AdaptiveBoss
+	var is_new := not boss.used_eco_types.has(skill.weakness_type)
+	judged.emit(is_new)
+	boss.receive_eco_skill(skill)
+	if boss.is_purified:
+		_purify(skill)
+		return true
+	_hit_monster(skill.calculate_damage(hero()), skill.weakness_type)
+	if not is_new:
+		toast.emit(PackedStringArray(["La Sombra ya conocía %s y se endurece." % skill.display_name,
+			"Cambia de héroe: cada uno trae algo distinto."]))
+		return false
+	_combo = combo_frames()
+	GameAudio.play("stun")
+	_enter(Foe.REST)
+	toast.emit(PackedStringArray(["%s: %d de 5. La Sombra retrocede." % [skill.display_name, boss.used_eco_types.size()],
+		"Otra distinta, antes de que se rehaga."]))
+	return true
+
+
+func combo_frames() -> int:
+	return _frames(FightRules.COMBO_WINDOW + (FightRules.COMBO_ALLY_BONUS if ally else 0.0))
+
+
+## Cuánto queda de la ventana de la Sombra, 0 a 1.
+func combo_ratio() -> float:
+	return clampf(float(_combo) / combo_frames(), 0.0, 1.0)
 
 
 func dodge() -> bool:
@@ -326,18 +447,25 @@ func _update_follower(step: Vector2) -> void:
 	follower.region_rect = Rect2(Vector2(pose * cell.x, row * cell.y), cell)
 
 
+func _in_strike(feet: Vector2) -> bool:
+	return strikes.any(func(s): return feet.distance_to(Vector2(s.x, s.y)) <= s.z)
+
+
 ## El golpe del monstruo alcanza al compañero si está en la zona de aviso.
 func _strike_companion() -> void:
 	var c := companion()
-	if c == null or follower.position.distance_to(strike_at) > DesignTokens.MONSTER_ATTACK_RADIUS:
+	if c == null or not _in_strike(follower.position):
 		return
 	var dealt := c.take_damage(skill_damage())
 	hud.number(follower.position, str(dealt), DesignTokens.TV_RUST_4)
 	if not c.is_alive():
+		_fallen[c] = 0
 		_apply_sheet()
 
 
 func skill_damage() -> int:
+	if int(rules["damage"]) > 0:
+		return int(rules["damage"])
 	var skill: Skill = monster.skills.pick_random() if not monster.skills.is_empty() \
 		else SkillLibrary.basic_attack()
 	return skill.calculate_damage(monster)
@@ -355,14 +483,19 @@ func _hit_monster(amount: int, eco: Enums.EcoType) -> void:
 
 func _on_regenerated(_hp: int) -> void:
 	GameAudio.play("regen")
-	if foe == Foe.STUNNED:
+	if foe == Foe.STUNNED or is_shadow():
 		return
+	judged.emit(false)
 	counters = 0
 	_say_cause("se rehace")
 
 
 ## «La llama se rehace. Su causa es FUEGO» y a quién cambiar.
 func _say_cause(verb := "no cede") -> void:
+	if is_shadow():
+		toast.emit(PackedStringArray(["La Sombra %s. No tiene una causa, tiene cinco." % verb,
+			"Usa la habilidad eco de cada uno, sin repetir."]))
+		return
 	var cause := Enums.eco_type_name(monster.required_counter_type).to_upper()
 	toast.emit(PackedStringArray(["%s %s. Su causa es %s." % [monster.display_name, verb, cause],
 		_cause_hint()]))
@@ -373,9 +506,16 @@ func _cause_hint() -> String:
 		var c: Character = party[i]
 		for s in c.get_eco_skills():
 			if s is EcoSkill and (s as EcoSkill).weakness_type == monster.required_counter_type:
+				if needs_knowledge and not c.has_knowledge(monster.required_counter_type):
+					return "%s necesita ensayar %s en la región." % [c.display_name, s.display_name]
 				if i == active:
-					return "Usa %s [C]." % s.display_name
-				var key := "Q" if wrapi(i - active, 0, party.size()) > party.size() / 2 else "E"
+					return "Usa %s [%s]." % [s.display_name, GameOptions.key_label("eco")]
+				var ahead := wrapi(i - active, 0, party.size())
+				var back := ahead > party.size() / 2
+				var presses := party.size() - ahead if back else ahead
+				var key := GameOptions.key_label("hero_prev" if back else "hero_next")
+				if presses > 1:
+					key += " × %d" % presses
 				return "Cambia a %s [%s] y usa %s." % [c.display_name, key, s.display_name]
 	return "Nadie del grupo conoce todavía su contramedida."
 
@@ -387,7 +527,7 @@ func _purify(skill: EcoSkill) -> void:
 	map.show_pure()
 	GameAudio.play("purify")
 	toast.emit(PackedStringArray(["¡Purificado! %s ataja la causa del daño." % skill.display_name,
-		"El bosque recupera el color a su alrededor."]))
+		rules["healed"]]))
 	_end(Enums.BattleResult.VICTORY)
 
 
@@ -410,6 +550,10 @@ func cleanup() -> void:
 		_ground.queue_free()
 	if is_instance_valid(follower):
 		follower.queue_free()
+	for e in echoes:
+		if is_instance_valid(e):
+			e.queue_free()
+	echoes.clear()
 	# Fuera de la pelea se anda con Ilan, como siempre.
 	world.body.set_sheet(load(PlayerBody.SPRITE_PATH))
 	if monster != null and monster.regenerated.is_connected(_on_regenerated):
@@ -440,11 +584,15 @@ func tick() -> void:
 			dodging = false
 			world.body.input_enabled = true
 	_move_follower()
+	_tick_party()
+	_tick_puddles()
+	if not running:
+		return
 	_timer += 1
 	match foe:
 		Foe.REST:
 			map.fight_face(Vector2i(hero_feet()))
-			if _timer >= _frames(DesignTokens.DUR_MONSTER_REST):
+			if _timer >= _frames(rules["rest"]):
 				_enter(Foe.APPROACH)
 		Foe.APPROACH:
 			var far := (hero_feet() - monster_feet()).length() > DesignTokens.MONSTER_KEEP_DISTANCE
@@ -452,14 +600,25 @@ func tick() -> void:
 				map.fight_face(Vector2i(hero_feet()))
 				_begin_telegraph()
 		Foe.TELEGRAPH:
-			if _timer >= _frames(DesignTokens.DUR_TELEGRAPH):
+			if _timer >= telegraph_frames():
 				_strike()
-				_enter(Foe.REST)
+				if running:
+					_enter(Foe.REST)
 		Foe.STUNNED:
 			if _timer >= _frames(DesignTokens.DUR_STUN_WINDOW):
 				counters = 0
+				judged.emit(false)
 				_say_cause("se rehace")
+				if rules.has("echoes") and echoes.is_empty():
+					_spawn_echo()
 				_enter(Foe.REST)
+	if is_shadow() and _combo > 0 and foe != Foe.PURIFIED:
+		_combo -= 1
+		if _combo == 0:
+			monster.begin_round()
+			GameAudio.play("regen")
+			toast.emit(PackedStringArray(["La Sombra se rehace y olvida lo que vio.",
+				"Hay que encadenar las cinco sin parar."]))
 	hud.queue_redraw()
 	_ground.queue_redraw()
 
@@ -469,9 +628,92 @@ func _enter(f: Foe) -> void:
 	_timer = 0
 
 
+func telegraph_frames() -> int:
+	return _frames(DesignTokens.DUR_TELEGRAPH * (1.5 if GameOptions.calm_combat else 1.0))
+
+
 func _begin_telegraph() -> void:
 	strike_at = hero_feet()
+	var patterns: Array = rules["patterns"]
+	strikes = FightRules.strikes(patterns[_turn % patterns.size()], strike_at, Vector2(world.body.facing),
+		monster_feet(), rules["radius"], echoes.size(), _turn)
+	# Rasgo de enemigo: un golpe más hasta que la Sombra pierde el pie.
+	if foe_partner and is_shadow() and (monster as AdaptiveBoss).used_eco_types.size() < 2:
+		strikes.append(Vector3(strike_at.x + 58.0, strike_at.y, 24.0))
+	_turn += 1
 	_enter(Foe.TELEGRAPH)
+
+
+## La energía vuelve sola, los caídos se levantan y el compañero ayuda.
+func _tick_party() -> void:
+	_energy_clock += 1
+	if _energy_clock >= _frames(FightRules.ENERGY_SECONDS):
+		_energy_clock = 0
+		for c in party:
+			if c.is_alive():
+				c.restore_energy(1)
+	for c in _fallen.keys():
+		_fallen[c] += 1
+		if _fallen[c] >= _frames(FightRules.REVIVE_SECONDS):
+			_fallen.erase(c)
+			c.heal(maxi(1, int(c.max_hp * FightRules.REVIVE_RATIO)))
+			toast.emit(PackedStringArray(["%s vuelve a ponerse en pie." % c.display_name]))
+			_apply_sheet()
+	var far := hero_feet().distance_to(monster_feet()) > FightRules.FLEE_DISTANCE
+	_far = _far + 1 if far and foe != Foe.PURIFIED else 0
+	if _far >= _frames(FightRules.FLEE_SECONDS):
+		toast.emit(PackedStringArray(["Te alejas y %s te pierde de vista." % monster.display_name]))
+		abort()
+		return
+	if support:
+		_tick_support()
+
+
+## Bruma y Coral curan al que va delante. Con la sintonía alta están atentos; con
+## la baja dudan, y se dice: el jugador tiene que saber que es por cómo lidera.
+func _tick_support() -> void:
+	if _support_wait > 0:
+		_support_wait -= 1
+		return
+	var h := hero()
+	if h == null or h.get_hp_ratio() >= FightRules.SUPPORT_BELOW:
+		return
+	for c in party:
+		if c == h or not c.is_alive():
+			continue
+		for s in c.get_eco_skills():
+			if s.ally_healing <= 0 or not c.has_energy(s.energy_cost):
+				continue
+			var tune: float = 0.5 if GameOptions.calm_combat else sync
+			_support_wait = _frames(lerpf(FightRules.SUPPORT_SLOW, FightRules.SUPPORT_FAST, tune))
+			if tune < 0.3 and _turn % 2 == 0:
+				toast.emit(PackedStringArray(["%s duda: el grupo va sin rumbo." % c.display_name,
+					"Ataja la causa y se animarán."]))
+				return
+			c.spend_energy(s.energy_cost)
+			var healed: int = h.heal(s.ally_healing)
+			GameAudio.play("heal")
+			hud.number(hero_feet(), "+%d" % healed, DesignTokens.TV_UI_6)
+			toast.emit(PackedStringArray(["%s usa %s con %s." % [c.display_name, s.display_name, h.display_name]]))
+			return
+
+
+## Los charcos queman poco y seguido mientras se pisan.
+func _tick_puddles() -> void:
+	for p in puddles.duplicate():
+		p["frames"] -= 1
+		if p["frames"] <= 0:
+			puddles.erase(p)
+	_puddle_clock += 1
+	if _puddle_clock < _frames(FightRules.PUDDLE_SECONDS):
+		return
+	_puddle_clock = 0
+	if dodging or foe == Foe.PURIFIED:
+		return
+	for p in puddles:
+		if hero_feet().distance_to(Vector2(p["at"].x, p["at"].y)) <= p["at"].z:
+			_hurt_hero(FightRules.PUDDLE_DAMAGE)
+			return
 
 
 func _strike() -> void:
@@ -479,16 +721,25 @@ func _strike() -> void:
 	if h == null:
 		return
 	_strike_companion()
-	if dodging or hero_feet().distance_to(strike_at) > DesignTokens.MONSTER_ATTACK_RADIUS:
+	if rules.has("linger") and strikes.size() == 3:
+		for s in strikes:
+			puddles.append({"at": s, "frames": _frames(rules["linger"])})
+	if dodging or not _in_strike(hero_feet()):
 		return
-	var dealt := h.take_damage(skill_damage())
+	_hurt_hero(skill_damage())
+
+
+func _hurt_hero(amount: int) -> void:
+	var h := hero()
+	var dealt := h.take_damage(amount)
 	GameAudio.play("hit")
 	hud.number(hero_feet(), str(dealt), DesignTokens.TV_RUST_4)
 	if h.is_alive():
 		return
+	_fallen[h] = 0
 	var next := _first_alive(active)
 	if next < 0:
-		toast.emit(PackedStringArray(["El grupo cae. Vuelve a la entrada del bosque."]))
+		toast.emit(PackedStringArray(["El grupo cae y vuelve a %s." % rules["entry"]]))
 		_end(Enums.BattleResult.DEFEAT)
 		return
 	var fallen := h.display_name

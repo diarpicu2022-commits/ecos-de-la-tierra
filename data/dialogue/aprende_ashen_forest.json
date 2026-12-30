@@ -1,0 +1,20 @@
+{
+	"_doc": "El nido se salva: Línea Cortafuegos.",
+	"lines": [
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "¿Viste? No tocamos el fuego. Le quitamos lo que iba a comer."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Una línea cortafuegos. Eso mismo hay que hacerle al monstruo."
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "Dos veces seguidas, sin dejar que se rehaga. Esa parte déjamela a mí."
+		}
+	]
+}

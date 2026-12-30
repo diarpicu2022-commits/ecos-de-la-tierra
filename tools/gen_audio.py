@@ -229,6 +229,58 @@ def music_battle(rng) -> np.ndarray:
     return buf
 
 
+# --- historia completa ---------------------------------------------------------------
+
+def story_effects(rng) -> dict[str, np.ndarray]:
+    """Puzzles y guardado. Empujar roza el suelo, resolver sube por la escala y
+    guardar son dos gotas."""
+    return {
+        "push": 0.7 * noise(rng, 0.18, 120, 900) * env(times(0.18), 0.02, 0.1) + 0.3 * tone(85, 0.18, 14),
+        "solve": seq([(pluck(note(s, 440.0), 0.7, 2.0), i * 0.11) for i, s in enumerate((0, 3, 7, 12))], 1.1),
+        "save": seq([(tone(note(12, 440.0), 0.18, 14), 0.0), (tone(note(19, 440.0), 0.3, 9), 0.1)], 0.42),
+    }
+
+
+def music_shadow(rng) -> np.ndarray:
+    """La Sombra: el bajo del combate en una nota sola y campanas lejanas. La
+    armonía no resuelve hasta el último compás."""
+    beat = 60.0 / 116.0
+    prog = ["Am", "Am", "Dm", "Am", "G", "Dm", "Am", "Am"]
+    seconds = len(prog) * 4 * beat
+    buf = np.zeros(int(seconds * RATE))
+    drum = seq([(tone(48, 0.4, 9), 0.0), (0.4 * noise(rng, 0.1, 60, 400), 0.0)], 0.4)
+    for bar, name in enumerate(prog):
+        ch = CHORDS[name]
+        start = bar * 4 * beat
+        put(buf, pad([note(ch[0] - 12), note(ch[1] - 12), note(ch[0] - 11.5)], 4 * beat + 0.5), start, 0.34)
+        for i in range(8):
+            put(buf, pluck(note(-12), 0.35, 0.5), start + i * beat / 2, 0.6 if i in (0, 3, 6) else 0.28)
+        for i in (0, 1.5, 3):
+            put(buf, drum, start + i * beat, 0.75)
+        put(buf, tone(note(ch[2] + 12), 1.8, 2.2), start + 2 * beat, 0.16)
+    return buf
+
+
+def music_ending(rng) -> np.ndarray:
+    """Los créditos: el tema del mundo más despacio, con la flauta llevando la
+    melodía entera y cerrando en la tónica."""
+    beat = 60.0 / 72.0
+    prog = ["C", "G", "Am", "Dm", "C", "G", "Dm", "Am", "C", "Dm", "G", "Am"]
+    tune = (15, 17, 19, 22, 19, 17, 15, 12, 15, 19, 22, 24, 22, 19, 17, 19, 17, 15, 12, 12)
+    seconds = len(prog) * 4 * beat
+    buf = np.zeros(int(seconds * RATE))
+    for bar, name in enumerate(prog):
+        ch = CHORDS[name]
+        start = bar * 4 * beat
+        put(buf, pad([note(s) for s in ch], 4 * beat + 0.8), start, 0.3)
+        for i, p in enumerate((0, 1, 2, 3, 2, 1)):
+            put(buf, pluck(note(ch[p]), 1.6, 1.6), start + i * beat * 2 / 3, 0.34)
+    step = seconds / len(tune)
+    for i, s in enumerate(tune):
+        put(buf, flute(note(s), step * 0.95), i * step, 0.34)
+    return buf
+
+
 # --- salida ------------------------------------------------------------------------
 
 def write(name: str, sig: np.ndarray, loop: bool) -> None:
@@ -261,6 +313,11 @@ def main() -> int:
     # Semilla aparte: los audios de arriba siguen saliendo con los mismos bytes.
     for name, sig in combat_effects(np.random.default_rng(SEED + 1)).items():
         write(name, sig, False)
+    late = np.random.default_rng(SEED + 2)
+    for name, sig in story_effects(late).items():
+        write(name, sig, False)
+    write("music_shadow", music_shadow(late), True)
+    write("music_ending", music_ending(late), True)
     return 0
 
 

@@ -1,0 +1,20 @@
+{
+	"_doc": "Costa: Rasgo, si no se ayudó al soldado.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Dejé un herido en el bosque. Pasaste a su lado. Eso también lo cuento."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Esa planta da envases baratos a medio continente. Si la rompes, mañana abren otra peor."
+		},
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "O la arreglamos. Eso también se puede."
+		}
+	]
+}

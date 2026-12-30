@@ -1,0 +1,15 @@
+{
+	"_doc": "Las parcelas quedan rotadas.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Fríjol que alimenta el suelo, calabaza que lo tapa. Ninguna repite, ninguna manda."
+		},
+		{
+			"who": "suri",
+			"mood": "firme",
+			"text": "El Espectro hace lo contrario: se copia. Mientras quede una copia, él se rehace. Primero los ecos."
+		}
+	]
+}

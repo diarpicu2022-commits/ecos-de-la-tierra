@@ -1,0 +1,20 @@
+{
+	"_doc": "Tras purificar la Llanura.",
+	"lines": [
+		{
+			"who": "suri",
+			"mood": "neutral",
+			"text": "Huele a lluvia. En este campo nadie decía eso desde que yo era niña."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "neutral",
+			"text": "Las terrazas de Rosa amanecieron con brotes de tres clases."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "alerta",
+			"text": "Queda la Cumbre Menguante, al sur. Lleva abrigo, Ilan. Ahí tu manto hace falta."
+		}
+	]
+}
