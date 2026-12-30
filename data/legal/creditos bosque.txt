@@ -10,7 +10,7 @@ Terreno, árboles y puente
 Colección LPC Revised, licencia OGA-BY 3.0, con cambios de color y composición. Arte de Demetrius, Eliza Wyatt (DeathsDarling), Hyptosis, Lanea Zimmerman (Sharm).
 
 Personajes
-Universal LPC Spritesheet Character Generator, licencias OGA-BY 3.0 y CC-BY-SA 3.0, con ropa, color y herramientas añadidas. Arte de Benjamin K. Smith (BenCreating), bluecarrot16, Durrani, Eliza Wyatt (ElizaWy), ElizaWy, Evert, JaidynReiman, Joe White, Johannes Sjölund (wulax), kheftel, Manuel Riecke (MrBeast), Matthew Krohn (makrohn), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Pierre Vigier (pvigier), Stephen Challener (Redshrike), TheraHedwig.
+Universal LPC Spritesheet Character Generator, licencias OGA-BY 3.0 y CC-BY-SA 3.0, con ropa, color y herramientas añadidas. Arte de Barbara Riviera, Benjamin K. Smith (BenCreating), bluecarrot16, Durrani, Eliza Wyatt (ElizaWy), ElizaWy, Evert, JaidynReiman, Joe White, Johannes Sjölund (wulax), kheftel, Manuel Riecke (MrBeast), Matthew Krohn (makrohn), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Pierre Vigier (pvigier), Stephen Challener (Redshrike), TheraHedwig.
 Las hojas de personajes de este juego se comparten con licencia CC-BY-SA 3.0.
 
 Licencias

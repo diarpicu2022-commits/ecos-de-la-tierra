@@ -1,0 +1,39 @@
+"""Recorre el mapa de la Cuenca con las reglas de paso del juego. Sale con error si un lugar queda aislado o tapado."""
+import json
+import sys
+from pathlib import Path
+
+d = json.loads((Path(__file__).resolve().parents[1] / "data/world/living_basin.json").read_text(encoding="utf8"))
+cells, canopy = d["cells"], d["canopy"]
+solids = [(p["x"], p["y"] - 4, p["r"]) for p in d["props"] if p["r"]]
+
+
+def cell(x, y):
+    a, b = int(x // 32), int(y // 32)
+    return cells[b][a] if 0 <= b < len(cells) and 0 <= a < len(cells[0]) else "F"
+
+
+def is_open(x, y):
+    if any(cell(x + a, y + b) in "FW" for a, b in ((-7, -5), (7, -5), (-7, 2), (7, 2))):
+        return False
+    for a in (-10, -3, 3, 10):
+        gx, gy = int(x + a) // 8, int(y) // 8
+        if 0 <= gy < len(canopy) and 0 <= gx < len(canopy[0]) and canopy[gy][gx] == "1":
+            return False
+    return all((x - a) ** 2 + ((y - b) * 1.5) ** 2 >= (r + 5) ** 2 for a, b, r in solids)
+
+
+start = (3, 60)
+seen, line = {start}, [start]
+for x, y in line:
+    for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+        if n not in seen and is_open(n[0] * 8 + 4, n[1] * 8 + 4):
+            seen.add(n)
+            line.append(n)
+bad = 0
+for name, x, y in (("Coral", 9, 15), ("prado de ranas", 9, 26), ("puente", 23.5, 23), ("claro del Devorador", 36, 28.5), ("patio de barriles", 35, 15), ("capataz", 36, 3.4), ("cueva del occidente", 4.5, 8.8)):
+    good = any(abs(a * 8 + 4 - x * 32) < 18 and abs(b * 8 + 4 - y * 32) < 18 for a, b in seen)
+    bad += not good
+    print("  OK   " if good else "  FALLA", "se llega a", name)
+print(len(seen), "puntos alcanzables, ninguno detrás de una copa por regla de paso")
+sys.exit(bad > 0)

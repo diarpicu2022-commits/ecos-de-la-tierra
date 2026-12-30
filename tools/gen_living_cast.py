@@ -30,6 +30,11 @@ COAT = ["#12101e", "#1d1d36", "#292b4c", "#363c66", "#475082", "#d8a040"]
 BLACK = ["#0e0b12", "#1d1620", "#2f2430", "#443540", "#5d4a50", "#80686a"]
 
 
+CURLS = ["#140a10", "#2c1814", "#48281c", "#643a26", "#845034", "#a87048"]
+GREY = ["#1e1a22", "#3c3640", "#5e5860", "#827c80", "#a8a2a0", "#cec8c0"]
+SLICK = ["#3a2010", "#8a5210", "#c88414", "#eab020", "#ffd23c", "#fff0a0"]
+
+
 def ramp(a, b):
     return {rgb(x): rgb(y) for x, y in zip(a, b)}
 
@@ -79,6 +84,30 @@ WHO = {
         "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
+    "coral": {"skin": "bronze", "cloak": "slicker", "under": ["puffs", "body", "legs", "feet", "shirt"], "over": ["head", "hair", "cap"], "shift": {"cap": 0}, "layers": {
+        "puffs": ("hair/bunches/adult/bg", ramp(HAIR, CURLS)),
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female", skin("bronze")),
+        "hair": ("hair/bunches/adult/fg", ramp(HAIR, CURLS)),
+        "cap": ("hat/cloth/leather_cap/adult", ramp(["#1d131e", "#380510", "#411e05", "#4b2b13", "#62351c", "#744b30", "#996b4a", "#691503", "#b14e45"],
+                                                       ["#14202e", "#1c3450", "#284870", "#a8b8c0", "#d0dcdc", "#eef4f0", "#ffffff", "#2f7a3c", "#8cc653"])),
+        "legs": ("legs/shorts/shorts/thin", ramp(WHITE, ["#101828", "#1c3050", "#284870", "#35608e", "#4a7cab", "#70a0c8"])),
+        "feet": ("feet/boots/rimmed/thin", ramp(WHITE, ["#1c1012", "#5a1c1c", "#8c2c28", "#c04434", "#e06a48", "#ffa070"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, SLICK))}},
+    "capataz": {"skin": "olive", "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hair", "beard", "hat"], "shift": {"hat": -4}, "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male_elderly", skin("olive")),
+        "hair": ("hair/plain/adult", ramp(HAIR, GREY)), "beard": ("beards/beard/trimmed", ramp(HAIR, GREY)),
+        "hat": ("hat/formal/bowler/adult", ramp(INK, ["#5a4030", "#7c5c40", "#2e2018", "#a87c50"])),
+        "legs": ("legs/pants/male", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#2a1418", "#5a2824", "#84402e", "#a85a3c", "#c87850", "#e09a70"])),
+        "overalls": ("torso/aprons/overalls/male", ramp(WHITE, ["#1c1a1c", "#332c2c", "#4a403a", "#645648", "#80705a", "#a08e70"]))}},
+    "operario": {"skin": "bronze", "grip": True, "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hat"], "shift": {"hat": -3}, "layers": {
+        "body": ("body/bodies/male", skin("bronze")), "head": ("head/heads/human/male", skin("bronze")),
+        "hat": ("hat/helmet/kettle/adult", ramp(["#411e05", "#4b2b13", "#62351c", "#744b30"], ["#8a5210", "#c88414", "#eab020", "#ffdc60"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#2a1a24", "#5c4c58", "#84707a", "#a8949a", "#ccbcb8", "#ece0d4"])),
+        "overalls": ("torso/aprons/overalls/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
     "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
         "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},
@@ -102,7 +131,7 @@ def layer(path, clip, colors):
 def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
     """Tela sobre los hombros: se abre abajo, se retrasa al andar y ondea."""
     d = ImageDraw.Draw(frame)
-    pal, side, ahead = (RUANA if kind == "ruana" else COAT), face in (1, 3), -1 if face == 1 else 1
+    pal, side, ahead = {"ruana": RUANA, "coat": COAT, "slicker": SLICK}[kind], face in (1, 3), -1 if face == 1 else 1
     rows = []
     for i in range(tall):
         t = i / (tall - 1)
@@ -126,6 +155,14 @@ def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
                     color = TEAL[2] if u < .6 else TEAL[1]
                 if i == tall - 1:
                     color = pal[1] if x % 2 else pal[0]
+            elif kind == "slicker":
+                # Abierto por delante: se ve la camiseta de rayas.
+                if face == 2 and .34 < u < .66:
+                    color = "#f4f4ec" if (y // 2) % 2 else "#3f75be"
+                elif i == tall - 1 or face == 2 and (.28 < u <= .34 or .66 <= u < .72):
+                    color = pal[1]
+                elif face == 0 and i == tall // 2:
+                    color = "#f4f4ec"
             else:
                 if i <= 2 and (u < .28 or u > .72):
                     color = pal[5]
@@ -212,7 +249,7 @@ def compose(name, clip):
                     lag = lag * .4 + (before - cx) * .9
                 before = cx
                 sway = math.sin(k * math.tau / max(4, cols) * (2 if clip in ("walk", "run") else 1))
-                tall = (24 if who["cloak"] == "coat" else 18) - (2 if clip == "run" else 0)
+                tall = {"coat": 24, "ruana": 18, "slicker": 17}[who["cloak"]] - (2 if clip == "run" else 0)
                 cloak(frame, who["cloak"], cx, top, face, lag, sway, {"run": 4, "walk": 2}.get(clip, 0), tall)
             fp, seen = frame.load(), set(hands)
             for x, y in hands:

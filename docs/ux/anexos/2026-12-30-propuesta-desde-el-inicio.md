@@ -123,9 +123,29 @@ En la pelea Bruma se queda a un lado de la Llama. Antes se paraba delante y le t
 
 Se comprueba con `tools/verify_living.tscn`, `tools/verify_living_rules.tscn` y `tools/verify_living_save.tscn`.
 
+## La Cuenca de Alquitrán, arte
+
+Primero va el arte y después la jugabilidad, porque los dibujos son lo que más se ha corregido.
+
+| Pieza | Decisión | De dónde sale |
+|---|---|---|
+| Devorador de Petróleo | Serpiente de alquitrán con brillo tornasolado, un tubo roto en el cuello y un barril entre los anillos | La identidad que ya tenía en el juego |
+| Serpiente del río | El mismo cuerpo, limpio, con escamas y corona de loto | Su versión purificada de antes |
+| Rana de brea | Una rana del río cubierta de alquitrán. Al ganarle queda limpia y se va saltando | Nadie en la Cuenca es malo por gusto |
+| Barril andante | Avisa abriendo la tapa, se acuesta y rueda en línea recta | La chatarra que dejó la Compañía |
+| Operario y capataz | Personas con overol, casco y sombrero | El capataz ya tenía su escena |
+| Coral | Impermeable amarillo, camiseta de rayas, moños y sombrero de lluvia con una hoja de junco | Su retrato |
+| Refinería | Cada pieza tiene versión sana. Los tanques guardan lluvia y los barriles son materas | La reparación no borra lo que pasó |
+
+La herramienta será la barrera absorbente, en el orden que enseña Coral, primero contener y después
+absorber. Es también el orden de la [guía de ITOPF sobre barreras](https://www.itopf.org/fileadmin/uploads/itopf/data/Documents/TIPS_TAPS_new/TIP_3_Use_of_Booms_in_Oil_Pollution_Response.pdf).
+
+El mapa se revisa con `tools/verify_basin_map.py`. Se llega a pie a los siete lugares de la historia.
+
 ## Pendiente
 
+- Montar la jugabilidad y la historia de la Cuenca sobre este arte.
 - El oído y el gusto no se miden con una prueba. Falta que una persona juegue el tramo.
 - Tito no tiene carrera dibujada.
-- Faltan Yara, Coral, Nix y Suri con este método.
+- Faltan Yara, Nix y Suri con este método.
 - Parte de la ropa y del pelo es CC-BY-SA 3.0. Las hojas de personajes que salen de ahí se comparten con esa misma licencia.
