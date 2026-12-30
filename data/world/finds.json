@@ -1,0 +1,342 @@
+{
+	"_doc": "Lo que se halla fuera del camino (src/world/world_finds.gd) y las criaturas enfermas de cada región (src/world/world_critters.gd). Las casillas de los claros salen de tools/carve_clearings.py. Tres semillas por región: juntarlas da vida al grupo y un brote en el jardín de Yara. Los recuerdos son los encargos de los vecinos.",
+	"critter_names": {
+		"ashen_forest": "Hollín",
+		"tar_basin": "Gota de crudo",
+		"broken_coast": "Bolsa errante",
+		"withered_plain": "Polvareda",
+		"waning_peak": "Lodo tibio"
+	},
+	"zones": {
+		"ashen_forest": {
+			"items": [
+				{
+					"id": "ashen_forest_1",
+					"kind": "seed",
+					"cell": [
+						81,
+						5
+					],
+					"name": "Roble andino",
+					"note": "Sus bellotas alimentan a medio bosque."
+				},
+				{
+					"id": "ashen_forest_2",
+					"kind": "seed",
+					"cell": [
+						35,
+						38
+					],
+					"name": "Yarumo",
+					"note": "Es de los primeros en crecer donde hubo un incendio."
+				},
+				{
+					"id": "ashen_forest_3",
+					"kind": "seed",
+					"cell": [
+						104,
+						24
+					],
+					"name": "Encenillo",
+					"note": "Guarda la niebla en las hojas y la suelta despacio."
+				},
+				{
+					"id": "cometa",
+					"kind": "keepsake",
+					"cell": [
+						31,
+						41
+					],
+					"name": "Cometa de Tito",
+					"sprite": "kite"
+				}
+			],
+			"critters": [
+				[
+					76,
+					5
+				],
+				[
+					99,
+					24
+				],
+				[
+					24,
+					13
+				],
+				[
+					58,
+					14
+				],
+				[
+					118,
+					24
+				]
+			]
+		},
+		"tar_basin": {
+			"items": [
+				{
+					"id": "tar_basin_1",
+					"kind": "seed",
+					"cell": [
+						37,
+						22
+					],
+					"name": "Junco",
+					"note": "Sus raíces sujetan la orilla y filtran el agua."
+				},
+				{
+					"id": "tar_basin_2",
+					"kind": "seed",
+					"cell": [
+						72,
+						53
+					],
+					"name": "Sauce",
+					"note": "Crece con los pies en el río y frena la corriente."
+				},
+				{
+					"id": "tar_basin_3",
+					"kind": "seed",
+					"cell": [
+						85,
+						28
+					],
+					"name": "Aliso",
+					"note": "Devuelve nitrógeno al suelo cansado."
+				},
+				{
+					"id": "cencerro",
+					"kind": "keepsake",
+					"cell": [
+						82,
+						53
+					],
+					"name": "Cencerro de la cabra",
+					"sprite": "bell"
+				}
+			],
+			"critters": [
+				[
+					40,
+					25
+				],
+				[
+					74,
+					29
+				],
+				[
+					68,
+					9
+				],
+				[
+					30,
+					38
+				],
+				[
+					94,
+					46
+				]
+			]
+		},
+		"broken_coast": {
+			"items": [
+				{
+					"id": "broken_coast_1",
+					"kind": "seed",
+					"cell": [
+						30,
+						25
+					],
+					"name": "Mangle rojo",
+					"note": "Entre sus raíces se crían los peces pequeños."
+				},
+				{
+					"id": "broken_coast_2",
+					"kind": "seed",
+					"cell": [
+						87,
+						22
+					],
+					"name": "Mangle blanco",
+					"note": "Saca la sal por las hojas."
+				},
+				{
+					"id": "broken_coast_3",
+					"kind": "seed",
+					"cell": [
+						73,
+						4
+					],
+					"name": "Icaco",
+					"note": "Amarra la duna para que no se la lleve el viento."
+				},
+				{
+					"id": "caracola",
+					"kind": "keepsake",
+					"cell": [
+						74,
+						23
+					],
+					"name": "Caracola de Amparo",
+					"sprite": "shell"
+				}
+			],
+			"critters": [
+				[
+					24,
+					24
+				],
+				[
+					62,
+					5
+				],
+				[
+					112,
+					13
+				],
+				[
+					72,
+					13
+				],
+				[
+					18,
+					35
+				]
+			]
+		},
+		"withered_plain": {
+			"items": [
+				{
+					"id": "withered_plain_1",
+					"kind": "seed",
+					"cell": [
+						14,
+						28
+					],
+					"name": "Guayacán",
+					"note": "Suelta las hojas en la sequía y luego se llena de flor."
+				},
+				{
+					"id": "withered_plain_2",
+					"kind": "seed",
+					"cell": [
+						35,
+						41
+					],
+					"name": "Samán",
+					"note": "Da sombra a una casa entera y abona el suelo."
+				},
+				{
+					"id": "withered_plain_3",
+					"kind": "seed",
+					"cell": [
+						96,
+						25
+					],
+					"name": "Guamo",
+					"note": "Alimenta la tierra para lo que se siembra al lado."
+				},
+				{
+					"id": "mazorca",
+					"kind": "keepsake",
+					"cell": [
+						33,
+						38
+					],
+					"name": "Mazorca criolla",
+					"sprite": "cob"
+				}
+			],
+			"critters": [
+				[
+					17,
+					30
+				],
+				[
+					95,
+					29
+				],
+				[
+					30,
+					9
+				],
+				[
+					72,
+					12
+				],
+				[
+					103,
+					26
+				]
+			]
+		},
+		"waning_peak": {
+			"items": [
+				{
+					"id": "waning_peak_1",
+					"kind": "seed",
+					"cell": [
+						38,
+						21
+					],
+					"name": "Frailejón",
+					"note": "Atrapa la niebla y la vuelve agua para el valle."
+				},
+				{
+					"id": "waning_peak_2",
+					"kind": "seed",
+					"cell": [
+						69,
+						46
+					],
+					"name": "Chusque",
+					"note": "Es el bambú de la montaña y sostiene las laderas."
+				},
+				{
+					"id": "waning_peak_3",
+					"kind": "seed",
+					"cell": [
+						81,
+						28
+					],
+					"name": "Colorado",
+					"note": "Es un árbol que aguanta más arriba que casi todos."
+				},
+				{
+					"id": "flauta",
+					"kind": "keepsake",
+					"cell": [
+						66,
+						49
+					],
+					"name": "Flauta de caña",
+					"sprite": "flute"
+				}
+			],
+			"critters": [
+				[
+					39,
+					25
+				],
+				[
+					78,
+					26
+				],
+				[
+					18,
+					24
+				],
+				[
+					46,
+					38
+				],
+				[
+					86,
+					52
+				]
+			]
+		}
+	}
+}

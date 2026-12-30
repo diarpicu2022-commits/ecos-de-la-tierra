@@ -44,6 +44,8 @@ var ambient := WorldAmbient.new()
 var label := PlaceLabel.new()
 ## El monstruo de historia de la zona mientras está enferma (IA-1), o null.
 var monster: MapMonster = null
+## Casillas que ocupa el decorado sólido de la zona, sin el monstruo.
+var blocked_cells := {}
 ## Casilla por la que se entró en la zona: adonde se vuelve tras una derrota.
 var arrival_cell := Vector2i.ZERO
 ## Diálogo en el mundo (contrato «Columna»): mirando a una persona, `confirm`
@@ -157,6 +159,7 @@ func enter_zone(id: String, cell: Vector2i) -> void:
 	var blocked := {}
 	WorldDecor.build(id, purified_at, entities, solids, blocked)
 	_spawn_monster(id, lines, blocked)
+	blocked_cells = blocked
 	var size := Vector2i(lines[0].length(), lines.size())
 	ambient.setup(_layer, entities, func(c: Vector2i) -> bool:
 		return Rect2i(Vector2i.ZERO, size).has_point(c) and not blocked.has(c) \
@@ -542,6 +545,16 @@ func _physics_process(_delta: float) -> void:
 				curtain.modulate.a = 0.0
 				_start(Fade.NONE)
 				try_arrival_talk()
+
+
+## Viaja a otra zona con el mismo fundido de una salida.
+func travel(to: String, cell: Vector2i) -> void:
+	if fade != Fade.NONE:
+		return
+	_pending = {"to": to, "to_cell": [cell.x, cell.y]}
+	_fade_frames = maxi(1, roundi(DesignTokens.duration(DesignTokens.DUR_ZONE_FADE) * Engine.physics_ticks_per_second))
+	body.input_enabled = false
+	_start(Fade.OUT)
 
 
 func _start(f: Fade) -> void:

@@ -253,6 +253,8 @@ func _notebook_and_title() -> void:
 	await _frame(12)
 	var n := flow.notebook
 	_check("M abre el cuaderno y el mundo se para", n.is_open and get_tree().paused)
+	await _shot("cuaderno mapa")
+	await _tap("move_right")
 	await _shot("cuaderno grupo")
 	var font: Font = load(DesignTokens.FONT_PATH)
 	var missing := ""
@@ -272,7 +274,7 @@ func _notebook_and_title() -> void:
 	_check("la fuente tiene todos los caracteres (faltan: «%s»)" % missing, missing == "")
 	state.party[0].hp = 20
 	await _tap("move_right")
-	_check("derecha pasa a Bolsa", n.tab == 1)
+	_check("derecha pasa a Bolsa", n.tab == 2)
 	await _tap("confirm")
 	await _shot("cuaderno bolsa")
 	var herbs: int = state.bag.get_amount(state.bag.get_all()[0])

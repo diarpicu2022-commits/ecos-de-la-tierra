@@ -1,0 +1,15 @@
+{
+	"_doc": "Encargo de Rosa: la mazorca criolla.",
+	"lines": [
+		{
+			"who": "rosa",
+			"mood": "neutral",
+			"text": "Antes el pan lo hacíamos con maíz criollo, de todos los colores. Ya nadie siembra ese."
+		},
+		{
+			"who": "rosa",
+			"mood": "neutral",
+			"text": "Dicen que en la Llanura quedó una mata, monte adentro. Con una mazorca me basta."
+		}
+	]
+}

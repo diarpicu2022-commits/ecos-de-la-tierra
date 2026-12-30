@@ -1,0 +1,20 @@
+{
+	"_doc": "Encargo de Tito: la cometa.",
+	"lines": [
+		{
+			"who": "tito",
+			"mood": "neutral",
+			"text": "Oye, si vas al bosque... Mi cometa se fue volando y cayó en un claro, al sur del camino."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "¿Cómo es?"
+		},
+		{
+			"who": "tito",
+			"mood": "neutral",
+			"text": "Roja, con una cola larguísima. Si la ves, me la traes, ¿sí?"
+		}
+	]
+}

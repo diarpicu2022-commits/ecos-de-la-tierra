@@ -1,0 +1,15 @@
+{
+	"_doc": "Encargo de Aurelio: el cencerro.",
+	"lines": [
+		{
+			"who": "aurelio",
+			"mood": "neutral",
+			"text": "Se me perdió una cabra en la Cuenca. Volvió sola, pero sin el cencerro."
+		},
+		{
+			"who": "aurelio",
+			"mood": "neutral",
+			"text": "Era de mi papá. Si lo oye sonar por el claro de la charca, tráigamelo."
+		}
+	]
+}

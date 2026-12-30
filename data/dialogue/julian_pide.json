@@ -1,0 +1,15 @@
+{
+	"_doc": "Encargo de Julián: la flauta.",
+	"lines": [
+		{
+			"who": "julian",
+			"mood": "neutral",
+			"text": "Subí a la Cumbre de joven y dejé allá mi flauta de caña, junto a una laguna pequeña."
+		},
+		{
+			"who": "julian",
+			"mood": "neutral",
+			"text": "No la necesito. Pero me gustaría oírla una vez más."
+		}
+	]
+}

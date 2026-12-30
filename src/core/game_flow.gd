@@ -109,6 +109,8 @@ func _ready() -> void:
 		paper.add_child(notebook)
 		add_child(paper)
 		notebook.title_requested.connect(back_to_title)
+		notebook.travel_requested.connect(_on_travel)
+		notebook.story = world_story
 		world.dialogue.finished.connect(_on_talk_finished)
 	world.encounter.connect(_on_encounter)
 	world.zone_changed.connect(_on_zone_changed)
@@ -229,6 +231,14 @@ func _on_ending_finished() -> void:
 	ending.queue_free()
 	ending = null
 	back_to_title(false)
+
+
+## De un semillero a otro, con el fundido de siempre.
+func _on_travel(zone: String) -> void:
+	notebook.close()
+	GameAudio.play("save")
+	world_story.save()
+	world.travel(zone, WorldGuide.beside_seedbed(zone))
 
 
 func can_open_notebook() -> bool:
@@ -380,6 +390,8 @@ func _on_action_finished(r: Enums.BattleResult) -> void:
 				world.monster = null
 			GameAudio.play("wave")
 			_waving = true
+			if world_story != null:
+				world_story.critters.release_all()
 			GameAudio.set_alive(true)
 			await world.purify_wave(battle_cell)
 			_waving = false

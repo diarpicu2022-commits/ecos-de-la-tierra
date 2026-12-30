@@ -1,6 +1,63 @@
 {
 	"_doc": "Qué pasa en el mundo durante la historia (src/world/world_story.gd). Condiciones de «if» (Story.meets): «bandera», «!bandera», «?bandera» (decidida en cualquier sentido), «!?bandera» (sin decidir) y «=aliado|retirada|enemigo». En «talk» gana la última que se cumple. En «arrive» y «after», la primera sin oír.",
 	"entities": {
+		"valdehoja": [
+			{
+				"id": "brote_ashen_forest",
+				"sprite": "sprout_ashen_forest",
+				"cell": [
+					83,
+					24
+				],
+				"if": [
+					"seeds_ashen_forest"
+				]
+			},
+			{
+				"id": "brote_tar_basin",
+				"sprite": "sprout_tar_basin",
+				"cell": [
+					83,
+					23
+				],
+				"if": [
+					"seeds_tar_basin"
+				]
+			},
+			{
+				"id": "brote_broken_coast",
+				"sprite": "sprout_broken_coast",
+				"cell": [
+					87,
+					22
+				],
+				"if": [
+					"seeds_broken_coast"
+				]
+			},
+			{
+				"id": "brote_withered_plain",
+				"sprite": "sprout_withered_plain",
+				"cell": [
+					87,
+					23
+				],
+				"if": [
+					"seeds_withered_plain"
+				]
+			},
+			{
+				"id": "brote_waning_peak",
+				"sprite": "sprout_waning_peak",
+				"cell": [
+					87,
+					24
+				],
+				"if": [
+					"seeds_waning_peak"
+				]
+			}
+		],
 		"ashen_forest": [
 			{
 				"id": "rasgo",
@@ -293,6 +350,48 @@
 				"Agua Purificada",
 				2
 			]
+		],
+		"tito_cometa": [
+			[
+				"Ración de Campo",
+				2
+			]
+		],
+		"aurelio_cencerro": [
+			[
+				"Agua Purificada",
+				2
+			],
+			[
+				"Hierba de Valdehoja",
+				1
+			]
+		],
+		"pescadora_caracola": [
+			[
+				"Antídoto de Suri",
+				1
+			],
+			[
+				"Ración de Campo",
+				2
+			]
+		],
+		"rosa_mazorca": [
+			[
+				"Ración de Campo",
+				3
+			]
+		],
+		"julian_flauta": [
+			[
+				"Hierba de Valdehoja",
+				3
+			],
+			[
+				"Agua Purificada",
+				2
+			]
 		]
 	},
 	"sets": {
@@ -310,7 +409,12 @@
 	"verbs": {
 		"sign_bosque": "Leer",
 		"machine": "Mirar",
-		"machine_on": "Mirar"
+		"machine_on": "Mirar",
+		"brote_ashen_forest": "Mirar",
+		"brote_tar_basin": "Mirar",
+		"brote_broken_coast": "Mirar",
+		"brote_withered_plain": "Mirar",
+		"brote_waning_peak": "Mirar"
 	},
 	"talk": {
 		"valdehoja:person": [
@@ -372,6 +476,21 @@
 				"if": [
 					"purified_withered_plain"
 				]
+			},
+			{
+				"id": "rosa_pide",
+				"if": [
+					"heard_vecino_rosa",
+					"!heard_rosa_pide",
+					"!found_mazorca"
+				]
+			},
+			{
+				"id": "rosa_mazorca",
+				"if": [
+					"found_mazorca",
+					"!heard_rosa_mazorca"
+				]
 			}
 		],
 		"valdehoja:npc_aurelio": [
@@ -383,6 +502,21 @@
 				"id": "aurelio_1",
 				"if": [
 					"purified_tar_basin"
+				]
+			},
+			{
+				"id": "aurelio_pide",
+				"if": [
+					"heard_vecino_aurelio",
+					"!heard_aurelio_pide",
+					"!found_cencerro"
+				]
+			},
+			{
+				"id": "aurelio_cencerro",
+				"if": [
+					"found_cencerro",
+					"!heard_aurelio_cencerro"
 				]
 			}
 		],
@@ -396,6 +530,21 @@
 				"if": [
 					"purified_ashen_forest"
 				]
+			},
+			{
+				"id": "tito_pide",
+				"if": [
+					"heard_vecino_tito",
+					"!heard_tito_pide",
+					"!found_cometa"
+				]
+			},
+			{
+				"id": "tito_cometa",
+				"if": [
+					"found_cometa",
+					"!heard_tito_cometa"
+				]
 			}
 		],
 		"valdehoja:npc_julian": [
@@ -407,6 +556,21 @@
 				"id": "julian_1",
 				"if": [
 					"purified_waning_peak"
+				]
+			},
+			{
+				"id": "julian_pide",
+				"if": [
+					"heard_vecino_julian",
+					"!heard_julian_pide",
+					"!found_flauta"
+				]
+			},
+			{
+				"id": "julian_flauta",
+				"if": [
+					"found_flauta",
+					"!heard_julian_flauta"
 				]
 			}
 		],
@@ -420,11 +584,56 @@
 				"if": [
 					"purified_broken_coast"
 				]
+			},
+			{
+				"id": "pescadora_pide",
+				"if": [
+					"heard_vecino_pescadora",
+					"!heard_pescadora_pide",
+					"!found_caracola"
+				]
+			},
+			{
+				"id": "pescadora_caracola",
+				"if": [
+					"found_caracola",
+					"!heard_pescadora_caracola"
+				]
 			}
 		],
 		"valdehoja:sign_bosque": [
 			{
 				"id": "cartel_bosque",
+				"if": []
+			}
+		],
+		"valdehoja:brote_ashen_forest": [
+			{
+				"id": "brote_ashen_forest",
+				"if": []
+			}
+		],
+		"valdehoja:brote_tar_basin": [
+			{
+				"id": "brote_tar_basin",
+				"if": []
+			}
+		],
+		"valdehoja:brote_broken_coast": [
+			{
+				"id": "brote_broken_coast",
+				"if": []
+			}
+		],
+		"valdehoja:brote_withered_plain": [
+			{
+				"id": "brote_withered_plain",
+				"if": []
+			}
+		],
+		"valdehoja:brote_waning_peak": [
+			{
+				"id": "brote_waning_peak",
 				"if": []
 			}
 		],

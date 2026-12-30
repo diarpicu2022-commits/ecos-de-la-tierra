@@ -10,11 +10,14 @@ extends Control
 
 signal closed
 signal title_requested
+signal travel_requested(zone: String)
 
-const TABS := ["Grupo", "Bolsa", "Habilidades", "Ecos", "Opciones"]
+const TABS := ["Mapa", "Grupo", "Bolsa", "Habilidades", "Ecos", "Opciones"]
 const PAGE := Rect2(28, 34, 584, 306)
 const BODY := Rect2(48, 92, 544, 212)
-const TAB_W := 92.0
+const TAB_W := 78.0
+## El hueco del mapa dentro de la página.
+const MAP := Rect2(48, 84, 372, 196)
 const PORTRAITS := "res://assets/sprites/portraits/tierra_viva/"
 
 var tab := 0
@@ -25,12 +28,18 @@ var picking := false
 var hero := 0
 var notice := ""
 var options := OptionsPanel.new()
+## Lo pone `GameFlow`: el mapa necesita saber dónde está Ilan.
+var story: WorldStory = null
 
 var _state: Node = null
 var _font: Font = null
 var _tween: Tween = null
 ## Retratos ya cargados: lo que se pinta tiene que seguir vivo tras `_draw`.
 var _faces := {}
+var _map: ImageTexture = null
+var _map_scale := 2
+## Señales de la zona que se mira: `[clase, casilla]`.
+var _marks := []
 
 
 func _ready() -> void:
@@ -85,6 +94,9 @@ func _show_tab(i: int) -> void:
 	picking = false
 	notice = ""
 	options.visible = TABS[tab] == "Opciones"
+	if TABS[tab] == "Mapa":
+		focused = maxi(0, _zones().find(_here()))
+		_load_map()
 	if options.visible:
 		options.open()
 	queue_redraw()
@@ -92,6 +104,7 @@ func _show_tab(i: int) -> void:
 
 func _row_count() -> int:
 	match TABS[tab]:
+		"Mapa": return _zones().size()
 		"Grupo": return _state.party.size()
 		"Bolsa": return _state.bag.get_all().size()
 		"Habilidades": return _skills().size()
@@ -130,11 +143,118 @@ func _unhandled_input(event: InputEvent) -> void:
 			hero = wrapi(hero + step, 0, _state.party.size())
 		elif _row_count() > 0:
 			focused = wrapi(focused + step, 0, _row_count())
+			if TABS[tab] == "Mapa":
+				_load_map()
 		notice = ""
 		GameAudio.play("ui_move")
 		queue_redraw()
+	elif event.is_action("confirm") and TABS[tab] == "Mapa":
+		_travel()
 	elif event.is_action("confirm") and TABS[tab] == "Bolsa":
 		_confirm_item()
+
+
+# --- Mapa ----------------------------------------------------------------------------
+
+func _here() -> String:
+	return story.world.zone_id if story != null else Story.HOME
+
+
+func _known(zone: String) -> bool:
+	return _state.is_zone_purified(zone) or _state.flag("visited_" + zone)
+
+
+func _load_map() -> void:
+	var zone: String = _zones()[focused]
+	_map = null
+	_marks = []
+	if not _known(zone):
+		return
+	_map_scale = RegionMap.scale_for(zone, MAP.size)
+	_map = RegionMap.build(_state, zone, _map_scale)
+	var bed := WorldGuide.piece(zone, "seedbed")
+	if bed.x >= 0 and WorldGuide.is_seen(_state, zone, bed):
+		_marks.append(["bed", bed])
+	if story != null:
+		# Las semillas que faltan solo salen cuando la región ya está sana.
+		for item in story.finds.seeds(zone):
+			if _state.is_zone_purified(zone) and not story.finds.found(item):
+				_marks.append(["seed", WorldFinds.cell_of(item)])
+	var goal := WorldGuide.goal(_state, zone)
+	if goal.x >= 0:
+		_marks.append(["goal", goal])
+	if zone == _here() and story != null:
+		_marks.append(["ilan", MapMonster.cell_of(Vector2i(story.world.body.global_position))])
+
+
+func _travel() -> void:
+	var zone: String = _zones()[focused]
+	if zone == _here():
+		notice = "Ya estás aquí."
+	elif not _known(zone):
+		notice = "Todavía no conoces el camino."
+	elif WorldGuide.piece(zone, "seedbed").x < 0:
+		notice = "Allá no hay semillero. Hay que ir a pie."
+	elif story == null or not story.near_seedbed():
+		notice = "Para viajar, párate junto a un semillero."
+	else:
+		travel_requested.emit(zone)
+		return
+	GameAudio.play("ui_denied")
+	queue_redraw()
+
+
+func _draw_map() -> void:
+	var zones := _zones()
+	var zone: String = zones[focused]
+	draw_rect(MAP, DesignTokens.TV_PAPER_3)
+	if _map == null:
+		_text(MAP.position + Vector2(118, 100), "Esta hoja está en blanco.", true)
+	else:
+		var at := (MAP.position + (MAP.size - _map.get_size()) / 2.0).round()
+		draw_rect(Rect2(at - Vector2.ONE, _map.get_size() + Vector2(2, 2)), DesignTokens.TV_PAPER_0)
+		draw_texture(_map, at)
+		for m in _marks:
+			RegionMap.mark(self, m[0], at + (Vector2(m[1]) + Vector2(0.5, 0.5)) * _map_scale)
+	var x := MAP.position.x + 6.0
+	for pair in [["ilan", "Ilan"], ["goal", "Meta"], ["bed", "Semillero"], ["seed", "Semilla por hallar"]]:
+		RegionMap.mark(self, pair[0], Vector2(x, 295))
+		_text(Vector2(x + 10, 299), pair[1], true)
+		x += 24.0 + TvFrame.width(_font, pair[1])
+	var left := MAP.end.x + 14.0
+	for i in zones.size():
+		var y := 96.0 + 19.0 * i
+		_marker(Vector2(left, y), BODY.end.x - left - 4.0, i == focused)
+		_text(Vector2(left + 14, y), Story.NAMES[zones[i]] if _known(zones[i]) else "Sin visitar", not _known(zones[i]))
+	var y := 240.0
+	if _known(zone) and story != null and not story.finds.seeds(zone).is_empty():
+		_text(Vector2(left, y), "Semillas nativas: %d de %d" % [story.finds.seeds_found(zone), story.finds.seeds(zone).size()])
+		y += 16.0
+	if zone != _here() and story != null and story.near_seedbed() and WorldGuide.can_travel(_state, _here(), zone):
+		_text(Vector2(left, y), "Enter viaja hasta allá")
+	elif zone == _here():
+		_text(Vector2(left, y), "Estás aquí", true)
+
+
+## Los encargos de los vecinos que siguen abiertos, y las semillas halladas.
+const ERRANDS := {
+	"ashen_forest": ["tito", "cometa", "Tito perdió su cometa en un claro del sur."],
+	"tar_basin": ["aurelio", "cencerro", "Aurelio busca un cencerro, junto a una charca."],
+	"broken_coast": ["pescadora", "caracola", "La pescadora escondió una caracola junto a una poza."],
+	"withered_plain": ["rosa", "mazorca", "Rosa quiere una mazorca criolla, monte adentro."],
+	"waning_peak": ["julian", "flauta", "Julián dejó una flauta junto a una laguna."],
+}
+
+
+func _errand(zone: String) -> String:
+	if not ERRANDS.has(zone):
+		return ""
+	var e: Array = ERRANDS[zone]
+	if _state.flag("heard_%s_%s" % [e[0], e[1]]):
+		return ""
+	if _state.flag("found_" + e[1]):
+		return "Encargo: llevar lo hallado a Valdehoja."
+	return "Encargo: " + e[2] if _state.flag("heard_%s_pide" % e[0]) else ""
 
 
 func _confirm_item() -> void:
@@ -246,6 +366,7 @@ func _draw() -> void:
 	_paragraph(Vector2(BODY.position.x + 44, 56), Story.objective(_state), BODY.size.x - 44)
 	draw_rect(Rect2(BODY.position.x, 76, BODY.size.x, 1), DesignTokens.TV_PAPER_2)
 	match TABS[tab]:
+		"Mapa": _draw_map()
 		"Grupo": _draw_party()
 		"Bolsa": _draw_bag()
 		"Habilidades": _draw_skills()
@@ -379,6 +500,11 @@ func _draw_echoes() -> void:
 		y = _paragraph(Vector2(x, y), "Todavía está enferma. Lo que vuelva se anotará aquí.", 282)
 	else:
 		y = _paragraph(Vector2(x, y), "Aún no hay nada escrito en esta hoja.", 282)
+	if story != null and story.finds.seeds_found(zone) > 0:
+		var got := story.finds.seeds(zone).filter(story.finds.found).map(func(i): return str(i["name"]).to_lower())
+		y = _paragraph(Vector2(x, y + 8), "Semillas halladas: %s." % ", ".join(got), 282)
+	if _errand(zone) != "":
+		y = _paragraph(Vector2(x, y + 8), _errand(zone), 282)
 	var act := "act_" + zone
 	if _state.flags.has(act):
 		var kind: String = "a favor" if _state.flag(act) else "en contra"

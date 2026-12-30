@@ -6,8 +6,8 @@ El juego se puede jugar completo. Lo que sigue, en orden:
 
 1. Que Diego lo juegue y responda las preguntas de
    `docs/ux/anexos/2026-12-30-juego-completo.md`.
-2. Fusionar el PR de `feature/juego-completo` hacia `master`.
-3. Exportar el `.exe`. Hacen falta las plantillas de exportación de Godot 4.7.2.
+2. Fusionar el PR de `feature/juego-completo` hacia `master` y después el de `feature/exploracion`.
+3. Revisar el `.exe` nuevo. Está en `Videojuego Entrega`, con el nombre `Ecos de la Tierra completo.exe`.
 4. Probarlo con dos o tres personas que no lo conozcan.
 
 Para comprobarlo todo, `verify_story` juega la partida entera sola. Se corre así, con

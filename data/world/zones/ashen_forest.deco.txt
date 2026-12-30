@@ -30,17 +30,17 @@
 TT TTUU TT UUUU                                            TTUU TT TTUU TT TTTT TT TTTT TT UUTT UU TTUU TT TTTT TT TTUU UU TTTT TT TT
 TT TTUU TT UUUU           TT            UU                 TTUU TT TTUU TT TTTT TT TTTT TT UUTT UU TTUU TT TTTT TT TTUU UU TTTT TT TT
                           TT            UU
-TT TTUU TT UUTT      ggg           TT               TT     TTcc cc ccUU cc ccTT cc UUcc TT TTTT TT TTUU                    TTTT TT TT
-TT TTUU TT UUTT     ggggg          TT               TT     TTcc cc ccUU cc ccTT cc UUcc TT TTTT TT TTUU          g         TTTT TT TT
-TT TTUU TT TTUU     gggg                                   UUTT cc cccc TT TTTT UU ccTT TT ccTT UU TTTT                    TTUU UU TT
-TT TTUU TT TTUU      LL    R                               UUTT cc cccc TT TTTT UU ccTT TT ccTT UU TTTT                    TTUU UU TT
-                             t       S     k          TT                                                 bb          2
-TT TTUU    TT                            g            TT   TTTT cc cccc TT ccTT cc cccc TT TTcc cc TT    bb                UUUU TT TT
-TT TTUU    TT                                              TTTT cc cccc TT ccTT cc cccc TT TTcc cc TT                      UUUU TT TT
-                                                    ggg                                                     2   2bb 2
+TT TTUU TT UUTT      ggg           TT               TT     TTcc cc ccUU cc         UUcc TT TTTT TT TTUU                    TTTT TT TT
+TT TTUU TT UUTT     ggggg          TT               TT     TTcc cc ccUU cc         UUcc TT TTTT TT TTUU          g         TTTT TT TT
+TT TTUU TT TTUU     gggg                                   UUTT cc cccc        e     TT TT ccTT UU TTTT                    TTUU UU TT
+TT TTUU TT TTUU      LL    R                               UUTT cc cccc              TT TT ccTT UU TTTT                    TTUU UU TT
+                             t       S     k          TT                 e      g                        bb          2
+TT TTUU    TT                            g            TT   TTTT cc cccc              cc TT TTcc cc TT    bb                UUUU TT TT
+TT TTUU    TT                                              TTTT cc cccc        g e   cc TT TTcc cc TT                      UUUU TT TT
+                                                    ggg                      t                              2   2bb 2
 UU  e              R    k          k   g           ggggg                                                 UU     Rbb   UU   TTTT UU TT
-UU                                      R           gUUg              TT   ccTT cc ccTT TT ccTT cc TTcc  UU           UU   TTTT UU TT
-                                                     UU      e        TTt  ccTT cc ccTT TT ccTT cc TTcc      cc cc TT TT   TTTT TT TT
+UU                                      R           gUUg              TT     TT cc ccTT TT ccTT cc TTcc  UU           UU   TTTT UU TT
+                                                     UU      e        TTt    TT cc ccTT TT ccTT cc TTcc      cc cc TT TT   TTTT TT TT
      aa g   1   1                          k            ee e                                                 cc cc TT TT   TTTT TT TT
   e      1
  @                           k                             e e   e         cccc cc cccc UU TTcc TT ccTT TT TTTT UU UU TT   TTTT TT UU
@@ -50,26 +50,26 @@ TT UUUU                      gggg R           t       TT   cccc cc cccc cc cccc 
 TT UUUU                     gggggg                    TT   cccc cc cccc cc cccc cc cccc cc cccc TT ccTT cc cccc cc cc           TT TT
 TT TTTT UU TTUU              ggggg                  k      cccc cc cc        cc    cccc cc cccc cc TTcc UU TTTT UU            TTTT TT
 TT TTTT UU TTUU        R      ggg                          cccc cc cc        cc    cccc cc cccc cc TTcc UU TTTT UU            TTTT TT
-
-TT TTUU UU TTUU TT TTTT UU TTTT TT TTUU TT cc      cccc cc cccc    e    ee   e   e   cc cc cccc cc ccTT cc UUTT cc  e           TT TT
-TT TTUU UU TTUU TT TTTT UU TTTT TT TTUU TT cc      cccc cc cccc                      cc cc cccc cc ccTT cc UUTT cc              TT TT
-                                                                         YYY        e
-TT UUTT UU TTTT TT TTUU TT TTUU TT cccc TT cc      cccc cc cc   e  e e   YYY               cccc cc TTTT cc TTTT TT              UU UU
-TT UUTT UU TTTT TT TTUU TT TTUU TT cccc TT cc      cccc cc cc   e    e   YYY   R   e e  cc cccc cc TTTT cc TTTT TT           TT UU UU
-TT TTTT UU TTTT TT TTTT TT TTUU TT UUcc cc TT      cccc cc cccc ee e   e YYY   e        cc cccc cc ccTT cc cccc cccc         TT TT UU
-TT TTTT UU TTTT TT TTTT TT TTUU TT UUcc cc TT      cccc cc cccc  e         M               cccc cc ccTT cc cccc cccc  cc     UU TT UU
+ 
+TT TTUU UU TTUU TT TTTT    TTTT TT TTUU TT cc      cccc cc cccc    e    ee   e   e   cc cc cccc              TT cc  e           TT TT
+TT TTUU UU TTUU TT TTTT    TTTT TT TTUU TT cc      cccc cc cccc                      cc cc cccc          g   TT cc              TT TT
+                                                                         YYY        e              g
+TT UUTT UU TTTT TT TTUU    TTUU TT cccc TT cc      cccc cc cc   e  e e   YYY               cccc  t  g      TTTT TT              UU UU
+TT UUTT UU TTTT TT TTUU    TTUU TT cccc TT cc      cccc cc cc   e    e   YYY   R   e e  cc cccc   gg       TTTT TT           TT UU UU
+TT TTTT UU TTTT TT TTTT    TTUU TT UUcc cc TT      cccc cc cccc ee e   e YYY   e        cc cccc            cccc cccc         TT TT UU
+TT TTTT UU TTTT TT TTTT    TTUU TT UUcc cc TT      cccc cc cccc  e         M               cccc            cccc cccc  cc     UU TT UU
                                                                    ee    e          e                                 cc     UU
-TT UUUU TT TTTT TT TTTT TT UUUU cc UUcc cc ccTT    cccc cc cccc     ee      e  e                             TT cc cc cc   UUTT UU TT
-TT UUUU TT TTTT TT TTTT TT UUUU cc UUcc cc ccTT    cccc cc cccc      e   e                       g           TT cc cc cc   UUTT UU TT
-                                                                                             e          e   e
-UU TTTT UU TTTT UU UUTT TT TTUU TT TTUU cc TTTT    cccc cc cccc cc          ee             e                               UUTT TT TT
-UU TTTT UU TTTT UU UUTT TT TTUU TT TTUU cc TTTT    cccc cc cccc cc                           3 33  e qq         UU UUUU    UUTT TT TT
-TT TTTT TT TTTT TT UUUU TT UUTT cc UUTT cc ccUU      cc cc cccc cc cc    cc cc  cc cc       3    3 3 qq         UU UUUU    TTTT TT TT
-TT TTTT TT TTTT TT UUUU TT UUTT cc UUTT cc ccUU      cc cc cccc cc cccc  cc cc  cc cc cc                                   TTTT TT TT
+TT UUUU TT TTTT TT TTTT            UUcc cc ccTT    cccc cc cccc     ee      e  e                             TT cc cc cc   UUTT UU TT
+TT UUUU TT TTTT TT TTTT            UUcc cc ccTT    cccc cc cccc      e   e                       g           TT cc cc cc   UUTT UU TT
+                             g                                                               e          e   e
+UU TTTT UU TTTT UU UU           ggg  UU cc TTTT    cccc cc cccc cc          ee             e                               UUTT TT TT
+UU TTTT UU TTTT UU UU g           g  UU cc TTTT    cccc cc cccc cc                           3 33  e qq         UU UUUU    UUTT TT TT
+TT TTTT TT TTTT TT UU   g     g   g  TT cc ccUU      cc cc cccc cc cc    cc cc  cc cc       3    3 3 qq         UU UUUU    TTTT TT TT
+TT TTTT TT TTTT TT UU         g      TT cc ccUU      cc cc cccc cc cccc  cc cc  cc cc cc                                   TTTT TT TT
                                                                      cc               cc                e
-TT TTTT TT TTTT UU UUTT TT UUTT UU ccUU TT TTUU      TT TT cccc cc cccc  cc  cc cc cccc cc cc      cc   cc TTcc cc ccUU TT TTUU TT TT
-TT TTTT TT TTTT UU UUTT TT UUTT UU ccUU TT TTUU      TT TT cccc cc cccc  ccX cc cc cccc cc cc      cc   cc TTcc cc ccUU TT TTUU TT TT
-
+TT TTTT TT TTTT UU UUTT    g       ccUU TT TTUU      TT TT cccc cc cccc  cc  cc cc cccc cc cc      cc   cc TTcc cc ccUU TT TTUU TT TT
+TT TTTT TT TTTT UU UUTT            ccUU TT TTUU      TT TT cccc cc cccc  ccX cc cc cccc cc cc      cc   cc TTcc cc ccUU TT TTUU TT TT
+ 
 TT UUTT TT UUTT UU UUTT TT TTTT TT TTUU UU ccTT      cc TT ccUU cc cccc  cc  cc cc cccc cc cccc cc TTTT cc TTTT TT UUTT TT UUUU TT TT
 TT UUTT TT UUTT UU UUTT TT TTTT TT TTUU UU ccTT      cc TT ccUU cc cccc  cc  cc cc cccc cc cccc cc TTTT cc TTTT TT UUTT TT UUUU TT TT
-
+ 

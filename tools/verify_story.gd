@@ -135,6 +135,8 @@ func _walk(goals: Array, avoid := {}) -> bool:
 			var target := Vector2(WorldRoot.feet_of(c))
 			var budget := 60
 			while world.body.global_position.distance_to(target) > 2.0 or _here() != c:
+				if flow.action == null and world.story.critters.list.any(func(k): return k["sprite"].position.distance_to(world.body.global_position) < WorldCritters.REACH):
+					await _tap("attack")
 				if world.dialogue.is_running() or flow.action != null or budget <= 0 or not world.body.input_enabled:
 					stuck = true
 					break

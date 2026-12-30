@@ -48,8 +48,11 @@ válidos:
 > guardado y créditos. El contrato, las medidas y las **preguntas para Diego** están en
 > `docs/ux/anexos/2026-12-30-juego-completo.md`.
 >
-> Falta probarlo con personas, oír la música nueva, decidir el arte definitivo de Rasgo y
-> exportar el `.exe` nuevo. Lo que sigue abajo es historia del proyecto.
+> El mismo día se añadió la exploración (rama `feature/exploracion`), con claros escondidos,
+> semillas nativas, encargos, criaturas, mapa y viaje entre semilleros. Contrato y medidas en
+> `docs/ux/anexos/2026-12-30-exploracion-y-mapa.md`.
+>
+> Falta probarlo con personas, oír la música nueva y decidir el arte definitivo de Rasgo. Lo que sigue abajo es historia del proyecto.
 >
 
 > **2026-11-03. Reparto del trabajo entre Juan José y Diego: §3.2 de la guía.**

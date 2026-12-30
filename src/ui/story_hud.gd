@@ -9,6 +9,7 @@ const TOAST_BOTTOM := 344.0
 const PAD := 12.0
 
 var world: WorldRoot = null
+var story: WorldStory = null
 ## Casilla señalada y su verbo. Vacío, no hay cursor.
 var target := Vector2i.ZERO
 var verb := ""
@@ -48,7 +49,18 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 
+## La vida de Ilan sobre su cabeza, mientras una criatura lo ha tocado hace poco.
+func _draw_life() -> void:
+	if story == null or story.critters.show_life <= 0 or not story.critters.active or story.state.party.is_empty():
+		return
+	var ilan: Character = story.state.party[0]
+	var at: Vector2 = (world.get_viewport().get_canvas_transform() * world.body.global_position).round()
+	var ratio := float(ilan.hp) / ilan.max_hp
+	TvFrame.bar(self, at + Vector2(-16, -50), 32.0, 6.0, ratio, TvFrame.hp_fill(ratio))
+
+
 func _draw() -> void:
+	_draw_life()
 	if verb != "" and world != null:
 		var t := DesignTokens.TILE_SIZE
 		var at: Vector2 = (world.get_viewport().get_canvas_transform() * Vector2(target * t)).round()
