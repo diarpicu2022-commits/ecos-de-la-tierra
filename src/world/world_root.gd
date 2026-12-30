@@ -445,15 +445,27 @@ func talk(id: String) -> void:
 	_open_dialogue(id)
 
 
+## Una conversación con las líneas ya escritas: las pistas del ave de Yara.
+func talk_lines(id: String, lines: Array) -> void:
+	if dialogue.is_running():
+		return
+	_hold_world()
+	dialogue.start_lines(id, lines)
+
+
 ## Mientras se habla, ni Ilan ni el monstruo se mueven.
 ## Solo se reactiva el monstruo que paró la conversación, no uno que ya
 ## estaba parado por el combate o la huida.
 func _open_dialogue(id: String) -> void:
+	_hold_world()
+	dialogue.start(id)
+
+
+func _hold_world() -> void:
 	body.input_enabled = false
 	_held_monster = monster if monster != null and monster.active else null
 	if _held_monster != null:
 		_held_monster.active = false
-	dialogue.start(id)
 
 
 func _on_dialogue_finished(id: String) -> void:

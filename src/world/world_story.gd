@@ -23,7 +23,8 @@ var hud := StoryHud.new()
 var puzzle: WorldPuzzle = null
 var follower: Sprite2D = null
 var data := {}
-var autosave := true
+## Apagado en el título y en los créditos: pasear por el mundo no es jugar.
+var autosave := false
 
 var _puzzles := {}
 var _trail: Array[Vector2] = []
@@ -118,6 +119,8 @@ func refresh_people() -> void:
 
 ## Sigue a Ilan quien se unió más tarde: es quien conoce la región.
 func _mount_follower() -> void:
+	if is_instance_valid(follower):
+		follower.queue_free()
 	follower = null
 	_trail.clear()
 	if state.party.size() < 2:
@@ -278,11 +281,18 @@ func closed_exit(exit: Dictionary) -> String:
 
 
 func after_dialogue(id: String) -> void:
+	var got := PackedStringArray()
+	if data["sets"].has(id):
+		state.set_flag(data["sets"][id])
 	refresh_people()
 	for gift in data["gifts"].get(id, []):
 		if not state.flag("gift_" + id):
 			state.add_item(gift[0], int(gift[1]))
-			hud.say(PackedStringArray(["Recibes %s × %d." % [gift[0], int(gift[1])]]))
+			got.append("Recibes %s × %d." % [gift[0], int(gift[1])])
+	if not got.is_empty():
+		if id == "yara_llamada":
+			got.append("%s abre el cuaderno de campo." % GameOptions.key_label("notebook"))
+		hud.say(got)
 	if data["gifts"].has(id):
 		state.set_flag("gift_" + id)
 	for option in data["after"].get(id, []):

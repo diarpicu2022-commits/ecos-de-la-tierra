@@ -238,6 +238,8 @@ func _draw_plate() -> void:
 				word = "%d ECO%s" % [combat.echoes.size(), "S" if combat.echoes.size() > 1 else ""]
 			elif combat.rules.get("guard", false):
 				word = "CERRADO" if combat.is_guarded() else "ABIERTO"
+			elif combat.shut > 0:
+				word = "CERRADO"
 			if word != "":
 				TvFrame.badge(self, _font, Vector2(x, at.y + 17), word,
 					DesignTokens.TV_GOLD_1 if word == "ABIERTO" else DesignTokens.TV_STATUS_CORRUPT, DesignTokens.TV_PAPER_4)
@@ -260,6 +262,7 @@ func _draw_marks(at: Vector2) -> void:
 		draw_rect(r, TvFrame.type_fill(used[i]) if i < used.size() else DesignTokens.TV_UI_2)
 		if i < used.size():
 			draw_rect(Rect2(r.position, Vector2(10, 1)), DesignTokens.TV_UI_6)
+	draw_rect(Rect2(at + Vector2(68, 1), Vector2(5, 5)), DesignTokens.TV_UI_2 if combat.is_guarded() else DesignTokens.TV_GOLD_4)
 	TvFrame.bar(self, at + Vector2(-1, 9), 64, 3, combat.combo_ratio(), DesignTokens.TV_GOLD_3)
 
 

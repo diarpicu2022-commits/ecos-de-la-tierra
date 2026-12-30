@@ -11,7 +11,7 @@ extends RefCounted
 const START := 0.5
 const LOW := 0.25
 const GOOD := 0.25
-const REGENERATED := -0.12
+const BAD := -0.04
 const DEFEATED := -0.3
 const LEVELS := 3
 const DATA := "res://data/world/hints.json"

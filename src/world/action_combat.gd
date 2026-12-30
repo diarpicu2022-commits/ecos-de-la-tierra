@@ -79,6 +79,9 @@ var support := false
 var ally := false
 var foe_partner := false
 var _turn := 0
+## Capas de daño que quedan y golpes que faltan para que se vuelva a abrir.
+var layers := 1
+var shut := 0
 var _combo := 0
 var _far := 0
 var _energy_clock := 0
@@ -118,6 +121,7 @@ func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Ar
 	_trail.clear()
 	_apply_sheet()
 	monster.regenerated.connect(_on_regenerated)
+	layers = int(rules.get("layers", 1))
 	for i in int(rules.get("echoes", 0)):
 		_spawn_echo()
 	hud.bind(self)
@@ -148,7 +152,7 @@ func is_shadow() -> bool:
 
 ## El Gólem va cerrado salvo al terminar su golpe o aturdido.
 func is_guarded() -> bool:
-	return rules.get("guard", false) and not (foe in [Foe.REST, Foe.STUNNED])
+	return shut > 0 or (rules.get("guard", false) and not (foe in [Foe.REST, Foe.STUNNED]))
 
 
 ## La habilidad eco del héroe activo, o null.
@@ -248,7 +252,7 @@ func use_eco() -> bool:
 		return false
 	if skill.weakness_type == monster.required_counter_type and is_guarded():
 		GameAudio.play("ui_denied")
-		toast.emit(PackedStringArray(["%s está cerrado y nada le entra." % monster.display_name,
+		toast.emit(PackedStringArray(["%s se cierra y nada le entra." % monster.display_name,
 			"Espera a que termine de golpear."]))
 		return false
 	h.spend_energy(skill.energy_cost)
@@ -263,7 +267,9 @@ func use_eco() -> bool:
 		return false
 	counters += 1
 	judged.emit(true)
-	if counters >= DesignTokens.COUNTER_SUSTAIN_ROUNDS:
+	if counters >= DesignTokens.COUNTER_SUSTAIN_ROUNDS and layers > 1:
+		_peel(skill)
+	elif counters >= DesignTokens.COUNTER_SUSTAIN_ROUNDS:
 		_purify(skill)
 	else:
 		# Primero el aturdimiento: si este golpe lo deja sin vida, se rehace
@@ -276,6 +282,20 @@ func use_eco() -> bool:
 			"%s frena a %s. ¡Está aturdido!" % [skill.display_name, monster.display_name],
 			"Úsala otra vez antes de que se rehaga."]))
 	return true
+
+
+## Cae una capa: el monstruo retrocede y se cierra hasta volver a golpear.
+func _peel(skill: EcoSkill) -> void:
+	layers -= 1
+	counters = 0
+	shut = FightRules.SHUT_STRIKES
+	_hit_monster(skill.calculate_damage(hero()), skill.weakness_type)
+	GameAudio.play("purify")
+	for i in int(rules.get("echoes", 0)):
+		_spawn_echo()
+	_enter(Foe.REST)
+	toast.emit(PackedStringArray(["%s arranca una capa de daño. Queda%s %d." % [skill.display_name,
+		"" if layers == 1 else "n", layers], "Se cierra: aguanta sus golpes y vuelve a la causa."]))
 
 
 ## Un eco del Espectro se deshace con una sola contramedida.
@@ -302,14 +322,49 @@ func _clear_echo(skill: EcoSkill) -> bool:
 
 
 func _spawn_echo() -> void:
-	var side := 1.0 if echoes.size() % 2 == 0 else -1.0
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/sprites/world/story/specter_echo.png")
 	sprite.centered = false
 	sprite.offset = Vector2(-sprite.texture.get_width() / 2, -sprite.texture.get_height())
-	sprite.position = monster_feet() + Vector2(74.0 * side, 14.0)
+	sprite.position = _echo_spot()
 	world.entities.add_child(sprite)
 	echoes.append(sprite)
+
+
+## Un sitio para el eco al que el héroe pueda llegar andando, a unos pasos del
+## Espectro y lejos del otro eco: nunca dentro de una pared.
+func _echo_spot() -> Vector2:
+	var lines := ZoneRules.load_zone(world.zone_id)
+	var blocked := {}
+	for body in world.solids.get_children():
+		if body is StaticBody2D and not body.is_queued_for_deletion():
+			blocked[MapMonster.cell_of(Vector2i(body.position) + Vector2i(0, DesignTokens.TILE_SIZE / 2))] = true
+	var start := MapMonster.cell_of(Vector2i(hero_feet()))
+	var steps := {start: 0}
+	var queue: Array[Vector2i] = [start]
+	var best := monster_feet()
+	var best_score := -INF
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		var at := Vector2(WorldRoot.feet_of(c))
+		var away := at.distance_to(monster_feet())
+		if away >= 48.0 and away <= 90.0:
+			var score := -absf(away - 72.0)
+			for e in echoes:
+				score += minf(at.distance_to(e.position), 140.0)
+			if score > best_score:
+				best_score = score
+				best = at
+		if steps[c] >= 14:
+			continue
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n: Vector2i = c + d
+			if steps.has(n) or blocked.has(n) or n.y < 0 or n.y >= lines.size() or n.x < 0 \
+					or n.x >= lines[0].length() or not ZoneRules.walkable(lines[n.y][n.x]):
+				continue
+			steps[n] = steps[c] + 1
+			queue.append(n)
+	return best
 
 
 ## Cada habilidad distinta enciende una marca. Repetir no suma y la endurece.
@@ -328,7 +383,8 @@ func _teach_shadow(skill: EcoSkill) -> bool:
 		return false
 	_combo = combo_frames()
 	GameAudio.play("stun")
-	_enter(Foe.REST)
+	shut = FightRules.SHUT_STRIKES
+	_enter(Foe.APPROACH)
 	toast.emit(PackedStringArray(["%s: %d de 5. La Sombra retrocede." % [skill.display_name, boss.used_eco_types.size()],
 		"Otra distinta, antes de que se rehaga."]))
 	return true
@@ -598,10 +654,14 @@ func tick() -> void:
 			var far := (hero_feet() - monster_feet()).length() > DesignTokens.MONSTER_KEEP_DISTANCE
 			if not far or map.fight_step(Vector2i(hero_feet())) or _timer > _frames(2.0):
 				map.fight_face(Vector2i(hero_feet()))
-				_begin_telegraph()
+				if (hero_feet() - monster_feet()).length() > FightRules.STRIKE_RANGE:
+					_enter(Foe.APPROACH)
+				else:
+					_begin_telegraph()
 		Foe.TELEGRAPH:
 			if _timer >= telegraph_frames():
 				_strike()
+				shut = maxi(0, shut - 1)
 				if running:
 					_enter(Foe.REST)
 		Foe.STUNNED:

@@ -120,6 +120,17 @@ static func apply(d: Dictionary, state: Node) -> void:
 			state.bag.add(item, int(d["bag"][item_name]))
 
 
+static func set_aside_if_damaged() -> void:
+	if status() == Status.DAMAGED:
+		set_aside()
+
+
+## Borra la partida de este equipo, a petición del jugador.
+static func delete() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 ## Aparta una partida dañada sin borrarla: se puede mirar después.
 static func set_aside() -> void:
 	if FileAccess.file_exists(path):

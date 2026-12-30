@@ -10,26 +10,30 @@ extends RefCounted
 ## - **Gólem:** un golpe en línea. Va cerrado y solo se abre después de golpear.
 ## - **Espectro:** se copia. Mientras quede un eco, se rehace.
 ## - **Coloso:** una avalancha en corro con un hueco.
+## Desde la Cuenca el daño tiene capas (`layers`): cada una se quita atajando la
+## causa dos veces seguidas, y entre una y otra el monstruo se cierra hasta dar
+## `SHUT_STRIKES` golpes. Así hay que leer sus avisos y no basta con llegar primero.
 ## - **Sombra:** los golpes de todos, por turnos. Pide las cinco habilidades eco
 ##   seguidas y sin repetir.
 
 const RULES := {
 	"ashen_forest": {"patterns": ["single"], "radius": 40, "rest": 1.4, "damage": 0,
 		"healed": "El bosque recupera el color a su alrededor.", "entry": "la entrada del bosque"},
-	"tar_basin": {"patterns": ["puddles"], "radius": 30, "rest": 1.5, "damage": 26, "linger": 3.0,
+	"tar_basin": {"patterns": ["puddles"], "radius": 30, "rest": 1.5, "damage": 26, "linger": 3.0, "layers": 2,
 		"healed": "El agua vuelve a dejar ver el fondo.", "entry": "la entrada de la Cuenca"},
-	"broken_coast": {"patterns": ["line"], "radius": 26, "rest": 2.4, "damage": 32, "guard": true,
+	"broken_coast": {"patterns": ["line"], "radius": 26, "rest": 2.4, "damage": 32, "guard": true, "layers": 2,
 		"healed": "La arena vuelve a ser arena.", "entry": "la entrada de la Costa"},
-	"withered_plain": {"patterns": ["echoes"], "radius": 32, "rest": 1.5, "damage": 26, "echoes": 2,
+	"withered_plain": {"patterns": ["echoes"], "radius": 32, "rest": 1.5, "damage": 26, "echoes": 2, "layers": 2,
 		"healed": "La tierra vuelve a oler a lluvia.", "entry": "la entrada de la Llanura"},
-	"waning_peak": {"patterns": ["avalanche"], "radius": 28, "rest": 1.6, "damage": 32,
+	"waning_peak": {"patterns": ["avalanche"], "radius": 28, "rest": 1.6, "damage": 32, "layers": 3,
 		"healed": "La nieve vuelve a caer sobre el glaciar.", "entry": "la entrada de la Cumbre"},
 	"greed_crypt": {"patterns": ["single", "line", "avalanche", "puddles"], "radius": 30, "rest": 1.5,
-		"damage": 34, "linger": 2.0, "healed": "El oro se vuelve piedra y raíz.", "entry": "la entrada de la Cripta"},
+		"damage": 34, "linger": 2.0, "guard": true, "healed": "El oro se vuelve piedra y raíz.", "entry": "la entrada de la Cripta"},
 }
 
 ## La Sombra olvida lo aprendido si pasan estos segundos sin una habilidad nueva.
-const COMBO_WINDOW := 10.0
+const COMBO_WINDOW := 14.0
+const SHUT_STRIKES := 2
 ## Con Rasgo de aliado hay menos obreros que defender, y más calma.
 const COMBO_ALLY_BONUS := 4.0
 ## Un héroe caído vuelve a ponerse en pie: la contramedida de cada región vive en
@@ -45,6 +49,8 @@ const SUPPORT_FAST := 6.0
 ## Alejarse mucho rompe la pelea sin castigo.
 const FLEE_DISTANCE := 300.0
 const FLEE_SECONDS := 1.5
+## Más allá de esto el monstruo no golpea: se acerca.
+const STRIKE_RANGE := 130.0
 const PUDDLE_DAMAGE := 5
 const PUDDLE_SECONDS := 0.5
 

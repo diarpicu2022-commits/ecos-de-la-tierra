@@ -11,8 +11,9 @@ extends Control
 ## - A la izquierda, un solo punto de entrada: el nombre en Brote, «Ecos de la»
 ##   a ×3 y «Tierra» a ×5 con sombra de tinta, y la frase del sistema debajo.
 ##   «Tierra» pasa a eco en cuanto hay algo purificado: el verde dice eso.
-## - Debajo, el menú: Nueva partida, Créditos, Privacidad y Salir. No hay
-##   «Continuar» porque aún no hay guardado, ni «Opciones» porque no existen.
+## - Debajo, el menú: Continuar (solo con partida guardada), Nueva partida,
+##   Opciones, Créditos, Privacidad y Salir. «Nueva partida» sobre una guardada
+##   pregunta antes. Si el archivo está dañado, se dice y no se borra.
 ## - Abajo a la izquierda, el estado de la partida.
 ##
 ## «Créditos» y «Privacidad» enseñan `data/legal/creditos.txt` y
@@ -20,11 +21,16 @@ extends Control
 
 signal started
 signal quit_requested
+signal continued
 
-const ENTRIES := ["Nueva partida", "Créditos", "Privacidad", "Salir"]
+const ENTRIES := ["Nueva partida", "Opciones", "Créditos", "Privacidad", "Salir"]
+const CONTINUE := "Continuar"
+const OPTIONS := "Opciones"
+const ASK := "Empezar de cero"
+const OPTIONS_BOX := Rect2(150, 96, 460, 238)
 const NAME_AT := Vector2(32, 92)
 const TAGLINE_AT := Vector2(34, 186)
-const MENU_AT := Vector2(34, 232)
+const MENU_AT := Vector2(34, 226)
 const ROW := 16.0
 const PRIVACY := "res://data/legal/privacidad.txt"
 const CREDITS := "res://data/legal/creditos.txt"
@@ -38,6 +44,11 @@ const COVER: Texture2D = preload("res://assets/ui/portada.png")
 var focused := 0
 var showing := ""
 var active := false
+## Con historia hay guardado: lo pone `GameFlow`.
+var has_story := false
+var entries: Array = ENTRIES
+var options := OptionsPanel.new()
+var _save_status := SaveGame.Status.NONE
 var _font: Font = null
 var _texts := {}
 
@@ -46,6 +57,12 @@ func _ready() -> void:
 	_font = load(DesignTokens.FONT_PATH)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(640, 360)
+	options.position = OPTIONS_BOX.position + Vector2(14, 34)
+	options.size = OPTIONS_BOX.size - Vector2(28, 48)
+	options.can_delete = true
+	options.visible = false
+	options.save_deleted.connect(_refresh)
+	add_child(options)
 	_texts["Privacidad"] = FileAccess.get_file_as_string(PRIVACY).strip_edges().split("\n")
 	_texts["Créditos"] = FileAccess.get_file_as_string(CREDITS).strip_edges().split("\n")
 
@@ -71,6 +88,14 @@ func open() -> void:
 	modulate.a = 1.0
 	focused = 0
 	showing = ""
+	_refresh()
+
+
+## Mira si hay partida guardada y monta el menú que toca.
+func _refresh() -> void:
+	_save_status = SaveGame.status() if has_story else SaveGame.Status.NONE
+	entries = ([CONTINUE] if _save_status == SaveGame.Status.OK else []) + ENTRIES
+	focused = clampi(focused, 0, entries.size() - 1)
 	queue_redraw()
 
 
@@ -87,6 +112,8 @@ func purified_count() -> int:
 
 
 func status_text() -> String:
+	if _save_status == SaveGame.Status.DAMAGED:
+		return "La partida guardada está dañada"
 	match purified_count():
 		0:
 			return "Partida nueva"
@@ -97,7 +124,28 @@ func status_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active or not event.is_pressed() or event.is_echo():
+	if not active:
+		return
+	if showing == OPTIONS:
+		if not options.handle(event) and event.is_action_pressed("cancel"):
+			showing = ""
+			options.visible = false
+			GameAudio.play("ui_cancel")
+			_refresh()
+		get_viewport().set_input_as_handled()
+		return
+	if not event.is_pressed() or event.is_echo():
+		return
+	if showing == ASK:
+		if event.is_action("confirm"):
+			GameAudio.play("ui_confirm")
+			close()
+			started.emit()
+		elif event.is_action("cancel"):
+			showing = ""
+			GameAudio.play("ui_cancel")
+			queue_redraw()
+		get_viewport().set_input_as_handled()
 		return
 	if showing != "":
 		if event.is_action("confirm") or event.is_action("cancel"):
@@ -118,32 +166,43 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func move(direction: int) -> void:
-	focused = wrapi(focused + direction, 0, ENTRIES.size())
+	focused = wrapi(focused + direction, 0, entries.size())
 	GameAudio.play("ui_move")
 	queue_redraw()
 
 
 func choose() -> void:
 	GameAudio.play("ui_confirm")
-	match ENTRIES[focused]:
+	match entries[focused]:
+		CONTINUE:
+			close()
+			continued.emit()
 		"Nueva partida":
+			if _save_status != SaveGame.Status.NONE:
+				showing = ASK
+				queue_redraw()
+				return
 			close()
 			started.emit()
+		OPTIONS:
+			showing = OPTIONS
+			options.visible = true
+			options.open()
+			queue_redraw()
 		"Créditos", "Privacidad":
-			showing = ENTRIES[focused]
+			showing = entries[focused]
 			queue_redraw()
 		"Salir":
 			quit_requested.emit()
 
 
-## Se va con un fundido de opacidad, o de golpe con movimiento reducido.
+## Se va con un fundido de opacidad, más corto con movimiento reducido.
 func close() -> void:
 	active = false
-	if DesignTokens.reduced_motion:
-		visible = false
-		return
+	showing = ""
 	var tween := create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, DesignTokens.DUR_ZONE_FADE * 2.0)
+	tween.tween_property(self, "modulate:a", 0.0,
+		DesignTokens.DUR_ZONE_FADE * (1.0 if DesignTokens.reduced_motion else 2.0))
 	tween.tween_callback(func(): visible = false)
 
 
@@ -155,15 +214,24 @@ func _draw() -> void:
 	_big("Tierra", NAME_AT + Vector2(0, 62), 5, tierra)
 	for i in TAGLINE.size():
 		TvFrame.slate_text(self, _font, TAGLINE_AT + Vector2(0, 13 * i), TAGLINE[i], DesignTokens.TV_UI_4)
-	for i in ENTRIES.size():
+	for i in entries.size():
 		var y := MENU_AT.y + ROW * i
 		var on := i == focused
 		if on:
 			TvFrame.slate_text(self, _font, Vector2(MENU_AT.x, y), "▶", DesignTokens.TV_TEXT_HIGHLIGHT)
-		TvFrame.slate_text(self, _font, Vector2(MENU_AT.x + 12, y), ENTRIES[i],
+		TvFrame.slate_text(self, _font, Vector2(MENU_AT.x + 12, y), entries[i],
 			DesignTokens.TV_TEXT_HIGHLIGHT if on else DesignTokens.TV_TEXT_ON_SLATE)
 	TvFrame.slate_text(self, _font, Vector2(MENU_AT.x, 346), status_text(), DesignTokens.TV_UI_4)
-	if showing != "":
+	if showing == OPTIONS:
+		TvFrame.draw(self, TvFrame.TEXTBOX, OPTIONS_BOX)
+		TvFrame.paper_text(self, _font, OPTIONS_BOX.position + Vector2(18, 22), OPTIONS)
+		var hint := "Esc para volver"
+		TvFrame.paper_text(self, _font, Vector2(OPTIONS_BOX.end.x - TvFrame.width(_font, hint) - 14,
+			OPTIONS_BOX.position.y + 22), hint)
+	elif showing == ASK:
+		_draw_note("¿Empezar una partida nueva?", ASK_DAMAGED if _save_status == SaveGame.Status.DAMAGED else ASK_LINES,
+			"Enter empieza    Esc vuelve")
+	elif showing != "":
 		_draw_note(showing, lines_of(showing))
 
 
@@ -176,12 +244,17 @@ func _draw_cover() -> void:
 	draw_rect(Rect2(COVER_X - 2, 0, 2, 360), DesignTokens.TV_INK_0)
 
 
-func _draw_note(title: String, lines: PackedStringArray) -> void:
+const ASK_LINES := ["Ya hay una partida guardada en este equipo.",
+	"Se reemplaza en cuanto la nueva se guarde por primera vez,", "y no se podrá recuperar."]
+const ASK_DAMAGED := ["El archivo de la partida anterior no se puede leer.",
+	"Se aparta con el nombre «partida dañada» sin borrarlo,", "y empiezas de cero."]
+
+
+func _draw_note(title: String, lines: PackedStringArray, hint := "Enter para volver") -> void:
 	TvFrame.draw(self, TvFrame.TEXTBOX, NOTE)
 	TvFrame.paper_text(self, _font, NOTE.position + Vector2(12, 20), title)
 	for i in lines.size():
 		TvFrame.paper_text(self, _font, NOTE.position + Vector2(12, 38 + 13 * i), lines[i])
-	var hint := "Enter para volver"
 	TvFrame.paper_text(self, _font, NOTE.end - Vector2(TvFrame.width(_font, hint) + 12, 8), hint)
 
 

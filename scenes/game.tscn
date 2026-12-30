@@ -5,6 +5,6 @@
 [node name="Game" type="Node"]
 script = ExtResource("1_flow")
 play_opening = true
-demo = true
+story = true
 action_combat = true
 show_title = true
