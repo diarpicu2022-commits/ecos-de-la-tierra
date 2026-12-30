@@ -143,7 +143,7 @@ func _box() -> Rect2:
 	var h: float = 26.0 + rows * DesignTokens.LINE_HEIGHT + line().get("options", []).size() * 14.0
 	var at := world.to_screen(speaker.position) if speaker else Vector2(320, 200)
 	var x := clampf(at.x - WIDTH * 0.35, 92.0, 628.0 - WIDTH)
-	var y := at.y - 66.0 - h
+	var y := at.y - (132.0 if speaker == world.guardian else 66.0) - h
 	if y < 30.0:
 		y = at.y + 22.0
 	return Rect2(Vector2(x, clampf(y, 30.0, 322.0 - h)).round(), Vector2(WIDTH, h))
@@ -218,8 +218,8 @@ func _bust(box: Rect2, k: float) -> void:
 		var breath := int(clock * 1.8) % 2
 		src = Rect2(breath * 64 + 15, (int(idle.row) + 2) * 64 + (17 if who == "tito" else 9), 34, 33)
 	else:
-		tex = load("res://assets/sprites/world/cast/monster_ashen_forest_pure.png")
-		src = Rect2(14, 4, 68, 66)
+		tex = load("res://assets/world/living/guardian.png")
+		src = Rect2(66, 56, 68, 66)
 	var scale2 := Vector2(68, 66)
 	var dst := Rect2(frame.position + Vector2(3, 5) + bob, scale2)
 	var cut := maxf(0.0, dst.end.y - (frame.end.y - 2))

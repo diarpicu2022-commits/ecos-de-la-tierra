@@ -241,7 +241,7 @@ func _build_actors() -> void:
 		_foe(at * tile, "leaper", "meadow")
 	for at: Vector2 in [Vector2(20.0, 15.6), Vector2(17.5, 14.2)]:
 		_foe(at * tile, "spitter", "terrace")
-	_foe(Vector2(18.8, 16.6) * tile, "leaper", "terrace")
+	_foe(Vector2(18.8, 16.6) * tile, "logger", "terrace")
 	for at: Vector2 in [Vector2(13.3, 20.6), Vector2(14.0, 20.8), Vector2(14.7, 20.6)]:
 		_fire(at * tile, "gate_a")
 	for y in 3:
@@ -249,7 +249,7 @@ func _build_actors() -> void:
 
 
 func _foe(at: Vector2, kind: String, group: String) -> void:
-	var f := LivingFoe.new()
+	var f: LivingFoe = LivingLogger.new() if kind == "logger" else LivingFoe.new()
 	f.world = self
 	f.kind = kind
 	f.position = at
@@ -261,14 +261,14 @@ func _foe(at: Vector2, kind: String, group: String) -> void:
 ## Fuego que cierra el paso hasta que su grupo de brasas se apaga.
 func _fire(at: Vector2, gate: String) -> void:
 	var s := Sprite2D.new()
-	s.texture = load("res://assets/sprites/monsters/deforestation_flame.png")
+	s.texture = load(ART + "fire.png")
 	s.region_enabled = true
-	s.region_rect = Rect2(4, 0, 40, 32)
+	s.region_rect = Rect2(0, 0, 48, 48)
 	s.centered = false
-	s.offset = Vector2(-20, -30)
+	s.offset = Vector2(-24, -42)
 	s.position = at
 	s.material = ShaderMaterial.new()
-	s.material.shader = load("res://src/living/living_fire.gdshader")
+	s.material.shader = load("res://src/living/living_beast.gdshader")
 	s.material.set_shader_parameter("flicker", 2.0)
 	var l := PointLight2D.new()
 	l.texture = glow_texture
@@ -459,13 +459,21 @@ func shake(pixels: float) -> void:
 
 func release(foe: LivingFoe) -> void:
 	foes.erase(foe)
-	sound("foe_die", randf_range(1.0, 1.2), -13.0)
-	fx.ring(foe.position - Vector2(0, 10), 30, DesignTokens.EMBER_300)
-	fx.burst(foe.position - Vector2(0, 16), [DesignTokens.EMBER_300, DesignTokens.EMBER_400, Color("#5c5268")], 22, 150, 120, 2)
+	var man := foe is LivingLogger
+	if man:
+		sound("hit2", 0.8)
+		hud.say("El talador suelta el hacha y corre", 3.0)
+	else:
+		sound("foe_die", randf_range(1.0, 1.2), -13.0)
+		fx.ring(foe.position - Vector2(0, 10), 30, DesignTokens.EMBER_300)
+		fx.burst(foe.position - Vector2(0, 16), [DesignTokens.EMBER_300, DesignTokens.EMBER_400, Color("#5c5268")], 22, 150, 120, 2)
 	if randf() < 0.6:
 		_drop(foe.position)
 	var group: String = foe.get_meta("group")
-	foe.queue_free()
+	if man:
+		(foe as LivingLogger).run_away()
+	else:
+		foe.queue_free()
 	if not foes.any(func(f: LivingFoe) -> bool: return f.get_meta("group") == group):
 		if group == "meadow":
 			_open("gate_a")
@@ -631,9 +639,11 @@ func boss_down() -> void:
 		fx.drift(boss.position + Vector2(cos(a), sin(a)) * 80 - Vector2(0, 40), [DesignTokens.VITAL_300, Color.WHITE].pick_random(), -Vector2(cos(a), sin(a)) * 80, 1.0, 2, 2.0)
 	sound("heal", 0.8, -4.0)
 	await _wait(0.9)
-	guardian.texture = load("res://assets/sprites/world/cast/monster_ashen_forest_pure.png")
+	guardian.texture = load(ART + "guardian.png")
+	guardian.region_enabled = true
+	guardian.region_rect = Rect2(0, 0, 200, 184)
 	guardian.centered = false
-	guardian.offset = Vector2(-48, -94)
+	guardian.offset = Vector2(-100, -146)
 	guardian.position = boss.position
 	things.add_child(guardian)
 	solids.append(Vector3(boss.position.x, boss.position.y - 6, 24))
@@ -786,6 +796,9 @@ func _tick_hearts(dt: float) -> void:
 ## Bruma sigue los pasos de Ilan con retraso, así nunca atraviesa un muro.
 func _tick_friends(_dt: float) -> void:
 	_tick_tito()
+	guardian.region_rect.position.x = 200.0 * (int(clock * 6.0) % 8)
+	for f in fires:
+		f.n.region_rect.position.x = 48.0 * (int(clock * 12.0 + f.n.position.y) % 8)
 	if stage != "rasgo" and rasgo.visible or talk.visible and rasgo.visible:
 		rasgo.travel(Vector2.ZERO, _dt)
 	if stage in ["intro", "walk"]:

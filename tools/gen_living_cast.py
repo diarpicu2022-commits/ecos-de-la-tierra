@@ -64,6 +64,14 @@ WHO = {
         "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
+    "talador": {"skin": "light", "grip": True, "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "beard", "hat"], "shift": {"hat": -3}, "layers": {
+        "body": ("body/bodies/male", skin("light")), "head": ("head/heads/human/male", skin("light")),
+        "hair": ("hair/plain/adult", ramp(HAIR, ["#260f10", "#4a201a", "#6e3222", "#8c4628", "#a85c34", "#c87c48"])),
+        "beard": ("beards/beard/trimmed", ramp(HAIR, ["#260f10", "#4a201a", "#6e3222", "#8c4628", "#a85c34", "#c87c48"])),
+        "hat": ("hat/helmet/kettle/adult", ramp(["#411e05", "#4b2b13", "#62351c", "#744b30"], ["#1d1d36", "#292b4c", "#363c66", "#475082"])),
+        "legs": ("legs/pants/male", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
     "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
         "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},
@@ -226,7 +234,7 @@ def main():
             if not sheet:
                 continue
             info[name][clip] = {"row": y, "count": len(hands[0]), "dirs": len(hands)}
-            if clip in FIGHT:
+            if clip in FIGHT or WHO[name].get("grip"):
                 info[name][clip]["hands"] = hands
             rows.append((sheet, y))
             y += len(hands)

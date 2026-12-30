@@ -60,10 +60,27 @@ El tramo del Bosque, de la entrada a la cura, con las reglas de arriba.
 |---|---|---|
 | Cuadros de Ilan | 5 por dirección, el resto inclinados | 240 en 12 acciones |
 | Cuadros de la Llama | 1 | 48 en 9 acciones |
+| Enemigos del Bosque | 1 dibujo con dos colores | 3 con cuerpo y ataque propios |
 | Suelo pisable detrás de las copas | 84 % de su área | Ninguno de los 7.430 puntos alcanzables |
 | Partida automática completa | 1,4 min | 1,6 min, con la escena de Rasgo |
 
 Se comprueba con `tools/verify_living_rules.tscn` y `tools/verify_living.tscn`.
+
+## Decisión del 30 de diciembre
+
+Diego eligió la **A** y pidió rehacer los enemigos, que ya no cuadraban con el mapa ni con el reparto.
+Los de antes venían de otra herramienta, con otro contorno y otra luz. Los nuevos se dibujan con la
+paleta de los troncos del mapa y a la misma densidad de píxel que Ilan.
+
+| Enemigo | Qué es en la historia | Cómo ataca |
+|---|---|---|
+| Tocón ardiente | Lo que quedó de un árbol talado | Se agacha y salta encima |
+| Piña encendida | La semilla que no pudo caer | Abre las escamas y escupe |
+| Talador de la Compañía | Una persona que cobra por árbol | Levanta el hacha y descarga. Al perder la suelta y huye |
+| Llama de la Deforestación | El árbol más viejo, talado y todavía ardiendo | Golpe con los dos brazos, fuego y embestida |
+
+El Guardián que aparece al sanar tiene el mismo cuerpo que la Llama, con hojas en lugar de fuego.
+En la primera versión los brazos le tapaban los ojos. Ahora salen de los lados y pasan por detrás.
 
 ## Referentes nuevos
 
@@ -71,6 +88,8 @@ Se comprueba con `tools/verify_living_rules.tscn` y `tools/verify_living.tscn`.
 |---|---|---|
 | [Slynyrd, ataque visto desde arriba](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) alarga la recogida para dar peso | Recogida más larga que el contacto | Sus tiempos exactos |
 | [Adobe, ciclo de carrera](https://www.adobe.com/uk/creativecloud/animation/discover/animation-run-cycle.html) pide al menos ocho cuadros | Ocho para caminar y ocho para correr | Nada más |
+| [Mourning Wood, de Terraria](https://terraria.wiki.gg/wiki/Mourning_Wood) se reconoce por las ramas y por la cara encendida | Ramas quemadas como cuernos y cara grande, siempre a la vista | Su dibujo y su color |
+| [Pinterest, jefes árbol](https://www.pinterest.com/search/pins/?q=pixel%20art%20tree%20boss%20treant%20game) con brazos separados del tronco | Brazos por fuera de la silueta | Ninguna pieza concreta |
 | [Universal LPC](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) dibuja cada acción por capas de cuerpo y ropa | Todo el reparto comparte cuerpo y cambia de ropa | Sus combinaciones de fábrica |
 
 Los demás referentes, con su enlace, están en el anexo `2026-12-30-bosque-vivo.md`.
@@ -78,7 +97,6 @@ Los demás referentes, con su enlace, están en el anexo `2026-12-30-bosque-vivo
 ## Pendiente
 
 - El oído y el gusto no se miden con una prueba. Falta que una persona juegue el tramo.
-- Las brasas usan el mismo esqueleto de la Llama a menor tamaño. Si se aprueba la dirección, cada región tendrá dos enemigos propios.
 - Tito no tiene carrera dibujada.
 - Faltan Yara, Coral, Nix y Suri con este método.
 - Los créditos del arte tienen que verse dentro del juego antes de publicarlo.

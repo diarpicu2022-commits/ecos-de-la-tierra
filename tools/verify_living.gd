@@ -147,6 +147,9 @@ func _physics_process(_dt: float) -> void:
 	if hero.state == "hop" and hero.clock > 0.16: shot("salto")
 	if world.stage == "boss" and world.boss.visible and world.boss.modulate.a > 0.5 and world.boss.modulate.a < 0.95: shot("jefe brota")
 	if hero.state == "dash" and hero.clock > 0.1: shot("esquive")
+	for f in world.foes:
+		if f is LivingLogger and f.state == "warn" and f.clock > 0.4: shot("talador")
+		if f.state == "warn" and f.clock > 0.35 and f.kind == "leaper": shot("tocon")
 	if world.shots.size() > 0 and world.stage == "meadow": shot("brasas arriba")
 	if world.boss.state == "raise" and world.boss.clock > 0.5: shot("jefe anuncia")
 	if world.boss.state == "stuck" and world.boss.clock < 0.1: shot("jefe golpea")

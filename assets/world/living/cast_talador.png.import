@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1udidod7c2vi"
-path="res://.godot/imported/flame_cub.png-de160987c0a2712174fe4cee1444af64.ctex"
+uid="uid://k1yr7xwihuvf"
+path="res://.godot/imported/cast_talador.png-d909c02992a597f2c83895f055760a4f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/living/flame_cub.png"
-dest_files=["res://.godot/imported/flame_cub.png-de160987c0a2712174fe4cee1444af64.ctex"]
+source_file="res://assets/world/living/cast_talador.png"
+dest_files=["res://.godot/imported/cast_talador.png-d909c02992a597f2c83895f055760a4f.ctex"]
 
 [params]
 

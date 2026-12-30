@@ -50,7 +50,8 @@ func pose(name_of: String, frame: int) -> void:
 
 ## La mano en ese cuadro, para que la vara salga de ella y no del aire.
 func hand(name_of: String, frame: int) -> Vector2:
-	var h: Array = pages()[who][name_of].hands[side()]
+	var sides: Array = pages()[who][name_of].hands
+	var h: Array = sides[side() if sides.size() == 4 else 0]
 	var p: Array = h[clampi(frame, 0, h.size() - 1)]
 	return Vector2(p[0], p[1]) + offset
 

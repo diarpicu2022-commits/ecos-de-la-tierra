@@ -1,6 +1,6 @@
 class_name LivingFoe
 extends Node2D
-## Brasas: chispas que se escaparon de la Llama. Unas saltan y otras escupen.
+## Brasas del Bosque: tocones que saltan y piñas que abren las escamas y escupen semillas.
 
 var world: LivingForest
 var kind := "leaper"
@@ -21,19 +21,18 @@ var gone := false
 
 func _ready() -> void:
 	home = position
-	sprite.texture = load("res://assets/world/living/flame_cub.png")
+	sprite.texture = load("res://assets/world/living/%s.png" % ("stump_foe" if kind == "leaper" else "cone_foe"))
 	sprite.region_enabled = true
-	sprite.region_rect = Rect2(0, 0, 64, 64)
+	sprite.region_rect = Rect2(0, 0, 64, 72)
 	sprite.centered = false
-	sprite.offset = Vector2(-32, -61)
+	sprite.offset = Vector2(-32, -62)
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = load("res://src/living/living_beast.gdshader")
 	if kind == "spitter":
 		life = 4
-		sprite.modulate = Color(0.86, 0.72, 1.35)
 	add_child(sprite)
 	glow.texture = world.glow_texture
-	glow.color = Color(1.0, 0.55, 0.25) if kind == "leaper" else Color(0.85, 0.45, 1.0)
+	glow.color = Color(1.0, 0.55, 0.25)
 	glow.energy = 0.85
 	glow.texture_scale = 0.8
 	glow.position = Vector2(0, -20)
@@ -127,25 +126,25 @@ func tick(dt: float) -> void:
 
 
 func _pose() -> void:
-	var row := 1
-	var f := int(phase * 13.0) % 8
+	var row := 0
+	var f := int(phase * 12.0) % 8
 	match state:
 		"warn":
-			row = 2 if kind == "leaper" else 4
+			row = 1
 			f = mini(4, int(clock / 0.09))
 		"leap":
-			row = 3
-			f = 0
+			row = 2
+			f = int(phase * 12.0) % 2
 		"rest":
-			row = 3 if kind == "leaper" else 5
-			f = mini(4 if kind == "leaper" else 3, 1 + int(clock / 0.1))
-			if clock > 0.5:
-				row = 7
-				f = int(phase * 7.0) % 6
+			row = 3
+			f = mini(3, int(clock / 0.1))
+			if clock > 0.42:
+				row = 4
+				f = int(phase * 8.0) % 6
 		"hit":
-			row = 8
+			row = 5
 			f = 0 if clock < 0.18 else 1
-	sprite.region_rect = Rect2(f * 64, row * 64, 64, 64)
+	sprite.region_rect = Rect2(f * 64, row * 72, 64, 72)
 
 
 func strike(power: int, push: Vector2) -> void:

@@ -19,14 +19,14 @@ var turn := 0
 var tired := false
 var tone := 0.0
 var from_jump := false
-var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_flame.json"))
+var clips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_flame.json")).flame_boss
 
 
 func _ready() -> void:
 	sprite.texture = load("res://assets/world/living/flame_boss.png")
 	sprite.region_enabled = true
 	sprite.centered = false
-	sprite.offset = Vector2(-84, -154)
+	sprite.offset = Vector2(-100, -146)
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = load("res://src/living/living_beast.gdshader")
 	add_child(sprite)
@@ -201,7 +201,7 @@ func _pose() -> void:
 	if flash > 0.55 and state in ["stalk", "stuck"]:
 		clip = "hurt"
 		f = 0
-	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 168, int(clips[clip][0]) * 168, 168, 168)
+	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 200, int(clips[clip][0]) * 184, 200, 184)
 
 
 func strike(power: int, _push: Vector2) -> void:
