@@ -1,0 +1,135 @@
+class_name LivingFoe
+extends Node2D
+## Brasas: chispas que se escaparon de la Llama. Unas saltan y otras escupen.
+
+var world: LivingForest
+var kind := "leaper"
+var sprite := Sprite2D.new()
+var glow := PointLight2D.new()
+var life := 3
+var state := "roam"
+var clock := 0.0
+var velocity := Vector2.ZERO
+var target := Vector2.ZERO
+var home := Vector2.ZERO
+var lift := 0.0
+var flash := 0.0
+var squash := Vector2.ONE
+var phase := randf() * 9.0
+var gone := false
+
+
+func _ready() -> void:
+	home = position
+	sprite.texture = load("res://assets/sprites/monsters/deforestation_flame.png")
+	sprite.centered = false
+	sprite.offset = Vector2(-24, -46)
+	sprite.material = ShaderMaterial.new()
+	sprite.material.shader = load("res://src/living/living_fire.gdshader")
+	if kind == "spitter":
+		life = 4
+		sprite.modulate = Color(0.86, 0.72, 1.35)
+	add_child(sprite)
+	glow.texture = world.glow_texture
+	glow.color = Color(1.0, 0.55, 0.25) if kind == "leaper" else Color(0.85, 0.45, 1.0)
+	glow.energy = 0.85
+	glow.texture_scale = 0.8
+	glow.position = Vector2(0, -20)
+	add_child(glow)
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, maxf(6.0, 13.0 - lift * 0.15), Color(0.07, 0.05, 0.16, 0.42))
+
+
+func _go(next: String) -> void:
+	state = next
+	clock = 0.0
+
+
+func tick(dt: float) -> void:
+	clock += dt
+	phase += dt
+	flash = maxf(0.0, flash - dt * 7.0)
+	squash = squash.lerp(Vector2.ONE, minf(1.0, dt * 12.0))
+	var hero := world.hero
+	var to := hero.position - position
+	var facing := signf(to.x) if absf(to.x) > 3.0 else 1.0
+	match state:
+		"roam":
+			# Avanza a saltitos, no resbalando.
+			var beat := fmod(phase, 0.62)
+			var aim := home + Vector2(cos(phase * 0.5), sin(phase * 0.7)) * 40.0
+			if to.length() < 170.0 and hero.state != "talk":
+				aim = hero.position
+				if clock > 0.8 and to.length() < (92.0 if kind == "leaper" else 160.0) and world.may_attack(self):
+					_go("warn")
+					return
+				if kind == "spitter" and to.length() < 90.0:
+					aim = position - to
+			lift = absf(sin(beat / 0.62 * PI)) * 7.0
+			velocity = (aim - position).normalized() * (52.0 if beat < 0.45 and aim.distance_to(position) > 6.0 else 0.0)
+			if beat < dt * 1.5:
+				squash = Vector2(1.18, 0.82)
+		"warn":
+			velocity = Vector2.ZERO
+			lift = 0.0
+			squash = squash.lerp(Vector2(1.35, 0.62), 0.25)
+			flash = 0.5 if int(clock * 14) % 2 == 0 else 0.0
+			if clock > 0.48:
+				if kind == "leaper":
+					target = hero.position + hero.velocity * 0.15
+					velocity = (target - position).limit_length(120.0) / 0.42
+					squash = Vector2(0.72, 1.4)
+					world.sound("foe_leap", randf_range(0.9, 1.1))
+					_go("leap")
+				else:
+					world.spit(position - Vector2(0, 18), to.normalized())
+					squash = Vector2(0.8, 1.3)
+					_go("rest")
+		"leap":
+			lift = sin(minf(1.0, clock / 0.42) * PI) * 30.0
+			if lift < 14.0 and clock > 0.2 and to.length() < 20.0:
+				hero.damage(1, position)
+			if clock > 0.42:
+				lift = 0.0
+				velocity = Vector2.ZERO
+				squash = Vector2(1.45, 0.6)
+				world.fx.burst(position, [DesignTokens.EMBER_400, DesignTokens.EMBER_300], 8, 70, 40)
+				_go("rest")
+		"rest":
+			velocity = velocity.lerp(Vector2.ZERO, dt * 8.0)
+			if clock > (0.75 if kind == "leaper" else 1.3):
+				_go("roam")
+		"hit":
+			velocity = velocity.lerp(Vector2.ZERO, dt * 7.0)
+			lift = maxf(0.0, sin(minf(1.0, clock / 0.25) * PI) * 9.0)
+			if clock > 0.34:
+				_go("roam")
+	for other in world.foes:
+		var d := position - other.position
+		if other != self and d.length() < 24.0:
+			velocity += d.normalized() * 30.0
+	position = world.slide(position, velocity * dt)
+	sprite.flip_h = facing < 0
+	sprite.scale = squash
+	sprite.position = Vector2(0, -lift).round()
+	sprite.material.set_shader_parameter("clock", phase)
+	sprite.material.set_shader_parameter("flash", flash)
+	glow.energy = 0.8 + sin(phase * 11.0) * 0.12
+	if randf() < 0.12:
+		world.fx.drift(position + Vector2(randf_range(-9, 9), -26 - lift), [DesignTokens.EMBER_300, DesignTokens.EMBER_400].pick_random(), Vector2(0, -34), 0.7, 1, 3.0)
+	queue_redraw()
+
+
+func strike(power: int, push: Vector2) -> void:
+	life -= power
+	flash = 1.0
+	velocity = push
+	squash = Vector2(0.7, 1.3)
+	_go("hit")
+	world.fx.burst(position - Vector2(0, 18), [Color.WHITE, DesignTokens.EMBER_300, DesignTokens.EMBER_400], 9, 130)
+	if life <= 0 and not gone:
+		gone = true
+		world.release(self)
