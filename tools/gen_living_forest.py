@@ -197,8 +197,14 @@ def cliffs(season, foot=(True, True)):
     return out, rock, shade
 
 
+FIELDS = {}
+
+
 def field(cells, sigma=14.0):
     """Distancia al borde en píxeles, positiva adentro. Sale de suavizar las celdas, así toda esquina queda curva."""
+    key = (frozenset(cells), sigma)
+    if key in FIELDS:
+        return FIELDS[key]
     a = np.zeros((H, W))
     for x, y in cells:
         if 0 <= x < W and 0 <= y < H:
@@ -213,7 +219,8 @@ def field(cells, sigma=14.0):
     p = 2 / (np.pi * .147) + ln / 2
     yy, xx = np.mgrid[0:H * T, 0:W * T]
     wave = 1.5 * np.sin(xx * .061 + yy * .023) + 1.3 * np.sin(yy * .083 - xx * .031 + 2)  # Orilla de tierra, no de regla.
-    return np.sign(z) * np.sqrt(np.sqrt(p * p - ln / .147) - p) * sigma * 2 ** .5 + wave
+    FIELDS[key] = np.sign(z) * np.sqrt(np.sqrt(p * p - ln / .147) - p) * sigma * 2 ** .5 + wave
+    return FIELDS[key]
 
 
 def brush(sheet, col, q, d):

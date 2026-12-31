@@ -106,6 +106,13 @@ def shore(frame, well):
         cells[y * T:y * T + T, x * T:x * T + T] = (x, y) in sea or (x, y) in mouth
     wob = (noise((h, w), 24, 6) - .5) * .16 + .035 * np.sin(xx * .05 + yy * .03)
     k = soft(cells, 11) + wob
+    # La boca del río serpentea un poco y se abre al llegar al mar.
+    mid = 23.5 * T
+    fade = np.exp(-((xx - mid) / 120) ** 4) * np.clip((yy - 21.4 * T) / 40, 0, 1)
+    wide = 1 + .42 * np.clip((yy - 23.5 * T) / (6.5 * T), 0, 1) ** 1.6 + .07 * np.sin(yy * .055)
+    sway = 6 * np.sin(yy * .037) + 2.5 * np.sin(yy * .09 + 1)
+    src = xx + fade * ((mid + (xx - mid + sway) / wide) - xx)
+    k = k[yy, np.clip(np.rint(src), 0, w - 1).astype(int)]
     wet = is_low & (k > .30)
     paint(wet & (k <= .5), out, np.clip(tone, 1, 5) - 1.4, sand)
     water = is_low & (k > .5)

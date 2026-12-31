@@ -273,4 +273,32 @@ Al bajar la escalera de la Costa se veía que la esquina del peñasco era un cua
 4. Los caminos y las orillas usan el mismo dibujo de pasto y barranco, llevado a lo largo de la curva.
 5. De la escalera quedan solo los peldaños, sobre la roca que ya estaba.
 
-El choque y los mapas no cambiaron. `tools/verify_seams.py` cuenta los tramos rectos de 14 píxeles o más donde el color cambia de golpe. En vertical pasaron de 60 a 5 en las seis imágenes, y los que quedan son maderos del muelle. En horizontal siguen contando los peldaños, las tablas y las vetas, que son rectos a propósito. El antes y después está en `docs/ux/capturas/2026-12-30-bordes antes y despues.png`.
+El choque y los mapas no cambiaron. `tools/verify_seams.py` cuenta los tramos rectos de 14 píxeles o más donde el color cambia de golpe. En vertical pasaron de 60 a 6 en las seis imágenes, y los que quedan son cambios de tono dentro del agua, en la boca del río de la Costa. Esa boca era un canal de regla y ahora serpentea y se abre hacia el mar. En horizontal siguen contando los peldaños, las tablas y las vetas, que son rectos a propósito. El antes y después está en `docs/ux/capturas/2026-12-30-bordes antes y despues.png`.
+
+## La Llanura Marchita, arte
+
+Diego pidió seguir con la Llanura después de arreglar los bordes. Se dibuja antes de volverla jugable, igual que las anteriores.
+
+### Forma propia
+
+Enferma, la Llanura es la misma mata copiada en filas exactas. Las tres cañas de cada pieza son idénticas a propósito y el arado raya la tierra hasta el horizonte. Sana, cada franja es distinta, con maíz, fríjol trepador, calabaza y girasol. La quebrada nace en la loma, cruza la llanura y cae a una laguna. Seca es barro cuarteado, y al sanar vuelve el agua, que es lo que Suri dice al final.
+
+### Lo que hay
+
+- En la loma está la casa de los Rasgo con su pozo, porque el diálogo de Suri dice que eran «los del pozo».
+- Junto a la entrada están las nueve parcelas que Suri menciona. Cada una es una pieza aparte para poder rotarla.
+- El silo de la Compañía lleva tres mazorcas iguales en el letrero. Sano es una casa de semillas con tres distintas.
+- El espantapájaros está triste, como cuenta la niña, y al sanar tiene un pájaro en el hombro.
+- El Espectro es un atado de cañas con cabeza de mazorca y una etiqueta de semilla patentada. Se copia, y cuando se agota abre el pecho y deja ver la única semilla de la que salieron todas.
+- Un gusano cogollero metido en una mazorca se vuelve mariposa. Un armadillo enredado en un bulto de abono se hace bola y rueda.
+- El reparto nuevo es Suri, fiel a su retrato con sombrero, trenza y ruana morada, la campesina, la niña y un fumigador de la Compañía.
+
+### Lo que encontró la revisión
+
+- El árbol de la entrada tapaba el camino y no se podía entrar al mapa.
+- Los brazos del Espectro se cortaban al levantarlos.
+- La ruana se disparaba hacia un lado al trepar. También le pasaba a Ilan y a Coral, y quedó corregido en todos.
+
+### Verificación
+
+`python tools/verify_basin_map.py plain` llega a los diez lugares de la historia. Falta montar el juego encima.

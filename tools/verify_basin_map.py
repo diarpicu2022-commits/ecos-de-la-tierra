@@ -1,10 +1,10 @@
-"""Recorre el mapa de la Cuenca, o de la Costa con «coast», con las reglas de paso del juego. Sale con error si un lugar queda aislado o tapado."""
+"""Recorre el mapa de la Cuenca, de la Costa con «coast» o de la Llanura con «plain», con las reglas de paso del juego. Sale con error si un lugar queda aislado o tapado."""
 import json
 import sys
 from pathlib import Path
 
-COAST = "coast" in sys.argv
-d = json.loads((Path(__file__).resolve().parents[1] / f"data/world/living_{'coast' if COAST else 'basin'}.json").read_text(encoding="utf8"))
+COAST, PLAIN = "coast" in sys.argv, "plain" in sys.argv
+d = json.loads((Path(__file__).resolve().parents[1] / f"data/world/living_{'coast' if COAST else 'plain' if PLAIN else 'basin'}.json").read_text(encoding="utf8"))
 cells, canopy = d["cells"], d["canopy"]
 solids = [(p["x"], p["y"] - 4, p["r"]) for p in d["props"] if p["r"]]
 
@@ -24,7 +24,7 @@ def is_open(x, y):
     return all((x - a) ** 2 + ((y - b) * 1.5) ** 2 >= (r + 5) ** 2 for a, b, r in solids)
 
 
-start = (160, 4) if COAST else (3, 60)
+start = (160, 4) if COAST else (3, 72) if PLAIN else (3, 60)
 seen, line = {start}, [start]
 for x, y in line:
     for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
@@ -32,7 +32,8 @@ for x, y in line:
             seen.add(n)
             line.append(n)
 bad = 0
-PLACES = (("Nix", 38, 13), ("cueva", 31.5, 9.6), ("playa del oriente", 33.6, 26), ("muelle", 38, 33), ("casa", 40.6, 27.4), ("puente", 23.5, 13), ("prensa", 11.5, 11.8), ("playa del Gólem", 15, 23), ("bote del occidente", 7, 20.4)) if COAST else (("Coral", 9, 15), ("prado de ranas", 9, 26), ("puente", 23.5, 23), ("claro del Devorador", 36, 28.5), ("patio de barriles", 35, 15), ("capataz", 36, 3.4), ("cueva del occidente", 4.5, 8.8))
+FIELDS = (("casa de los Rasgo", 5, 5.6), ("pozo", 8.4, 4.2), ("bodega de semillas", 2.5, 12.6), ("parcelas", 7.4, 26.2), ("puente", 17.5, 18), ("molino", 26, 8), ("silo", 40, 7), ("claro del Espectro", 38, 17), ("laguna", 31, 33), ("salida al sur", 34, 36.4))
+PLACES = FIELDS if PLAIN else (("Nix", 38, 13), ("cueva", 31.5, 9.6), ("playa del oriente", 33.6, 26), ("muelle", 38, 33), ("casa", 40.6, 27.4), ("puente", 23.5, 13), ("prensa", 11.5, 11.8), ("playa del Gólem", 15, 23), ("bote del occidente", 7, 20.4)) if COAST else (("Coral", 9, 15), ("prado de ranas", 9, 26), ("puente", 23.5, 23), ("claro del Devorador", 36, 28.5), ("patio de barriles", 35, 15), ("capataz", 36, 3.4), ("cueva del occidente", 4.5, 8.8))
 for name, x, y in PLACES:
     good = any(abs(a * 8 + 4 - x * 32) < 18 and abs(b * 8 + 4 - y * 32) < 18 for a, b in seen)
     bad += not good

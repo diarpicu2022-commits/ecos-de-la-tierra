@@ -6,6 +6,7 @@ Escribe assets/world/living/cast_<nombre>.png y data/world/living_cast.json.
 """
 import json
 import math
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -24,6 +25,7 @@ WHITE = ["#281820", "#4d4a5d", "#958080", "#c4b59f", "#e5e6c7", "#ffffff"]
 BROWN = ["#1d131e", "#411e05", "#4b2b13", "#62351c", "#744b30", "#996b4a"]
 INK = ["#3a313a", "#4b444c", "#302732", "#5e5252"]
 RED = ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]
+PURPLE = ["#24102c", "#54205c", "#782c80", "#9a3ea0", "#bc60bc", "#e090d4"]
 TEAL = ["#12303a", "#1c5560", "#2b8a86", "#4fc0a8"]
 RUANA = ["#3a1426", "#8c2c3a", "#c4482e", "#e06a2c", "#f29a3c", "#ffc65a"]
 COAT = ["#12101e", "#1d1d36", "#292b4c", "#363c66", "#475082", "#d8a040"]
@@ -131,6 +133,29 @@ WHO = {
         "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#1c2030", "#3c4460", "#5c6684", "#7c88a4", "#a0acc0", "#ccd4dc"]))}},
+    "suri": {"skin": "bronze", "cloak": "suri", "straw": (["#4a2410", "#8a5418", "#c08428", "#e4b048", "#f8d474", "#fff0ac"], "#cf4038"), "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "tail"], "layers": {
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female", skin("bronze")),
+        "tail": ("hair/braid/adult/fg", ramp(HAIR, BLACK)), "hair": ("hair/parted/adult", ramp(HAIR, BLACK)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#0e2228", "#163840", "#1c5560", "#2b7078", "#3f8c90", "#64b0ac"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e3420", "#8c4c2a", "#ac6a38", "#cc8c5a"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, ["#2a1a24", "#6c5c60", "#988884", "#c8b8a8", "#ece0cc", "#ffffff"]))}},
+    "campesina": {"skin": "olive", "straw": (["#3a2418", "#745030", "#a07c4c", "#c8a468", "#e4c88c", "#fcecbc"], "#2b8a86"), "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/female", skin("olive")), "head": ("head/heads/human/female_elderly", skin("olive")),
+        "hair": ("hair/bob/adult", ramp(HAIR, GREY)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/rimmed/thin", ramp(WHITE, ["#141c28", "#1b2a38", "#26404e", "#33586a", "#467484", "#6b98a0"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, ["#3a1a14", "#8a3a24", "#b85a34", "#dc7c48", "#f4a468", "#ffcc98"])),
+        "overalls": ("torso/aprons/overalls/female", ramp(WHITE, ["#1c1a1c", "#3a4438", "#54624a", "#70805c", "#909e74", "#b8c498"]))}},
+    "fumigador": {"skin": "olive", "grip": True, "spray": True, "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hood", "goggles"], "shift": {"goggles": 0}, "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male", skin("olive")),
+        "goggles": ("facial/glasses/round/adult", ramp(["#ffffff", "#dbdbdb", "#c39753", "#744b30", "#2b1c1d"], ["#fff0c0", "#ec7029", "#4d4a5d", "#34323f", "#1d131e"])),
+        "hood": ("hat/cloth/hood/adult", ramp(WHITE, SLICK)),
+        "legs": ("legs/pants/male", ramp(WHITE, SLICK)),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, SLICK))}},
+    "nina_llanura": {"skin": "bronze", "child": True, "clothes": (["#3a1018", "#7c2430", "#b03c40", "#d85c50", "#f08468", "#ffb494"], ["#141c28", "#1b2a38", "#26404e", "#33586a", "#467484", "#6b98a0"]), "under": ["body"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/child", skin("bronze")), "head": ("head/heads/human/child", skin("bronze")),
+        "hair": ("hair/pigtails/adult", ramp(HAIR, BLACK))}},
     "nino_costa": {"skin": "bronze", "child": True, "clothes": (["#12303a", "#1c5560", "#2b8a86", "#4fc0a8", "#7cdcc4", "#b8f4e0"], ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]), "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("bronze")), "head": ("head/heads/human/child", skin("bronze")),
         "hair": ("hair/curly_short/adult", ramp(HAIR, CURLS))}},
@@ -157,7 +182,7 @@ def layer(path, clip, colors):
 def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
     """Tela sobre los hombros: se abre abajo, se retrasa al andar y ondea."""
     d = ImageDraw.Draw(frame)
-    pal, side, ahead = {"ruana": RUANA, "coat": COAT, "slicker": SLICK}[kind], face in (1, 3), -1 if face == 1 else 1
+    pal, side, ahead = {"ruana": RUANA, "coat": COAT, "slicker": SLICK, "suri": PURPLE}[kind], face in (1, 3), -1 if face == 1 else 1
     rows = []
     for i in range(tall):
         t = i / (tall - 1)
@@ -181,6 +206,16 @@ def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
                     color = TEAL[2] if u < .6 else TEAL[1]
                 if i == tall - 1:
                     color = pal[1] if x % 2 else pal[0]
+            elif kind == "suri":
+                # Franjas tejidas de lado a lado, con rombos.
+                if i in (4, 5):
+                    color = "#f29a3c" if (v + i) % 2 else "#4fc0a8"
+                if i in (9, 11):
+                    color = "#f29a3c" if shade > 1 else "#c4602e"
+                if i == 10:
+                    color = "#fff0c0" if x % 3 == 0 else "#4fc0a8"
+                if i == tall - 1:
+                    color = "#f29a3c" if x % 2 else pal[0]
             elif kind == "slicker":
                 # Abierto por delante: se ve la camiseta de rayas.
                 if face == 2 and .34 < u < .66:
@@ -208,6 +243,44 @@ def back_staff(frame, x0, y0, ang, a, b):
         d.rectangle((x - 1, y - 1, x + 1, y + 1), fill="#2b1c1d")
     for x, y, t in pts:
         d.point((x, y), fill="#ffe08a" if t > b - 4 else "#8f5030" if int(t) % 6 == 0 else "#d7bd76")
+
+
+def straw_hat(frame, box, face, pal, band):
+    """Sombrero de paja de ala ancha, puesto sobre la cabeza de cada cuadro."""
+    d = ImageDraw.Draw(frame)
+    cx, y = round((box[0] + box[2] - 1) / 2), box[1] + 8
+    side = {1: -1, 3: 1}.get(face, 0)
+    wide = 14 if side else 15
+    for r, c in ((0, 0), (1, 1)):
+        d.ellipse((cx - wide + r, y - 5 + r, cx + wide - r, y + 4 - r), fill=pal[c])
+    d.ellipse((cx - wide + 1, y - 4, cx + wide - 1, y + 1), fill=pal[3])
+    d.arc((cx - wide + 1, y - 4, cx + wide - 1, y + 1), 150, 290, fill=pal[5])
+    d.arc((cx - wide + 4, y - 3, cx + wide - 4, y), 0, 150, fill=pal[2])
+    x0, x1 = cx - 8 - side, cx + 8 - side
+    d.rounded_rectangle((x0, y - 12, x1, y - 1), 4, fill=pal[3], outline=pal[0])
+    d.rectangle((x0 + 2, y - 10, x0 + 5, y - 4), fill=pal[4])
+    d.line((x0 + 3, y - 11, x0 + 7, y - 11), fill=pal[5])
+    d.rectangle((x1 - 3, y - 10, x1 - 1, y - 4), fill=pal[2])
+    d.line((cx - 2, y - 12, cx + 2, y - 12), fill=pal[1])
+    d.rectangle((x0 + 1, y - 4, x1 - 1, y - 2), fill=band)
+    d.line((x1 - 3, y - 4, x1 - 1, y - 4), fill=pal[0])
+
+
+def respirator(frame, box, face):
+    d = ImageDraw.Draw(frame)
+    x, y = round((box[0] + box[2] - 1) / 2) + {1: -5, 3: 5}.get(face, 0), box[3] - 6
+    d.rounded_rectangle((x - 4, y - 2, x + 4, y + 3), 2, fill="#726b7e", outline="#1d131e")
+    for s in (-1, 1) if face == 2 else (0,):
+        d.rectangle((x + s * 3 - 1, y, x + s * 3 + 1, y + 2), fill="#cf4038")
+
+
+def tank_pack(frame, cx, top, half):
+    """Fumigadora de espalda: tanque blanco con tapa y manguera."""
+    d, x, y = ImageDraw.Draw(frame), round(cx), top + 1
+    d.rounded_rectangle((x - half, y - 3, x + half, y + 14), 2, fill="#c8c4c0", outline="#1d131e")
+    d.rectangle((x - half + 1, y - 1, x - half + 2, y + 12), fill="#f6f0e4")
+    d.rectangle((x - half + 1, y + 5, x + half - 1, y + 8), fill="#cf4038")
+    d.rectangle((x - 2, y - 5, x + 2, y - 3), fill="#4d4a5d", outline="#1d131e")
 
 
 def backpack(frame, cx, top, half):
@@ -280,18 +353,26 @@ def compose(name, clip):
                 back_staff(frame, cx + {1: 5, 3: -5, 2: 7}[face], top + 13, -math.pi / 2 + {1: .5, 3: -.5, 2: .55}[face], -9, 21)
             if who.get("pack") and face in (1, 3):
                 backpack(frame, cx + (6 if face == 1 else -6), top, 4)
+            if who.get("spray") and face in (1, 3):
+                tank_pack(frame, cx + (6 if face == 1 else -6), top, 4)
             for n in who["under"]:
                 if n in cut:
                     frame.alpha_composite(cut[n])
+            if who.get("spray") and face == 0:
+                tank_pack(frame, cx, top, 7)
             if who.get("pack") and face == 0:
                 backpack(frame, cx, top, 7)
             if who.get("cloak"):
                 if before is not None:
-                    lag = lag * .4 + (before - cx) * .9
+                    lag = 0 if clip == "climb" else lag * .4 + (before - cx) * .9
                 before = cx
                 sway = math.sin(k * math.tau / max(4, cols) * (2 if clip in ("walk", "run") else 1))
-                tall = {"coat": 24, "ruana": 18, "slicker": 17}[who["cloak"]] - (2 if clip == "run" else 0)
-                cloak(frame, who["cloak"], cx, top, face, lag, sway, {"run": 4, "walk": 2}.get(clip, 0), tall)
+                tall = {"coat": 24, "ruana": 18, "slicker": 17, "suri": 19}[who["cloak"]] - (2 if clip == "run" else 0)
+                mid, neck = cx, top
+                if clip == "climb":  # Con un brazo arriba, la tela cuelga del cuello y no de la manga.
+                    box = cut["head"].getbbox()
+                    mid, neck = (box[0] + box[2] - 1) / 2, box[3] - 2
+                cloak(frame, who["cloak"], mid, neck, face, lag, sway, {"run": 4, "walk": 2}.get(clip, 0), tall)
             fp, seen = frame.load(), set(hands)
             glove = dict(zip(map(rgb, SKINS[who["skin"]]), map(rgb, ["#4a1a10", "#a04014", "#d8641c", "#f08a30", "#ffb050", "#ffd890"]))) if who.get("gloves") else {}
             for x, y in hands:
@@ -306,14 +387,21 @@ def compose(name, clip):
                 if n in cut:
                     dy = who.get("shift", {}).get(n, 0)
                     frame.alpha_composite(cut[n].transform((64, 64), Image.AFFINE, (1, 0, 0, 0, 1, -dy)))
+            if who.get("spray") and face and cut.get("head") and cut["head"].getbbox() and clip != "hurt":
+                respirator(frame, cut["head"].getbbox(), face)
+            if who.get("straw") and cut.get("head") and cut["head"].getbbox() and clip != "hurt":
+                straw_hat(frame, cut["head"].getbbox(), face, *who["straw"])
             out.paste(frame, at)
         hands_at.append(line)
     return out, hands_at
 
 
 def main():
-    info = {}
-    for name in WHO:
+    # Con nombres como argumento solo rehace esos personajes.
+    only = [n for n in sys.argv[1:] if n in WHO]
+    book = ROOT / "data/world/living_cast.json"
+    info = json.loads(book.read_text(encoding="utf8")) if only else {}
+    for name in only or WHO:
         info[name], rows, y = {}, [], 0
         for clip in CLIPS:
             sheet, hands = compose(name, clip)
@@ -329,7 +417,7 @@ def main():
             atlas.paste(sheet, (0, at * 64))
         atlas.save(OUT / f"cast_{name}.png")
         print(name, sum(c["count"] * c["dirs"] for c in info[name].values()), "cuadros,", len(info[name]), "acciones")
-    (ROOT / "data/world/living_cast.json").write_text(json.dumps(info, separators=(",", ":")), encoding="utf8")
+    book.write_text(json.dumps(info, separators=(",", ":")), encoding="utf8")
 
 
 if __name__ == "__main__":
