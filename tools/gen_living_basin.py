@@ -221,13 +221,15 @@ YARD = [("tank", 31.6, 11.8), ("tank", 43.2, 13.2), ("flare", 42.2, 4.2), ("pump
 
 
 def main():
+    import gen_living_ways as ways
+    ways.plants()
     ground = {}
     for name, season in (("well", "Summer"), ("sick", "Autumn")):
         for f in (0, 1):
             im = g.ground(season, f).convert("RGB")
             if name == "sick":
                 im = tar_ground(im, f)
-            im.save(g.OUT / f"basin_{name}_{f}.png")
+            ways.paint("basin", im, name == "well").save(g.OUT / f"basin_{name}_{f}.png")
     for kind in [*SOLID, "willow"]:
         for name in ("sick", "well"):
             make(kind, name == "well").save(g.OUT / f"{kind}_{name}.png")
@@ -239,10 +241,14 @@ def main():
         lo = k.astype(int)
         a[..., :3] = pal[lo] + (pal[lo + 1] - pal[lo]) * (k - lo)[..., None]
         Image.fromarray(a.astype(np.uint8), "RGBA").save(g.OUT / f"tar_fall_{f}.png")
-    # Más sauces y pinos que robles: es tierra de río.
-    trees = ["willow", "oak3", "willow", "pine", "oak3"]
+    # Sauces y guadua, ningún roble: es tierra de río.
+    trees = ["willow", "guadua", "willow", "guadua", "oak3"][:4]
     src = random.Random(8)
     props = place(src, trees)
+    for p in props:  # En la orilla crece junco, no el pasto alto del Bosque.
+        if p["k"].startswith("grass"):
+            p["k"] = f"grassreed{int(p['k'][-1]) % 3}"
+    props = ways.settle("basin", props)
     solid = []
     for y in range(H):
         solid.append("".join("L" if (x, y) in g.LADDERS else "B" if g.BRIDGE[0] <= x < g.BRIDGE[0] + 5 and y in (22, 23) else "F" if (x, y) in g.FACES
@@ -253,7 +259,7 @@ def main():
     print(len(props), "adornos")
 
 
-TALL = ("oak3", "pine", "willow", "tank", "pump", "flare")
+TALL = ("oak3", "pine", "guadua", "shack", "shack2", "willow", "tank", "pump", "flare")
 
 
 def canopies(props):

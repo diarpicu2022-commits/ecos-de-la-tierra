@@ -12,7 +12,7 @@ from PIL import Image
 import gen_living_forest as g
 
 REGIONS = {"forest": (None, "ground"), "basin": ("gen_living_basin", "basin"), "coast": ("gen_living_coast", "coast"), "plain": ("gen_living_plain", "plain"), "peak": ("gen_living_peak", "peak")}
-HARD = ("pipe", "pump", "drums", "tank", "press", "heap", "bale", "boat", "hut", "home", "silo", "sacks", "mill", "harvester", "well", "refuge", "boiler", "tent", "crates", "serac0", "serac1", "serac2", "crag", "canvas", "rock1")
+HARD = ("pipe", "pump", "drums", "tank", "press", "heap", "bale", "boat", "hut", "home", "silo", "sacks", "mill", "harvester", "well", "cabin", "shack", "shack2", "hut2", "home2", "refuge", "refuge2", "boiler", "tent", "crates", "serac0", "serac1", "serac2", "crag", "canvas", "rock1")
 T, Q = 32, 4
 
 

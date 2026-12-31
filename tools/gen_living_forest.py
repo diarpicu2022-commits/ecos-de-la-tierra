@@ -400,7 +400,7 @@ def canopies(props):
     grid = [[0] * (W * 4) for _ in range(H * 4)]
     art = {}
     for p in props:
-        if not (p["k"].startswith("oak") or p["k"] == "pine"):
+        if not (p["k"].startswith(("oak", "cabin")) or p["k"] == "pine"):
             continue
         if p["k"] not in art:
             art[p["k"]] = [Image.open(OUT / f"{p['k']}_{s}.png").convert("RGBA").getchannel("A") for s in ("sick", "well")]
@@ -480,9 +480,12 @@ def place(rnd):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    import gen_living_forest as shared  # El mismo módulo que usa ways, no la copia de __main__.
+    import gen_living_ways as ways
+    assert shared.DIRT == DIRT
     for name, season in (("well", "Summer"), ("sick", "Autumn")):
         for f in (0, 1):
-            ground(season, f).convert("RGB").save(OUT / f"ground_{name}_{f}.png")
+            ways.paint("forest", ground(season, f), name == "well").save(OUT / f"ground_{name}_{f}.png")
     well, sick = props()
     for name, group in (("well", well), ("sick", sick)):
         for k, im in group.items():
@@ -519,6 +522,7 @@ def main():
         solid.append(row)
     data = {"w": W, "h": H, "tile": T, "cells": solid, "falls": FALLS, "bridge": BRIDGE, "cave": CAVE, "hollow": HOLLOW,
             "props": sorted(place(random.Random(5)), key=lambda p: p["y"])}
+    data["props"] = sorted(ways.settle("forest", data["props"]), key=lambda p: p["y"])
     data["canopy"] = canopies(data["props"])
     (ROOT / "data/world/living_forest.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf8")
     print(len(data["props"]), "adornos")

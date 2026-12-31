@@ -283,7 +283,7 @@ func add_prop(p: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://src/living/living_prop.gdshader")
 		m.set_shader_parameter("well", load(ART + kind + "_well.png"))
-		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets", "mill", "silo", "harvester", "home", "well", "scarecrow", "sacks", "sign"] or kind.begins_with("shell")
+		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets", "mill", "silo", "harvester", "home", "home2", "cabin", "shack", "shack2", "hut2", "refuge", "refuge2", "crag", "serac0", "serac1", "serac2", "tent", "boiler", "crates", "cairn", "canvas", "mast", "year1985", "year2000", "year2019", "stone0", "stone1", "well", "scarecrow", "sacks", "sign"] or kind.begins_with("shell")
 		m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
 		m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
 		prop_mats[kind] = m

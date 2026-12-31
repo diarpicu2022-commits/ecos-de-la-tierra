@@ -447,26 +447,28 @@ def press(p, well):
             p.ink((np.abs(p.x - x) < 1.5) & (p.y > y) & (p.y < y + n), "#8c3a28")
 
 
-SOLID = {"heap": 34, "bale": 17, "press": 40, "hut": 38, "boat": 26, "nets": 0}
-YARD = [("press", 9.4, 10.1), ("heap", 36.4, 10.7), ("bale", 41.7, 11.4), ("bale", 35.6, 16.6), ("tank", 42.6, 4.6), ("pipe", 17.8, 4.0), ("heap", 28.2, 24.8), ("hut", 42.8, 26.2),
+SOLID = {"heap": 34, "bale": 17, "press": 40, "boat": 26, "nets": 0}
+YARD = [("press", 9.4, 10.1), ("heap", 36.4, 10.7), ("bale", 41.7, 11.4), ("bale", 35.6, 16.6), ("tank", 42.6, 4.6), ("pipe", 17.8, 4.0), ("heap", 28.2, 24.8),
         ("boat", 32.4, 29.6), ("nets", 39.0, 24.9), ("heap", 6.6, 17.4), ("bale", 19.4, 20.9), ("heap", 44.0, 30.2), ("bale", 26.6, 27.4), ("boat", 5.4, 20.9), ("tank", 3.4, 9.6), ("bale", 15.2, 11.6), ("heap", 25.8, 11.6)]
-PALMS = [("palm", 26.4, 23.4), ("palm", 36.2, 24.6), ("palm", 45.2, 25.0), ("palm", 3.4, 16.4), ("palm", 11.2, 18.4), ("almond", 30.8, 24.4), ("palm", 20.4, 23.0), ("palm", 27.2, 29.6)]
+PALMS = [("palm", 26.4, 23.4), ("palm", 3.4, 16.4), ("palm", 11.2, 18.4), ("almond", 30.8, 24.4), ("palm", 20.4, 23.0), ("palm", 27.2, 29.6)]
 
 
 def main():
+    import gen_living_ways as ways
     for name in ("well", "sick"):
         for f in (0, 1):
-            shore(f, name == "well").save(g.OUT / f"coast_{name}_{f}.png")
+            ways.paint("coast", shore(f, name == "well"), name == "well").save(g.OUT / f"coast_{name}_{f}.png")
     for kind in [*SOLID, "palm", "almond", "shell0", "shell1", "shell2", "shell3"]:
         for name in ("sick", "well"):
             make(kind, name == "well").save(g.OUT / f"{kind}_{name}.png")
     b.W, b.H = W, H
     b.SOLID.update(SOLID)
     b.YARD = YARD
-    b.TALL = ("palm", "almond", "tank", "press", "hut")
+    b.TALL = ("palm", "almond", "tank", "press", "hut", "hut2")
     rnd = random.Random(12)
     props = [p for p in b.place(rnd, ["palm", "almond", "palm"]) if p["k"] != "lily" and p["y"] < H * T - 8 and (p["x"] // T, p["y"] // T) not in g.WATER]
-    used = [(p["x"], p["y"], 40) for p in props]
+    props = ways.settle("coast", props)
+    used = [(p["x"], p["y"], 40 if p["r"] < 40 else 70) for p in props]
     for k, x, y in PALMS:
         props.append({"k": k, "x": int(x * T), "y": int(y * T), "r": 9})
     for _ in range(900):  # Conchas y envases por toda la playa, más juntos cerca del agua.

@@ -503,8 +503,8 @@ def make(kind, well):
     return p.image()
 
 
-SOLID = {"mill": 22, "silo": 40, "harvester": 36, "home": 44, "well": 22, "scarecrow": 7, "sacks": 20, "sign": 5, "guasimo": 12}
-YARD = [("home", 4.4, 3.5), ("well", 8.8, 3.0), ("mill", 28.2, 6.6), ("silo", 39.8, 5.4), ("harvester", 45.0, 9.9), ("sacks", 44.6, 6.4), ("sacks", 36.4, 9.4), ("sacks", 22.4, 8.4), ("scarecrow", 13.2, 21.4),
+SOLID = {"mill": 22, "silo": 40, "harvester": 36, "well": 22, "scarecrow": 7, "sacks": 20, "sign": 5, "guasimo": 12}
+YARD = [("well", 8.8, 3.0), ("mill", 28.2, 6.6), ("silo", 39.8, 5.4), ("harvester", 45.0, 9.9), ("sacks", 44.6, 6.4), ("sacks", 36.4, 9.4), ("sacks", 22.4, 8.4), ("scarecrow", 13.2, 21.4),
         ("sign", 5.4, 16.6), ("sign", 27.4, 16.4), ("sign", 35.2, 20.9), ("scarecrow", 30.2, 20.6), ("sacks", 21.0, 16.6), ("guasimo", 24.2, 5.6), ("guasimo", 2.0, 23.0), ("guasimo", 30.0, 30.8), ("guasimo", 37.0, 31.6), ("guasimo", 46.2, 33.6),
         ("guasimo", 13.0, 33.8) if edge1(13) < 33 else ("guasimo", 41.8, 35.4), ("sacks", 29.2, 34.4), ("sign", 35.7, 33.2), ("guasimo", 43.4, 31.4), ("guasimo", 40.4, 34.0), ("guasimo", 46.0, 36.9)]
 
@@ -561,7 +561,8 @@ def place(rnd):
 
 def save(job):
     name, f = job
-    terrain(f, name == "well").save(g.OUT / f"plain_{name}_{f}.png")
+    import gen_living_ways as ways
+    ways.paint("plain", terrain(f, name == "well"), name == "well").save(g.OUT / f"plain_{name}_{f}.png")
 
 
 def main():
@@ -574,8 +575,9 @@ def main():
             make(kind, name == "well").save(g.OUT / f"{kind}_{name}.png")
     for kind in ("dry", "maize", "bean", "squash"):
         bed(kind).save(g.OUT / f"bed_{kind}.png")
-    props = place(random.Random(31))
-    b.W, b.H, b.TALL = W, H, ("maize0", "maize1", "maize2", "maize3", "guasimo", "mill", "silo", "home")
+    import gen_living_ways as ways
+    props = ways.settle("plain", place(random.Random(31)))
+    b.W, b.H, b.TALL = W, H, ("maize0", "maize1", "maize2", "maize3", "guasimo", "mill", "silo", "home", "home2")
     solid = []
     for y in range(H):
         solid.append("".join("L" if (x, y) in g.LADDERS else "B" if g.BRIDGE[0] <= x < g.BRIDGE[0] + 5 and y in (17, 18) else "F" if (x, y) in g.FACES

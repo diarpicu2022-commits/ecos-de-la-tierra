@@ -27,6 +27,8 @@ INK = ["#3a313a", "#4b444c", "#302732", "#5e5252"]
 RED = ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]
 PURPLE = ["#24102c", "#54205c", "#782c80", "#9a3ea0", "#bc60bc", "#e090d4"]
 TEAL = ["#12303a", "#1c5560", "#2b8a86", "#4fc0a8"]
+WOOL = ["#2c2830", "#6c6468", "#98908c", "#bcb4a8", "#dcd4c4", "#f8f4e8"]
+FIELD = ["#1c2a2c", "#34504c", "#4c7060", "#6c9474", "#94b888", "#c4dcac"]
 RUANA = ["#3a1426", "#8c2c3a", "#c4482e", "#e06a2c", "#f29a3c", "#ffc65a"]
 COAT = ["#12101e", "#1d1d36", "#292b4c", "#363c66", "#475082", "#d8a040"]
 BLACK = ["#0e0b12", "#1d1620", "#2f2430", "#443540", "#5d4a50", "#80686a"]
@@ -153,6 +155,21 @@ WHO = {
         "legs": ("legs/pants/male", ramp(WHITE, SLICK)),
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, SLICK))}},
+    "abuela_paramo": {"skin": "bronze", "cloak": "wool", "straw": (["#1c1620", "#342a34", "#4c3e48", "#645460", "#80707a", "#a4949c"], "#c0443c"), "under": ["tail", "body", "legs", "feet", "shirt"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female_elderly", skin("bronze")),
+        "tail": ("hair/braid/adult/bg", ramp(HAIR, GREY)), "hair": ("hair/parted/adult", ramp(HAIR, GREY)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e2c20", "#8c402a", "#ac5a38", "#cc805a"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, ["#3a1024", "#6e1a34", "#9a2c48", "#c04460", "#e0687c", "#f8a4a8"]))}},
+    "calderero": {"skin": "olive", "grip": True, "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hair", "hood", "goggles"], "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male", skin("olive")),
+        "goggles": ("facial/glasses/round/adult", ramp(["#ffffff", "#dbdbdb", "#c39753", "#744b30", "#2b1c1d"], ["#fff0c0", "#ec7029", "#4d4a5d", "#34323f", "#1d131e"])),
+        "hair": ("hair/plain/adult", ramp(HAIR, BLACK)),
+        "hood": ("hat/cloth/bandana/adult", ramp(WHITE, ["#1c2030", "#2c3c5c", "#40587c", "#5c7c9c", "#84a4bc", "#b8d0dc"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "overalls": ("torso/aprons/overalls/male", ramp(WHITE, ["#2a1410", "#5a2c1c", "#804428", "#a05c34", "#c07c4c", "#e0a474"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#1c2030", "#3c4460", "#5c6684", "#7c88a4", "#a0acc0", "#ccd4dc"]))}},
     "nina_llanura": {"skin": "bronze", "child": True, "clothes": (["#3a1018", "#7c2430", "#b03c40", "#d85c50", "#f08468", "#ffb494"], ["#141c28", "#1b2a38", "#26404e", "#33586a", "#467484", "#6b98a0"]), "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("bronze")), "head": ("head/heads/human/child", skin("bronze")),
         "hair": ("hair/pigtails/adult", ramp(HAIR, BLACK))}},
@@ -182,7 +199,7 @@ def layer(path, clip, colors):
 def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
     """Tela sobre los hombros: se abre abajo, se retrasa al andar y ondea."""
     d = ImageDraw.Draw(frame)
-    pal, side, ahead = {"ruana": RUANA, "coat": COAT, "slicker": SLICK, "suri": PURPLE}[kind], face in (1, 3), -1 if face == 1 else 1
+    pal, side, ahead = {"ruana": RUANA, "coat": COAT, "slicker": SLICK, "suri": PURPLE, "wool": WOOL, "field": FIELD}[kind], face in (1, 3), -1 if face == 1 else 1
     rows = []
     for i in range(tall):
         t = i / (tall - 1)
@@ -206,6 +223,16 @@ def cloak(frame, kind, cx, top, face, lag, sway, back, tall):
                     color = TEAL[2] if u < .6 else TEAL[1]
                 if i == tall - 1:
                     color = pal[1] if x % 2 else pal[0]
+            elif kind == "wool":
+                # Lana cruda con una franja ancha oscura.
+                if tall - 8 <= i <= tall - 5:
+                    color = "#7c2c3c" if shade > 1 else "#54202c"
+                if i in (tall - 9, tall - 4):
+                    color = "#3c3440"
+                if i == tall - 1:
+                    color = pal[4] if x % 2 else pal[1]
+                if v == 4 and face == 2 and i < tall - 9:
+                    color = pal[1]
             elif kind == "suri":
                 # Franjas tejidas de lado a lado, con rombos.
                 if i in (4, 5):
@@ -367,7 +394,7 @@ def compose(name, clip):
                     lag = 0 if clip == "climb" else lag * .4 + (before - cx) * .9
                 before = cx
                 sway = math.sin(k * math.tau / max(4, cols) * (2 if clip in ("walk", "run") else 1))
-                tall = {"coat": 24, "ruana": 18, "slicker": 17, "suri": 19}[who["cloak"]] - (2 if clip == "run" else 0)
+                tall = {"coat": 24, "ruana": 18, "slicker": 17, "suri": 19, "wool": 21, "field": 15}[who["cloak"]] - (2 if clip == "run" else 0)
                 mid, neck = cx, top
                 if clip == "climb":  # Con un brazo arriba, la tela cuelga del cuello y no de la manga.
                     box = cut["head"].getbbox()
