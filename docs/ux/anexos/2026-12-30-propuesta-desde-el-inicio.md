@@ -312,4 +312,42 @@ La idea de la copia se mantiene. En todo el mapa enfermo se repite la misma piez
 
 ### Verificación
 
-`python tools/verify_basin_map.py plain` llega a los diez lugares de la historia. Falta montar el juego encima.
+`python tools/verify_basin_map.py plain` llega a los diez lugares de la historia.
+
+## La Llanura Marchita, jugable
+
+Diego aprobó el arte y pidió volverla jugable. Se llega caminando por la playa del oriente de la Costa sana, y se puede volver.
+
+### Recorrido
+
+1. Suri detiene al grupo para que no corten las matas. El cogollero y un armadillo enredado en un bulto de abono ocupan las nueve parcelas.
+2. En la bodega de su abuelo hay tres tinajas con maíz, fríjol y calabaza. En la pared están tallados el apellido de Suri y el de los vecinos del pozo.
+3. Se siembran las nueve parcelas dos veces. Después el puente queda libre.
+4. En el patio del silo hay un fumigador, y adentro un libro de compras. La familia de Suri y los Rasgo perdieron la tierra el mismo año.
+5. Rasgo aparece en el claro. Ilan decide si deja que Suri cuente lo de su madre, y eso queda guardado para el final del juego.
+6. Al vencer al Espectro vuelve el agua a la quebrada, que estuvo seca todo el tiempo.
+
+### La regla que se aprende y se usa
+
+La rotación tiene dos reglas. Ninguna parcela repite lo que ya tuvo y ninguna queda junto a otra igual. Un letrero en cada parcela muestra qué hubo antes, una raya roja separa a dos vecinas iguales y un sol marca lo que falta para la cosecha. Son dos cosechas porque con una sola no hay rotación, solo un tablero. Si el sol llega al final, el cogollero se come todo y se repite. Suri da la pista del tablero al segundo intento.
+
+El Espectro hace lo contrario. Se copia en dos o tres ecos, se cierra y recupera vida mientras quede uno. Cuando se acaban los ecos abre el pecho. Dos veces en la pelea siembra surcos de una sola planta, y la misma bolsa de semillas los corta con fríjol. Con menos de la mitad de la vida repite el golpe de garras.
+
+### El grupo
+
+Suri es la cuarta compañera y pelea con la azada. Aprende con la misma red que los demás. Los compañeros ya no le pegan a un jefe cerrado y van primero por lo que tenga alrededor.
+
+### Lo que encontraron las pruebas
+
+- La pelea duraba 36 segundos y el Espectro se copiaba una sola vez.
+- Los letreros de las parcelas tenían una raya encima que no dejaba leer el dibujo.
+- El rastrojo del puente alumbraba en rojo, como si fuera fuego.
+- Un surco salía detrás de un letrero del camino.
+- Al continuar la partida junto a las parcelas, el grupo entraba en pelea de una vez.
+- La caída de agua se alcanzaba a ver en el primer instante, con la quebrada seca.
+
+### Verificación
+
+`tools/verify_plain.tscn` juega la región entera y revisa 17 puntos. Pasó con siete semillas distintas. La pelea dura cerca de 50 segundos en manos de la prueba, que esquiva casi todo, así que a una persona le tomará más. La prueba acepta que un compañero tape al jefe hasta el 3 % de la pelea, cuando en la Costa el límite es 2 %, porque ahora son cuatro. `tools/verify_living_save.tscn` continúa la partida desde cada marca y cruza de ida y vuelta con la Costa.
+
+Falta que una persona diga si sesenta segundos por cosecha son muchos o pocos, y si la pelea se siente difícil.

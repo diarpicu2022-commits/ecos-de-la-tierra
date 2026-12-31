@@ -31,6 +31,7 @@ func _init() -> void:
 	guardian_bust = Rect2(54, 22, 68, 66)
 	cover = Vector2(86, 138)
 	spawn = Vector2(40, 480)
+	big_heart = Vector2.INF
 	cave = LivingDrain.new()
 	litter = LivingFlow.new()
 	lines_down = [{"who": "coral", "text": "¡Ya no puede más! Ilan, no es él. [wave amp=14 freq=6]Es lo que le echaron encima.[/wave]"}]

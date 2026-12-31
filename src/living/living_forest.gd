@@ -24,6 +24,7 @@ var arena := Rect2(1072, 292, 336, 240)
 var boss_home := Vector2(1240, 420)
 var ground_art := "ground"
 var gate_art := "fire"
+var gate_light := Color(1.0, 0.55, 0.25)
 var fall_sick := "fall"
 var ambient_file := "amb_forest"
 var tool_mark := 4
@@ -73,6 +74,9 @@ var fires: Array[Dictionary] = []
 var clock := 0.0
 var stop := 0
 var tremble := 0.0
+var big_heart := Vector2(172, 104)  ## Corazón escondido de la región.
+var big_word := "Lo guardaba el mirador"
+var wet := true  ## Hay agua, y peces, desde antes de sanar.
 var health := 0.0
 var heal_radius := 0.0
 var healing := false
@@ -180,7 +184,8 @@ func _ready() -> void:
 		birds.append({"p": Vector2(randf_range(100, 1380), randf_range(120, 1000)), "v": Vector2.ZERO, "z": 0.0, "f": false, "o": randf() * 9, "s": 1})
 	for i in 10:
 		flies.append({"h": Vector2(randf_range(80, 1400), randf_range(330, 1000)), "o": randf() * 99, "c": [DesignTokens.BLOOM_500, DesignTokens.AQUA_300, DesignTokens.EMBER_300, DesignTokens.BLOOM_300].pick_random()})
-	hearts.append({"p": Vector2(172, 104), "t": 9.0, "z": 4.0, "v": 0.0, "big": true})
+	if big_heart != Vector2.INF:
+		hearts.append({"p": big_heart, "t": 9.0, "z": 4.0, "v": 0.0, "big": true})
 	var how := arrive
 	arrive = ""
 	if not saving:
@@ -267,7 +272,7 @@ func add_prop(p: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://src/living/living_prop.gdshader")
 		m.set_shader_parameter("well", load(ART + kind + "_well.png"))
-		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets"] or kind.begins_with("shell")
+		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets", "mill", "silo", "harvester", "home", "well", "scarecrow", "sacks", "sign"] or kind.begins_with("shell")
 		m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
 		m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
 		prop_mats[kind] = m
@@ -353,7 +358,7 @@ func _fire(at: Vector2, gate: String) -> void:
 	s.material.set_shader_parameter("flicker", 2.0)
 	var l := PointLight2D.new()
 	l.texture = glow_texture
-	l.color = Color(1.0, 0.55, 0.25)
+	l.color = gate_light
 	l.position.y = -14
 	s.add_child(l)
 	things.add_child(s)
@@ -560,7 +565,7 @@ func release(foe: LivingFoe) -> void:
 		sound("foe_die", randf_range(1.0, 1.2), -13.0)
 		fx.ring(foe.position - Vector2(0, 10), 30, DesignTokens.EMBER_300)
 		fx.burst(foe.position - Vector2(0, 16), [DesignTokens.EMBER_300, DesignTokens.EMBER_400, Color("#5c5268")], 22, 150, 120, 2)
-	if randf() < 0.6:
+	if randf() < (0.15 if foe.kind == "echo" else 0.6):
 		_drop(foe.position)
 	var group: String = foe.get_meta("group")
 	if man:
@@ -1156,7 +1161,7 @@ func _tick_hearts(dt: float) -> void:
 			if h.big:
 				hero.max_hearts += 2
 				hero.hearts = hero.max_hearts
-				hud.announce("Un corazón más", "Lo guardaba el mirador")
+				hud.announce("Un corazón más", big_word)
 				_save()
 				fx.ring(hero.body(), 40, DesignTokens.BLOOM_500, 0.5)
 			hero.hearts = mini(hero.max_hearts, hero.hearts + 2)
@@ -1356,7 +1361,7 @@ func _draw_under() -> void:
 		var t := clock * (0.35 + i * 0.05) + i * 2.1
 		var p := Vector2(960 + sin(t) * 120, 868 + i * 18 + sin(t * 1.7) * 9).round()
 		var d := signf(cos(t))
-		if cell(p) == "W":
+		if cell(p) == "W" and (wet or health > 0.5):
 			under.draw_rect(Rect2(p, Vector2(9, 3)), Color(0.05, 0.13, 0.28, 0.55))
 			under.draw_rect(Rect2(p + Vector2(-3 if d > 0 else 9, -1), Vector2(3, 5)), Color(0.05, 0.13, 0.28, 0.55))
 	for s in shots:

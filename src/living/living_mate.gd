@@ -2,7 +2,7 @@ class_name LivingMate
 extends Node2D
 ## Un compañero. Camina por donde pisó Ilan y, cuando hay pelea, decide con su red neuronal.
 
-const HANDS := {"bruma": "spear", "coral": "oar", "nix": "wrench"}
+const HANDS := {"bruma": "spear", "coral": "oar", "nix": "wrench", "suri": "hoe"}
 const GAP := 9  ## Huellas de distancia entre uno y otro. Cada huella son 4 px.
 var world: LivingForest
 var cast: LivingCast
@@ -174,7 +174,8 @@ func _pick() -> Node2D:
 		if not big and (t.position.distance_to(hero.position) > 200.0 or not world.sees(cast.position, t.position)):
 			continue
 		# En sintonía todos van sobre el que golpea Ilan. Sin ella, cada quien por su lado.
-		var cost := cast.position.distance_to(t.position) * (1.0 - world.band.sync) + hero.position.distance_to(t.position) * world.band.sync
+		# Un jefe cerrado no se golpea: primero lo que haya alrededor.
+		var cost := (400.0 if big and LivingBand.closed(t) else 0.0) + cast.position.distance_to(t.position) * (1.0 - world.band.sync) + hero.position.distance_to(t.position) * world.band.sync
 		if cost < low:
 			low = cost
 			best = t
@@ -286,19 +287,19 @@ func _spot(close: bool) -> Vector2:
 		var room_at := func(s: float) -> bool: return room.has_point(t + Vector2(s * (world.cover.x + 14.0), 20))
 		var own := signf(cast.position.x - t.x) if absf(cast.position.x - t.x) > 20.0 else side
 		side = own
-		# Coral va del otro lado de Bruma si hay cómo pasar por detrás del jefe.
-		if row == 1 and world.mates[0].side == own and room_at.call(-own) and t.y - 40.0 > world.arena.position.y:
+		# Van por parejas, uno a cada lado, si hay cómo pasar por detrás del jefe.
+		if row % 2 == 1 and world.mates[row - 1].side == own and room_at.call(-own) and t.y - 40.0 > world.arena.position.y:
 			side = -own
 		if not room_at.call(side) and room_at.call(-side):
 			side = -side
-		var y: float = [28.0, 44.0, -24.0][row]
+		var y: float = [28.0, 44.0, -24.0, 4.0][row]
 		var spot := t + Vector2(side * ((world.cover.x + 10.0) if close else world.cover.y), y)
 		spot = spot.clamp(world.arena.position + Vector2(16, 40), world.arena.end - Vector2(16, 12))
 		if absf(spot.x - t.x) < world.cover.x + 4.0:
 			spot.y = maxf(world.arena.position.y + 16.0, t.y - 24.0)  # No cabe al lado: pasa por detrás.
 		return spot
 	# Lo rodean: Ilan de un lado y ellos en los otros tres.
-	var way := (world.hero.position - t).normalized().rotated([2.1, -2.1, PI][row])
+	var way := (world.hero.position - t).normalized().rotated([2.1, -2.1, PI, 1.2][row])
 	if way == Vector2.ZERO or not world.open_at(t + way * 30.0) or world.cell(t + way * 66.0) in "FWX":
 		way = (cast.position - t).normalized() if cast.position != t else Vector2.RIGHT
 	if not close:

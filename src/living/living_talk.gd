@@ -5,9 +5,9 @@ extends Control
 
 signal finished
 
-const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario", "nix", "gemela", "nino_costa"]
-const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz", "nix": "Nix", "gemela": "Amparo", "nino_costa": "Niño de la playa"}
-const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9, "nix": 1.08, "gemela": 1.12, "nino_costa": 1.6}
+const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario", "nix", "gemela", "nino_costa", "suri", "campesina", "fumigador", "nina_llanura"]
+const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz", "nix": "Nix", "gemela": "Amparo", "nino_costa": "Niño de la playa", "suri": "Suri", "campesina": "Campesina", "nina_llanura": "Niña de la Llanura"}
+const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9, "nix": 1.08, "gemela": 1.12, "nino_costa": 1.6, "suri": 0.94, "campesina": 1.05, "nina_llanura": 1.55}
 const WIDTH := 236.0
 
 var world: LivingForest

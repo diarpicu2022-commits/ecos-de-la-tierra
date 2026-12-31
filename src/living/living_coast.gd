@@ -39,7 +39,7 @@ func _init() -> void:
 		{"who": "guardian", "text": "Me echaron encima todo lo que les sobraba. Ya no me acordaba de que yo era arrecife."},
 		{"who": "coral", "mood": "happy", "text": "¡Mira, tortugas! ¡Tres! ¡No, cuatro!"},
 		{"who": "nix", "text": "Coral. Debajo de todo tenía coral. Eso sí no lo pude haber armado yo."}]
-	farewell = ["La Costa brilla", "Las tortugas encontraron el camino", "El camino sigue a la Llanura Marchita, que todavía se está construyendo"]
+	farewell = ["La Costa brilla", "Las tortugas encontraron el camino", "La playa del oriente lleva a la Llanura Marchita"]
 
 
 func _build_actors() -> void:
@@ -335,10 +335,15 @@ func _triggers() -> void:
 			_meet_boss()
 	elif hero.position.y < 14.0 and hero.velocity.y < -10.0:
 		_cross("res://scenes/living_basin.tscn")
+	elif hero.position.x > 1424.0 and hero.position.y > 800.0 and hero.velocity.x > 10.0 and not cave.inside(hero.position):
+		if mark >= 7:
+			_cross("res://scenes/living_plain.tscn")
+		elif hud.title_time <= 0.0 and hud.hint_time <= 0.0:
+			hud.say("Por ahí se va a la Llanura. Primero hay que limpiar la playa", 3.0)
 
 
 func _back_door() -> Vector2:
-	return spawn
+	return Vector2(1392, 890) if came == "plain" else spawn
 
 
 func _refuge() -> Vector2:

@@ -2,8 +2,8 @@ class_name LivingFoe
 extends Node2D
 ## Brasas del Bosque: tocones que saltan y piñas que abren las escamas y escupen semillas.
 
-const ART := {"leaper": "stump_foe", "spitter": "cone_foe", "frog": "tar_frog", "drum": "drum_foe", "crab": "crab_foe", "bag": "bag_foe"}
-const REACH := {"leaper": 92.0, "spitter": 160.0, "frog": 92.0, "drum": 150.0, "crab": 96.0, "bag": 160.0}
+const ART := {"leaper": "stump_foe", "spitter": "cone_foe", "frog": "tar_frog", "drum": "drum_foe", "crab": "crab_foe", "bag": "bag_foe", "worm": "worm_foe", "sack": "sack_foe", "echo": "echo_foe"}
+const REACH := {"leaper": 92.0, "spitter": 160.0, "frog": 92.0, "drum": 150.0, "crab": 96.0, "bag": 160.0, "worm": 96.0, "sack": 150.0, "echo": 100.0}
 var world: LivingForest
 var kind := "leaper"
 var sprite := Sprite2D.new()
@@ -31,7 +31,7 @@ func _ready() -> void:
 	sprite.offset = Vector2(-32, -62)
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = load("res://src/living/living_beast.gdshader")
-	if kind in ["spitter", "drum", "bag"]:
+	if kind in ["spitter", "drum", "bag", "sack"]:
 		life = 4
 	add_child(sprite)
 	glow.texture = world.glow_texture
@@ -81,14 +81,14 @@ func tick(dt: float) -> void:
 			lift = 0.0
 			squash = squash.lerp(Vector2(1.12, 0.86), 0.25)
 			flash = 0.5 if int(clock * 14) % 2 == 0 else 0.0
-			if clock > 0.48:
-				if kind == "drum":
+			if clock > (0.4 if kind == "echo" else 0.48):
+				if kind in ["drum", "sack"]:
 					# Rueda derecho: se esquiva de lado.
 					velocity = to.normalized() * 250.0
 					side = signf(to.x) if absf(to.x) > 3.0 else 1.0
 					world.sound("slam", 1.5, -14.0)
 					_go("leap")
-				elif kind in ["leaper", "frog", "crab"]:
+				elif kind in ["leaper", "frog", "crab", "worm", "echo"]:
 					target = world.prey(position, 90.0)
 					if target == hero.position:
 						target += hero.velocity * 0.15
@@ -100,12 +100,12 @@ func tick(dt: float) -> void:
 					world.spit(position - Vector2(0, 18), to.normalized())
 					squash = Vector2(0.8, 1.3)
 					_go("rest")
-		"leap" when kind == "drum":
+		"leap" when kind in ["drum", "sack"]:
 			facing = side
 			if to.length() < 22.0:
 				hero.damage(1, position)
 			if int(clock * 60) % 6 == 0:
-				world.fx.burst(position, [Color("#2c2538"), Color("#61557a")], 2, 50, 30)
+				world.fx.burst(position, [Color("#2c2538"), Color("#61557a")] if kind == "drum" else [Color("#c8b8a4"), Color("#f6eed8")], 2, 50, 30)
 			if clock > 0.8:
 				velocity = Vector2.ZERO
 				squash = Vector2(0.9, 1.12)
@@ -122,7 +122,7 @@ func tick(dt: float) -> void:
 				_go("rest")
 		"rest":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 8.0)
-			if clock > (0.75 if kind in ["leaper", "frog", "crab"] else 1.3):
+			if clock > (0.75 if kind in ["leaper", "frog", "crab", "worm", "echo"] else 1.3):
 				_go("roam")
 		"hit":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 7.0)
@@ -155,7 +155,7 @@ func _pose() -> void:
 			f = mini(4, int(clock / 0.09))
 		"leap":
 			row = 2
-			f = int(phase * 12.0) % 2
+			f = int(phase * 12.0) % (4 if kind == "sack" else 2)
 		"rest":
 			row = 3
 			f = mini(3, int(clock / 0.1))
