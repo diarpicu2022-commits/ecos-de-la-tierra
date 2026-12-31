@@ -109,6 +109,8 @@ var met := false  ## Ya habló con el soldado.
 var saving := true
 var under_rows := 34  ## Filas del mapa de afuera.
 var feed_from: Array = []
+var walk: Array = []  ## Rejilla de 4 px en hexadecimal: lo que el dibujo no deja pisar (`tools/gen_living_walk.py`).
+var bridge := Rect2()
 
 
 func _ready() -> void:
@@ -120,6 +122,7 @@ func _ready() -> void:
 	cells = data.cells
 	under_rows = cells.size()
 	canopy = data.canopy
+	walk = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_walk.json"))[data_path.get_file().trim_prefix("living_").trim_suffix(".json")]
 	glow_texture = _glow()
 	_build_ground(data)
 	under.z_index = 0
@@ -259,6 +262,14 @@ func _build_ground(data: Dictionary) -> void:
 	b.texture = load(ART + "bridge.png")
 	b.position = Vector2(data.bridge[0], data.bridge[1]) * tile
 	add_child(b)
+	# La baranda de adelante va en el orden de los personajes: tapa las piernas de quien cruza.
+	var rail := Sprite2D.new()
+	rail.centered = false
+	rail.texture = load(ART + "bridge_rail.png")
+	rail.position = b.position + Vector2(0, 47)
+	rail.offset = Vector2(0, -47)
+	things.add_child(rail)
+	bridge = Rect2(b.position, Vector2(160, 64))
 
 
 func _build_props(data: Dictionary) -> void:
@@ -388,7 +399,7 @@ func open_at(p: Vector2, big := false) -> bool:
 	for d: Vector2 in [Vector2(-7, -5), Vector2(7, -5), Vector2(-7, 2), Vector2(7, 2)]:
 		if cell(p + d) in "FWX":
 			return false
-	if not big and shaded(p):
+	if not big and (shaded(p) or drawn(p + Vector2(-5, 0)) or drawn(p + Vector2(5, 0))):
 		return false
 	for s in solids:
 		var d := Vector2(p.x - s.x, (p.y - s.y) * 1.5)
@@ -402,6 +413,15 @@ func open_at(p: Vector2, big := false) -> bool:
 	if stage == "boss" and not arena.has_point(p):
 		return false
 	return true
+
+
+## Lo que está dibujado ahí es roca, agua, baranda o la base de una máquina.
+func drawn(p: Vector2) -> bool:
+	var x := int(p.x) >> 2
+	var y := int(p.y) >> 2
+	if y < 0 or y >= walk.size() or x < 0 or x >= walk[0].length() * 4:
+		return false
+	return (walk[y].unicode_at(x >> 2) & 15) + (9 if walk[y].unicode_at(x >> 2) > 57 else 0) & (8 >> (x & 3)) != 0
 
 
 ## Detrás de una copa no se camina: el bosque es una masa y el claro es el camino.
@@ -420,6 +440,8 @@ func slide(p: Vector2, delta: Vector2, big := false) -> Vector2:
 	for i in steps:
 		if open_at(p + d, big):
 			p += d
+		elif not big and absf(d.x) > absf(d.y) and bridge.grow(14).has_point(p) and _board(p, d):
+			p.y += clampf(bridge.position.y + 45 - p.y, -absf(d.x), absf(d.x))
 		elif open_at(p + Vector2(d.x, 0), big):
 			p.x += d.x
 		elif open_at(p + Vector2(0, d.y), big):
@@ -434,12 +456,25 @@ func slide(p: Vector2, delta: Vector2, big := false) -> Vector2:
 	return p
 
 
+## Al llegar al puente por un lado de la entrada, los pies buscan las tablas.
+func _board(p: Vector2, _d: Vector2) -> bool:
+	var to := bridge.position.y + 45.0
+	return absf(p.y - to) > 1.0 and open_at(p + Vector2(0, signf(to - p.y) * 2.0))
+
+
 func ledge(p: Vector2) -> bool:
-	return cell(p + Vector2(0, 8)) == "F" and landing(p) != Vector2.INF
+	return _brink(p) > 0.0 and landing(p) != Vector2.INF
+
+
+## A cuánto queda la pared hacia abajo. Los pies paran antes, donde empieza la roca dibujada.
+func _brink(p: Vector2) -> float:
+	if cell(p + Vector2(0, 8)) == "F":
+		return 8.0
+	return 26.0 if drawn(p + Vector2(0, 6)) and cell(p + Vector2(0, 26)) == "F" else 0.0
 
 
 func landing(p: Vector2) -> Vector2:
-	var y := floorf((p.y + 8) / tile)
+	var y := floorf((p.y + _brink(p)) / tile)
 	while cell(Vector2(p.x, y * tile + 4)) == "F":
 		y += 1
 		if y > 40:
