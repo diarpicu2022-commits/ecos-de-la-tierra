@@ -3,7 +3,7 @@ extends RefCounted
 ## Partida de las regiones nuevas. Un archivo local de texto, sin nombre ni datos de quien juega.
 
 const VERSION := 2
-const REGIONS := ["forest", "basin", "coast", "plain"]
+const REGIONS := ["forest", "basin", "coast", "plain", "peak"]
 static var path := "user://bosque vivo.json"
 
 
@@ -38,17 +38,19 @@ static func read() -> Dictionary:
 		d = {"version": 2.0, "region": "forest", "max_hearts": d.get("max_hearts"), "regions": {"forest": d}}
 	if d.get("version") != float(VERSION) or not d.get("max_hearts") is float or not d.get("region") in REGIONS or not d.get("regions") is Dictionary:
 		return {}
-	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 14), "regions": {}, "band": d.get("band", {})}
+	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 16), "regions": {}, "band": d.get("band", {})}
 	for name: String in REGIONS:
 		var r: Variant = d.regions.get(name)
 		if r is Dictionary and r.get("mark") is float:
-			out.regions[name] = {"mark": clampi(int(r.mark), 0, 7), "helped": r.get("helped") is bool and r.helped, "met": r.get("met") is bool and r.met}
+			out.regions[name] = {"mark": clampi(int(r.mark), 0, 7), "helped": r.get("helped") is bool and r.helped, "met": r.get("met") is bool and r.met,
+				# Las partidas de antes no decían cuál corazón se había encontrado: se deduce del total.
+				"heart": r.heart if r.get("heart") is bool else d.max_hearts > {"forest": 10.0, "plain": 12.0}.get(name, 99.0)}
 	return out if out.regions.has(out.region) else {}
 
 
 static func region(name: String) -> Dictionary:
 	var d := read()
-	var out := {"mark": 0, "helped": false, "met": false}
+	var out := {"mark": 0, "helped": false, "met": false, "heart": false}
 	out.merge(d.get("regions", {}).get(name, {}), true)
 	out["max_hearts"] = d.get("max_hearts", 10)
 	return out

@@ -44,7 +44,7 @@ func _init() -> void:
 		{"who": "guardian", "text": "Me pidieron que fuera uno solo. Yo era tres que se cuidaban."},
 		{"who": "coral", "mood": "happy", "text": "¡La quebrada! ¡Está bajando agua por la quebrada!"},
 		{"who": "suri", "mood": "happy", "text": "Huele a lluvia. En este campo nadie decía eso desde que yo era niña."}]
-	farewell = ["La Llanura florece", "La quebrada volvió a bajar", "El camino del sur sube a la Cumbre Menguante, que todavía se está construyendo"]
+	farewell = ["La Llanura florece", "La quebrada volvió a bajar", "El camino del sur sube a la Cumbre Menguante"]
 
 
 func _build_actors() -> void:
@@ -289,9 +289,15 @@ func _meet_boss() -> void:
 	boss._go("stalk")
 
 
-func boss_down() -> void:
-	(boss as LivingSpecter).clear_echoes()
+## Lo que el jefe tenga regado se recoge antes de contar cómo quedó.
+func _sweep() -> void:
+	if boss is LivingSpecter:
+		(boss as LivingSpecter).clear_echoes()
 	(litter as LivingBeds).items.clear()
+
+
+func boss_down() -> void:
+	_sweep()
 	puddles.clear()
 	globs.clear()
 	await super()
@@ -340,10 +346,15 @@ func _triggers() -> void:
 			_meet_boss()
 	elif hero.position.x < 14.0 and hero.velocity.x < -10.0 and not cave.inside(hero.position):
 		_cross("res://scenes/living_coast.tscn")
+	elif hero.position.y > 1170.0 and hero.velocity.y > 10.0 and not cave.inside(hero.position) and stage != "boss":
+		if mark >= 7:
+			_cross("res://scenes/living_peak.tscn")
+		elif hud.title_time <= 0.0 and hud.hint_time <= 0.0:
+			hud.say("Por ahí se sube a la Cumbre. Primero hay que sanar la Llanura", 3.0)
 
 
 func _back_door() -> Vector2:
-	return spawn
+	return Vector2(1088, 1140) if came == "peak" else spawn
 
 
 func _refuge() -> Vector2:
@@ -351,8 +362,7 @@ func _refuge() -> Vector2:
 
 
 func fallen() -> void:
-	(boss as LivingSpecter).clear_echoes()
-	(litter as LivingBeds).items.clear()
+	_sweep()
 	await super()
 
 
@@ -362,7 +372,7 @@ func restore(d: Dictionary) -> void:
 	met = d.met
 	hero.max_hearts = d.max_hearts
 	hero.hearts = hero.max_hearts
-	if hero.max_hearts > 12:
+	if d.get("heart", false):
 		hearts = hearts.filter(func(h: Dictionary) -> bool: return not h.big)
 	if mark >= 2:
 		_clear("meadow", "")

@@ -21,6 +21,8 @@ low = [(x, 11) for x in range(17, 25)] + [(24, 10), (24, 9)]
 link = [(20, 6), (20, 7), (20, 9), (20, 10)]
 LITTER = list(dict.fromkeys(top + mid + low + link))
 PLUG = [(12, 6), (12, 7)]
+HANG = ["#1a1018", "#34222a", "#4a3032", "#64423c", "#80584a", "#9c705a"]  # Lo que cuelga del techo: raíces, o hielo en la Cumbre.
+SPIKES = False
 BIG_ROOTS, LIGHTS, TINT = True, ((6, 17), (25, 16)), (.86, .84, 1.14)
 ROCKS = [(18, 6, 1), (22, 7, 2), (18, 10, 3), (22, 10, 1), (26, 6, 2)]
 
@@ -66,13 +68,18 @@ def cave():
                 s.line((x * T, (y + 1) * T + i, x * T + 31, (y + 1) * T + i), fill=(14, 8, 28, int(130 * (1 - i / 18))))
     img.alpha_composite(shade)
     p = Page(W * T, H * T, (0, 0))
-    pal = ["#1a1018", "#34222a", "#4a3032", "#64423c", "#80584a", "#9c705a"]
+    pal = HANG
     for x, y in sorted(FLOOR):
         if (x, y - 1) not in FLOOR and (x, y - 1) in walls and rnd.random() < .42:
             a = x * T + rnd.randrange(6, 26)
             z = (y - 2) * T - 4
             drop = rnd.randrange(44, 70)
             bend = rnd.randrange(-14, 15)
+            if SPIKES:  # Carámbanos: caen rectos y en racimo.
+                for e, k, r in ((-11, .55, 4), (10, .7, 4.6), (0, 1, 6)):
+                    p.limb([(a + e, z), (a + e, z + drop * k * .5), (a + e, z + drop * k)], [r, r * .62, .5], pal, a + e, False)
+                    p.dots([(a + e - r * .3, z + j) for j in range(6, int(drop * k * .6))], pal[5])
+                continue
             p.limb([(a, z), (a + bend, z + drop * .55), (a + bend * .3, z + drop)], [6, 4, 1], pal, a)
             p.limb([(a + bend * .7, z + drop * .4), (a + bend + 12, z + drop * .75)], [2.6, .8], pal, a, False)
     # Dos raíces grandes que cruzan el piso junto al brote.

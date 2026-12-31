@@ -109,6 +109,7 @@ var met := false  ## Ya habló con el soldado.
 var saving := true
 var under_rows := 34  ## Filas del mapa de afuera.
 var feed_from: Array = []
+var shot_tint := DesignTokens.EMBER_400
 var walk: Array = []  ## Rejilla de 4 px en hexadecimal: lo que el dibujo no deja pisar (`tools/gen_living_walk.py`).
 var bridge := Rect2()
 
@@ -875,7 +876,7 @@ func reach(step: int) -> void:
 func _save() -> void:
 	if not saving:
 		return
-	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met}, band.to_dict()):
+	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met, "heart": big_heart != Vector2.INF and not hearts.any(func(h: Dictionary) -> bool: return h.big)}, band.to_dict()):
 		hud.saved = 2.2
 	else:
 		hud.say("No se pudo guardar la partida en este equipo", 5.0)
@@ -961,7 +962,7 @@ func restore(d: Dictionary) -> void:
 	met = d.met
 	hero.max_hearts = d.max_hearts
 	hero.hearts = hero.max_hearts
-	if hero.max_hearts > 10:
+	if d.get("heart", false):
 		hearts = hearts.filter(func(h: Dictionary) -> bool: return not h.big)
 	if mark >= 2:
 		_clear("meadow", "gate_a")
@@ -1164,7 +1165,7 @@ func _tick_shots(dt: float) -> void:
 	for s in shots:
 		s.p += s.v * dt
 		s.t -= dt
-		fx.drift(s.p + Vector2(randf_range(-2, 2), randf_range(-2, 2)), DesignTokens.EMBER_400 if not s.mine else Color.WHITE, Vector2(0, -12), 0.25, 2, 0.0)
+		fx.drift(s.p + Vector2(randf_range(-2, 2), randf_range(-2, 2)), shot_tint if not s.mine else Color.WHITE, Vector2(0, -12), 0.25, 2, 0.0)
 		if s.mine:
 			for f: Node2D in _targets():
 				if (f.position - Vector2(0, 18) - s.p).length() < (44.0 if f == boss else 20.0):
@@ -1197,6 +1198,7 @@ func _tick_hearts(dt: float) -> void:
 				hero.max_hearts += 2
 				hero.hearts = hero.max_hearts
 				hud.announce("Un corazón más", big_word)
+				h.big = false  # Así la partida guarda que este ya se encontró.
 				_save()
 				fx.ring(hero.body(), 40, DesignTokens.BLOOM_500, 0.5)
 			hero.hearts = mini(hero.max_hearts, hero.hearts + 2)

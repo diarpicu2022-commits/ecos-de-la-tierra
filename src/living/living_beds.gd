@@ -15,6 +15,8 @@ var old: Array[int] = []
 var fixed := -1  ## La que ya venía sembrada no se cambia.
 var left := 0.0
 var going := false
+var bits: Array = [Color("#f06a5a"), Color("#f4e0ac"), Color.WHITE]
+var straw: Array = [Color("#d6b674"), Color("#f6e2a8")]
 var items: Array[Dictionary] = []
 var pop: Array[float] = []
 var art := {DRY: load("res://assets/world/living/bed_dry.png"), MAIZE: load("res://assets/world/living/bed_maize.png"),
@@ -131,7 +133,7 @@ func break_row(p: Vector2) -> bool:
 			i.t = 0.0
 			world.sound("heart", 1.1, -8.0)
 			world.fx.ring(i.p + FACE, 34, DesignTokens.EMBER_300)
-			world.fx.burst(i.p + FACE, [Color("#f06a5a"), Color("#f4e0ac"), Color.WHITE], 14, 90, 70)
+			world.fx.burst(i.p + FACE, bits, 14, 90, 70)
 			return true
 	return false
 
@@ -160,7 +162,7 @@ func tick(dt: float) -> void:
 			world.sound("foe_die", 0.6, -8.0)
 			for n in 16:
 				var from: Vector2 = i.p + FACE + Vector2(randf_range(-28, 28), randf_range(-14, 14))
-				world.fx.drift(from, [Color("#d6b674"), Color("#f6e2a8")].pick_random(), (world.boss.position - Vector2(0, 60) - from) * 1.3, 0.75, 3, 0.0)
+				world.fx.drift(from, straw.pick_random(), (world.boss.position - Vector2(0, 60) - from) * 1.3, 0.75, 3, 0.0)
 	items = items.filter(func(i: Dictionary) -> bool: return i.k == MAIZE or i.t < 2.4)
 
 

@@ -193,7 +193,9 @@ def cliffs(season, foot=(True, True)):
         a[~rung] = 0
         out.alpha_composite(Image.fromarray(a, "RGBA"), (x * T, y * T))
     for cx, cy in (CAVE, HOLLOW):
-        out.alpha_composite(cut(ft, 1, 0, 3, 3), (cx * T, cy * T))
+        mouth = np.asarray(cut(ft, 1, 0, 3, 3)).copy()
+        mouth[50:64, 5:91] = mouth[46:48, 5:91].repeat(7, 0)  # La ficha trae un escalón a media altura que partía la boca en dos.
+        out.alpha_composite(Image.fromarray(mouth, "RGBA"), (cx * T, cy * T))
     return out, rock, shade
 
 
