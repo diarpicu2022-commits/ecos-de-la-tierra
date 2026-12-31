@@ -10,6 +10,8 @@ var puddles: Array[Dictionary] = []
 var globs: Array[Dictionary] = []
 var frogs: Array[Dictionary] = []
 var air := Node2D.new()
+var burns := true  ## Los charcos queman. Las redes de la Costa solo enredan.
+var goo := [Color("#2c2538"), Color("#61557a"), Color("#d2508c")]
 var frog_art: Texture2D = load("res://assets/world/living/frog.png")
 
 
@@ -37,7 +39,7 @@ func _init() -> void:
 		{"who": "guardian", "text": "Me tragué lo que nadie quiso recoger. Creí que así bajaría limpia."},
 		{"who": "coral", "mood": "happy", "text": "¡Se ve el fondo! ¡Ilan, mira, se ve el fondo!"},
 		{"who": "ilan", "mood": "happy", "text": "Lo que cae aquí termina en el mar. Hay que seguir el río."}]
-	farewell = ["La Cuenca corre", "El agua vuelve a tener fondo", "El río va hacia la Costa Quebrada, que todavía se está construyendo"]
+	farewell = ["La Cuenca corre", "El agua vuelve a tener fondo", "El camino del sur baja a la Costa Quebrada"]
 
 
 func _build_actors() -> void:
@@ -84,11 +86,11 @@ func _build_actors() -> void:
 	add_child(air)
 
 
-func _worker(at: Vector2) -> void:
+func _worker(at: Vector2, who := "operario", tool := "wrench", goodbye := "El operario suelta la llave y corre") -> void:
 	var f := LivingLogger.new()
-	f.who = "operario"
-	f.tool = "wrench"
-	f.goodbye = "El operario suelta la llave y corre"
+	f.who = who
+	f.tool = tool
+	f.goodbye = goodbye
 	f.world = self
 	f.kind = "logger"
 	f.position = at
@@ -171,7 +173,7 @@ func _tick_shots(dt: float) -> void:
 		g.t += dt
 		if g.t >= g.n:
 			sound("step2", 0.5, -8.0)
-			fx.burst(g.b, [Color("#2c2538"), Color("#61557a"), Color("#d2508c")], 9, 70, 50, 2)
+			fx.burst(g.b, goo, 9, 70, 50, 2)
 			if hero.position.distance_to(g.b) < 24.0:
 				hero.damage(1, g.b)
 			if puddles.size() < 9:
@@ -179,7 +181,7 @@ func _tick_shots(dt: float) -> void:
 	globs = globs.filter(func(g: Dictionary) -> bool: return g.t < g.n)
 	for q in puddles:
 		q.t -= dt
-		if _in(q, hero.position) and hero.state == "free":
+		if burns and _in(q, hero.position) and hero.state == "free":
 			q["burn"] = q.get("burn", 0.0) + dt
 			if q.burn > 0.7:
 				q.burn = 0.0
@@ -196,12 +198,28 @@ func _draw_under() -> void:
 	for q in puddles:
 		var k := minf(1.0, minf(q.t, 11.0 - q.t) * 4.0)
 		under.draw_set_transform(q.p, 0.0, Vector2(1.0, 0.62) * k)
-		under.draw_circle(Vector2.ZERO, 25.0, Color("#0c0912"))
-		under.draw_circle(Vector2.ZERO, 22.0, Color("#2c2538"))
-		for i in 4:
-			under.draw_arc(Vector2.ZERO, 15.0, clock * 0.8 + i * 1.5, clock * 0.8 + i * 1.5 + 1.0, 8, [Color("#d2508c"), Color("#4fc0a8"), Color("#e6d25a"), Color("#8a5ad0")][i], 2.0)
+		_draw_puddle()
 	under.draw_set_transform(Vector2.ZERO)
 	super()
+
+
+func _draw_puddle() -> void:
+	under.draw_circle(Vector2.ZERO, 25.0, Color("#0c0912"))
+	under.draw_circle(Vector2.ZERO, 22.0, Color("#2c2538"))
+	for i in 4:
+		under.draw_arc(Vector2.ZERO, 15.0, clock * 0.8 + i * 1.5, clock * 0.8 + i * 1.5 + 1.0, 8, [Color("#d2508c"), Color("#4fc0a8"), Color("#e6d25a"), Color("#8a5ad0")][i], 2.0)
+
+
+func _draw_glob(p: Vector2, _k: float) -> void:
+	air.draw_circle(p, 7.0, Color("#0c0912"))
+	air.draw_circle(p - Vector2(1, 1), 5.0, Color("#413750"))
+	air.draw_rect(Rect2((p - Vector2(3, 3)).round(), Vector2(3, 2)), Color("#e6d25a"))
+
+
+func _draw_freed(f: Dictionary) -> void:
+	var jump := fmod(f.t, 0.6) < 0.36
+	var up := sin(fmod(f.t, 0.6) / 0.36 * PI) * 12.0 if jump else 0.0
+	air.draw_texture_rect_region(frog_art, Rect2((f.p - Vector2(16, 26 + up)).round(), Vector2(32, 32)), Rect2(64 if jump else 0, 0, 32, 32), Color(1, 1, 1, minf(1.0, 5.0 - f.t)))
 
 
 func _draw_air() -> void:
@@ -211,13 +229,9 @@ func _draw_air() -> void:
 		air.draw_arc(Vector2.ZERO, 24.0, 0, TAU, 24, DesignTokens.EMBER_300, 2.0)
 		air.draw_set_transform(Vector2.ZERO)
 		var p: Vector2 = g.a.lerp(g.b, k) - Vector2(0, sin(k * PI) * 60.0)
-		air.draw_circle(p, 7.0, Color("#0c0912"))
-		air.draw_circle(p - Vector2(1, 1), 5.0, Color("#413750"))
-		air.draw_rect(Rect2((p - Vector2(3, 3)).round(), Vector2(3, 2)), Color("#e6d25a"))
+		_draw_glob(p, k)
 	for f in frogs:
-		var jump := fmod(f.t, 0.6) < 0.36
-		var up := sin(fmod(f.t, 0.6) / 0.36 * PI) * 12.0 if jump else 0.0
-		air.draw_texture_rect_region(frog_art, Rect2((f.p - Vector2(16, 26 + up)).round(), Vector2(32, 32)), Rect2(64 if jump else 0, 0, 32, 32), Color(1, 1, 1, minf(1.0, 5.0 - f.t)))
+		_draw_freed(f)
 
 
 ## La rana queda limpia y se va hacia el agua.
@@ -381,10 +395,12 @@ func _triggers() -> void:
 			_meet_boss()
 	elif hero.position.x < 14.0 and hero.velocity.x < -10.0 and stage != "boss" and not cave.inside(hero.position):
 		_cross("res://scenes/living_forest.tscn")
+	elif mark >= 7 and hero.position.y > 1130.0 and hero.velocity.y > 10.0 and not cave.inside(hero.position):
+		_cross("res://scenes/living_coast.tscn")
 
 
 func _back_door() -> Vector2:
-	return spawn
+	return Vector2(1180, 1096) if came == "coast" else spawn
 
 
 func _refuge() -> Vector2:

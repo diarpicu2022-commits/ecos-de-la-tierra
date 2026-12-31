@@ -211,3 +211,31 @@ La Cuenca y el Bosque son claros rodeados de monte. La Costa se abre. El acantil
 ### Verificación
 
 `python tools/verify_basin_map.py coast` recorre el mapa con las reglas de paso y llega a los nueve lugares de la historia. Falta montar el juego encima.
+
+## La Costa Quebrada, jugable
+
+Diego aprobó el arte. La región se juega completa, desde el camino del sur de la Cuenca hasta que el mar queda sano.
+
+### Lo que se juega
+
+1. Nix se une en la terraza. Ya son tres los que caminan detrás de Ilan, cada uno por donde pisó el anterior.
+2. En la playa están los cangrejos con balde y la bolsa que lleva una tortuga adentro. Al vencerlos recuperan su concha y su libertad, y Nix recupera su gancho.
+3. En la Bodega de la Marea bajan envases, latas y hojas por tres carriles. El gancho pasa cada pieza al carril hacia donde mira Ilan. Se perdonan dos errores.
+4. En el patio de la prensa hay dos bolsas y un vigilante.
+5. La prensa se reconvierte o se destruye. Si se destruye queda un montón de hierro en su lugar. Detrás aparece la placa de la Expedición Siete con los nombres de los padres de Ilan.
+6. Rasgo recuerda lo que pasó con el soldado del Bosque. Es la primera vez que una decisión de otra región cambia una conversación.
+7. El Gólem está cerrado y así no recibe daño. Después de cada golpe se le abre el pecho un momento. Dos veces llama fardos para armarse, y el gancho se los saca del camino.
+8. Al sanar aparece el arrecife que había debajo y cuatro tortugas cruzan la playa.
+
+El sonido del mar está hecho por código en `tools/gen_living_hold.py`.
+
+### Lo que encontró la revisión
+
+- El Gólem caía sin alcanzar a mostrar todos sus ataques. La pelea pasó a durar cerca de un minuto con el jugador automático.
+- Un fardo salía por debajo de la barra de vida. Se cambió de lugar.
+- El letrero del gancho se montaba sobre un diálogo. Ahora la conversación espera a que se vaya.
+- El marcador de la bodega quedaba debajo del piso. El mismo error escondía la franja de agua limpia del Desagüe Viejo, en la Cuenca, y se corrigieron los dos.
+
+### Verificación
+
+`tools/verify_coast.tscn` juega sola la región y pasa 13 de 13. La del guardado pasa 45 de 45, con las siete marcas de la Costa y el paso de ida y vuelta con la Cuenca. Falta que una persona la juegue.

@@ -3,7 +3,7 @@ extends RefCounted
 ## Partida de las regiones nuevas. Un archivo local de texto, sin nombre ni datos de quien juega.
 
 const VERSION := 2
-const REGIONS := ["forest", "basin"]
+const REGIONS := ["forest", "basin", "coast"]
 static var path := "user://bosque vivo.json"
 
 

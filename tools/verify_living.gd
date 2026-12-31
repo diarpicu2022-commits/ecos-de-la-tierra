@@ -7,7 +7,7 @@ extends Node
 ## Con ventana deja capturas en docs/ux/capturas/2026-12-30-vivo *.png.
 
 const OUT := "res://docs/ux/capturas/2026-12-30-vivo %s.png"
-const LIMIT := 60 * 60 * 4
+var limit := 60 * 60 * 4
 var world: LivingForest
 var frames := 0
 var ok := 0
@@ -240,7 +240,7 @@ func _physics_process(_dt: float) -> void:
 	if world.stage == "free" and was != "fin":
 		was = "fin"
 		_finish()
-	if frames > LIMIT:
+	if frames > limit:
 		print("  se acabó el tiempo en ", world.stage, " ", hero.position, " brasas ", world.foes.size(), " jefe ", world.boss.life)
 		check("termina", false)
 		_end()

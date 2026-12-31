@@ -2,8 +2,8 @@ class_name LivingFoe
 extends Node2D
 ## Brasas del Bosque: tocones que saltan y piñas que abren las escamas y escupen semillas.
 
-const ART := {"leaper": "stump_foe", "spitter": "cone_foe", "frog": "tar_frog", "drum": "drum_foe"}
-const REACH := {"leaper": 92.0, "spitter": 160.0, "frog": 92.0, "drum": 150.0}
+const ART := {"leaper": "stump_foe", "spitter": "cone_foe", "frog": "tar_frog", "drum": "drum_foe", "crab": "crab_foe", "bag": "bag_foe"}
+const REACH := {"leaper": 92.0, "spitter": 160.0, "frog": 92.0, "drum": 150.0, "crab": 96.0, "bag": 160.0}
 var world: LivingForest
 var kind := "leaper"
 var sprite := Sprite2D.new()
@@ -31,7 +31,7 @@ func _ready() -> void:
 	sprite.offset = Vector2(-32, -62)
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = load("res://src/living/living_beast.gdshader")
-	if kind in ["spitter", "drum"]:
+	if kind in ["spitter", "drum", "bag"]:
 		life = 4
 	add_child(sprite)
 	glow.texture = world.glow_texture
@@ -70,7 +70,7 @@ func tick(dt: float) -> void:
 				if clock > 0.8 and to.length() < REACH[kind] and world.may_attack(self):
 					_go("warn")
 					return
-				if kind == "spitter" and to.length() < 90.0:
+				if kind in ["spitter", "bag"] and to.length() < 90.0:
 					aim = position - to
 			lift = absf(sin(beat / 0.62 * PI)) * 7.0
 			velocity = (aim - position).normalized() * (52.0 if beat < 0.45 and aim.distance_to(position) > 6.0 else 0.0)
@@ -88,7 +88,7 @@ func tick(dt: float) -> void:
 					side = signf(to.x) if absf(to.x) > 3.0 else 1.0
 					world.sound("slam", 1.5, -14.0)
 					_go("leap")
-				elif kind in ["leaper", "frog"]:
+				elif kind in ["leaper", "frog", "crab"]:
 					target = hero.position + hero.velocity * 0.15
 					velocity = (target - position).limit_length(120.0) / 0.42
 					squash = Vector2(0.88, 1.16)
@@ -120,7 +120,7 @@ func tick(dt: float) -> void:
 				_go("rest")
 		"rest":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 8.0)
-			if clock > (0.75 if kind in ["leaper", "frog"] else 1.3):
+			if clock > (0.75 if kind in ["leaper", "frog", "crab"] else 1.3):
 				_go("roam")
 		"hit":
 			velocity = velocity.lerp(Vector2.ZERO, dt * 7.0)
@@ -139,7 +139,7 @@ func tick(dt: float) -> void:
 	sprite.material.set_shader_parameter("clock", phase)
 	sprite.material.set_shader_parameter("flash", flash)
 	glow.energy = (0.8 if kind in ["leaper", "spitter"] else 0.4) + sin(phase * 11.0) * 0.12
-	if randf() < 0.12 and kind != "frog":
+	if randf() < 0.12 and kind in ["leaper", "spitter", "drum"]:
 		world.fx.drift(position + Vector2(randf_range(-9, 9), -26 - lift), [DesignTokens.EMBER_300, DesignTokens.EMBER_400].pick_random(), Vector2(0, -34), 0.7, 1, 3.0)
 	queue_redraw()
 

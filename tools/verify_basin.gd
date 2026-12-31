@@ -126,7 +126,7 @@ func _physics_process(_dt: float) -> void:
 	if world.stage == "free" and was != "fin":
 		was = "fin"
 		_finish()
-	if frames > LIMIT:
+	if frames > limit:
 		print("  se acabó el tiempo en marca ", world.mark, " ", hero.position / 32.0, " jefe ", world.boss.life, " ", world.boss.state)
 		check("termina", false)
 		_end()
@@ -147,6 +147,7 @@ func _finish() -> void:
 	check("dejó charcos, hasta %d a la vez" % wiped, wiped >= 2)
 	check("la decisión del capataz quedó guardada", world.met and world.helped)
 	check("no quedan enemigos ni chorros cerrando el paso", world.foes.is_empty() and world.fires.all(func(f: Dictionary) -> bool: return f.off))
+	check("la pelea dura %.0f s" % (fight / 60.0), fight > 1200 and fight < 9000)
 	check("todo el mapa quedó sano", world.heal_radius > 1500.0 and world.health == 1.0)
 	check("los enemigos sí hacen daño, mínimo %d medios corazones, %d caídas" % [least, falls], least < 10)
 	_end()

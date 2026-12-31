@@ -28,6 +28,7 @@ func build() -> void:
 	g.centered = false
 	g.texture = load(ART + "drain.png")
 	g.position.y = off * 32
+	g.show_behind_parent = true  # El agua de _draw va encima del piso.
 	add_child(g)
 	for y: float in [4.5, 7.5, 10.5]:
 		world.add_prop({"k": "drums", "x": at(13.1, 0).x, "y": at(0, y - 1.2).y, "r": 16} if y < 5.0 else {"k": "rock2", "x": at(12.6, 0).x, "y": at(0, y + 0.9).y, "r": 9})

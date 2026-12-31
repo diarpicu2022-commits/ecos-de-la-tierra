@@ -14,6 +14,7 @@ const CAVE_LIGHT := Color(0.50, 0.45, 0.68)
 
 ## De dónde viene quien entra: vacío es la portada, «continue» la partida y «walk» a pie desde otra región.
 static var arrive := ""
+static var came := ""  ## Región de la que se sale.
 signal leaving(scene: String)
 
 ## Lo que cambia de una región a otra.
@@ -24,6 +25,7 @@ var boss_home := Vector2(1240, 420)
 var ground_art := "ground"
 var gate_art := "fire"
 var fall_sick := "fall"
+var ambient_file := "amb_forest"
 var tool_mark := 4
 var tool_texture: Texture2D = load("res://assets/world/living/hoe.png")
 var guardian_art := "guardian"
@@ -157,7 +159,7 @@ func _ready() -> void:
 	ambient.volume_db = -6.0
 	add_child(music)
 	add_child(ambient)
-	ambient.stream = _loop("amb_forest")
+	ambient.stream = _loop(ambient_file)
 	ambient.play()
 	_play_music("music_forest")
 	for i in 12:
@@ -256,7 +258,7 @@ func add_prop(p: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://src/living/living_prop.gdshader")
 		m.set_shader_parameter("well", load(ART + kind + "_well.png"))
-		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums"]
+		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets"] or kind.begins_with("shell")
 		m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
 		m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
 		prop_mats[kind] = m
@@ -844,7 +846,7 @@ func _menu_chosen(what: String) -> void:
 		if what == "Empezar de nuevo":
 			LivingSave.delete()
 		if what == "Continuar" and LivingSave.read().region != region:
-			_go_scene("res://scenes/living_basin.tscn", "continue")
+			_go_scene("res://scenes/living_%s.tscn" % LivingSave.read().region, "continue")
 			return
 		hud.visible = true
 		hud.black = 1.0
@@ -874,6 +876,7 @@ func _back_door() -> Vector2:
 
 func _go_scene(path: String, how: String) -> void:
 	arrive = how
+	came = region
 	get_tree().paused = false
 	if get_tree().current_scene == self:
 		get_tree().change_scene_to_file(path)
