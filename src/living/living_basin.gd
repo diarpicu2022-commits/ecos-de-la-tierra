@@ -5,7 +5,6 @@ extends LivingForest
 
 var coral := LivingCast.new()
 var foreman := LivingCast.new()
-var steps: Array[Vector2] = []
 var puddles: Array[Dictionary] = []
 var globs: Array[Dictionary] = []
 var frogs: Array[Dictionary] = []
@@ -432,7 +431,6 @@ func restore(d: Dictionary) -> void:
 	bruma.position = hero.position + Vector2(-22, 2)
 	coral.position = hero.position + Vector2(20, 4)
 	trail.clear()
-	steps.clear()
 	stage = "free" if mark == 7 else "meadow"
 	if mark == 7:
 		_plant_guardian()
@@ -450,10 +448,17 @@ func restore(d: Dictionary) -> void:
 func travel(to: Vector2, way: Vector2) -> void:
 	await super(to, way)
 	coral.position = to - way * 2.0 + Vector2(20, 0)
-	steps.clear()
 
 
 # --- Compañía ----------------------------------------------------------------
+
+func _muster() -> Array[LivingCast]:
+	return [bruma, coral]
+
+
+func _joined(who: LivingCast) -> bool:
+	return who == bruma or super(who)
+
 
 func _tick_friends(dt: float) -> void:
 	guardian.region_rect.position.x = guardian_size.x * (int(clock * 6.0) % 8)
@@ -462,47 +467,4 @@ func _tick_friends(dt: float) -> void:
 	if rasgo.visible and stage == "rasgo" and talk.visible:
 		rasgo.travel(Vector2.ZERO, dt)
 	foreman.travel(Vector2.ZERO, dt)
-	if stage == "boss" and boss.state != "sleep":
-		_bruma_in_fight(dt)
-		_coral_in_fight(dt)
-		return
-	_follow(bruma, hero.position, trail, 9, dt)
-	if stage in ["intro", "walk"]:
-		coral.travel(Vector2.ZERO, dt)
-		coral.face = hero.position - coral.position
-	else:
-		_follow(coral, bruma.position, steps, 9, dt)
-
-
-## Pisa donde pisó quien va delante, así nunca atraviesa un muro.
-func _follow(who: LivingCast, ahead: Vector2, path: Array[Vector2], gap: int, dt: float) -> void:
-	if path.is_empty() or path[-1].distance_to(ahead) > 4.0:
-		path.append(ahead)
-	if path.size() <= gap or who.position.distance_to(ahead) < 24.0:
-		who.travel(Vector2.ZERO, dt)
-		return
-	var from := who.position
-	who.position = from.move_toward(path[0], 2.0 + maxf(0.0, path.size() - gap - 5.0) * 0.2)
-	if who.position.distance_to(path[0]) < 3.0:
-		path.pop_front()
-	if on_ladder(who.position):
-		who.beat += (who.position - from).length() / 7.0
-		who.pose("climb", int(who.beat) % 6)
-	else:
-		who.travel(who.position - from, dt)
-
-
-## Coral espera del otro lado de Bruma. Entre los dos queda libre la cara del Devorador.
-func _coral_in_fight(dt: float) -> void:
-	var side := -signf(bruma.position.x - boss.position.x)
-	var goal := (boss.position + Vector2(side * cover.y, 44.0)).clamp(arena.position + Vector2(16, 40), arena.end - Vector2(16, 12))
-	var d := goal - coral.position
-	if covers(coral.position):
-		d = Vector2(side * 60.0, 0)
-	var step := Vector2.ZERO
-	if d.length() > 10.0:
-		step = slide(coral.position, d.limit_length(clampf(d.length() * 0.06, 1.2, 3.4))) - coral.position
-	coral.position += step
-	coral.travel(step, dt)
-	if step == Vector2.ZERO:
-		coral.face = boss.position - coral.position
+	_tick_mates(dt)

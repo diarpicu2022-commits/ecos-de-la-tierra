@@ -114,6 +114,13 @@ func _act(step: Vector2, dt: float) -> void:
 	axe.z_index = -1 if man.side() == 0 else 1
 
 
+func threat(p: Vector2) -> int:
+	var to := p - position
+	if to.length() > 44.0 or to.normalized().dot(aim) < 0.2:
+		return 0
+	return 2 if state == "leap" else 1 if state == "warn" else 0
+
+
 func strike(power: int, push: Vector2) -> void:
 	life -= power
 	flash = 1.0

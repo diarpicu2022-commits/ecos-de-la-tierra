@@ -45,7 +45,7 @@ func shot(name: String) -> void:
 
 
 func _ready() -> void:
-	seed(7)
+	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 7)
 	world = load("res://scenes/living_forest.tscn").instantiate()
 	world.bot = _hands
 	print("  semilla fija, sin partida guardada")
@@ -275,6 +275,8 @@ func _finish() -> void:
 	check("el mirador guarda un corazón más", world.hero.max_hearts == 12)
 	check("no quedan brasas ni fuegos cerrando el paso", world.foes.is_empty() and world.fires.all(func(f: Dictionary) -> bool: return f.off))
 	check("todo el mapa quedó sano", world.heal_radius > 1500.0 and world.health == 1.0)
+	var team := world.mates.map(func(m: LivingMate) -> int: return m.boss_hits)
+	check("los compañeros sí le pegan al jefe %s, sintonía %.2f" % [team, world.band.sync], team.min() >= 1)
 	check("los enemigos sí hacen daño, mínimo %d medios corazones" % least, least < 10)
 	_end()
 

@@ -168,6 +168,7 @@ func _ready() -> void:
 	check("volver deja la portada", world.menu.page == "title")
 	await _pick("Empezar")
 	await _wait(420)
+	check("Bruma espera en su sitio", world.bruma.position.distance_to(Vector2(14.2, 25.2) * 32.0) < 2.0)
 	check("empezar lleva a la entrada", world.stage == "walk" and not world.cinema)
 	await _press("notebook")
 	var still := world.clock

@@ -153,6 +153,7 @@ func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
 	elif held > CHARGE_TIME:
 		held = 0.0
 		_go("spin")
+		world.band.learn(LivingBand.Act.HEAVY)
 		world.sound("swing3", 0.8)
 		world.fx.slash(body(), 0.0, REACH + 14, TAU * 0.98, 1, 0.26)
 		return
@@ -161,6 +162,7 @@ func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
 	if pressed.get("dodge", false) and dash_wait <= 0.0:
 		dash_wait = 0.42
 		safe = maxf(safe, DASH_TIME + 0.06)
+		world.band.learn(LivingBand.Act.AWAY)
 		_go("dash")
 		squash = Vector2(1.25, 0.8)
 		world.sound("dash", randf_range(0.95, 1.1))
@@ -180,8 +182,8 @@ func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
 		against = 0.0
 	sprite.face = face
 	if world.on_ladder(position):
-		walk += velocity.length() * dt / 7.0
-		sprite.pose("climb", int(walk) % 6)
+		walk -= velocity.y * dt / 7.0
+		sprite.pose("climb", posmod(int(floorf(walk)), 6))
 		return
 	if velocity.length() < 12.0:
 		walk = 0.0
@@ -204,6 +206,7 @@ func _swing(index: int) -> void:
 	queued = false
 	held = 0.0
 	_go("attack")
+	world.band.learn(LivingBand.Act.QUICK)
 
 
 func _attack(dt: float, input: Vector2, pressed: Dictionary) -> void:
@@ -216,6 +219,7 @@ func _attack(dt: float, input: Vector2, pressed: Dictionary) -> void:
 		dash_wait = 0.42
 		safe = maxf(safe, DASH_TIME + 0.06)
 		world.sound("dash")
+		world.band.learn(LivingBand.Act.AWAY)
 		_go("dash")
 		return
 	if clock < t[0]:
@@ -257,6 +261,7 @@ func damage(amount: int, from: Vector2) -> void:
 	if safe > 0.0 or state in ["hop", "talk"]:
 		return
 	hearts = maxi(0, hearts - amount)
+	world.band.judge(-4.0)
 	safe = 1.8 if GameOptions.calm_combat else 1.1
 	held = 0.0
 	_go("hurt")

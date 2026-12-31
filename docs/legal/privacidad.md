@@ -1,6 +1,6 @@
 # Aviso de privacidad de *Ecos de la Tierra*
 
-Versión 5. Vigente desde el 2026-12-30. Es un borrador técnico y lo debe revisar un
+Versión 6. Vigente desde el 2026-12-30. Es un borrador técnico y lo debe revisar un
 abogado antes de publicar el juego para terceros.
 
 **El juego no recoge datos de nadie.** No pide cuenta, no se conecta a internet
@@ -12,7 +12,8 @@ y no lleva analítica ni publicidad. Nada de lo que hagas en él sale de tu equi
   la bolsa y las decisiones de la historia. No lleva tu nombre ni ningún dato tuyo.
 - **La partida del Bosque, la Cuenca y la Costa** (`bosque vivo.json`). La usa la versión nueva. Guarda en qué
   región estás, hasta dónde llegaste en cada una, cuántos corazones tienes y lo que decidiste con el
-  soldado, con el capataz y con la prensa.
+  soldado, con el capataz y con la prensa. También guarda números sobre cómo peleas, que solo
+  sirven para que tus compañeros aprendan de ti.
 - **Las opciones** (`opciones.json`). Guarda el volumen, la velocidad del texto, el tamaño
   de la ventana, el movimiento reducido, el combate tranquilo y las teclas que cambiaste.
 - **Una partida dañada** (`partida dañada.json`). Solo aparece si el archivo de la partida

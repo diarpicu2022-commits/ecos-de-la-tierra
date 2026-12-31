@@ -19,11 +19,11 @@ static func write(d: Dictionary) -> bool:
 
 
 ## Guarda una región sin tocar lo hecho en las demás.
-static func keep(name: String, max_hearts: int, state: Dictionary) -> bool:
+static func keep(name: String, max_hearts: int, state: Dictionary, band := {}) -> bool:
 	var d := read()
 	var all: Dictionary = d.get("regions", {})
 	all[name] = state
-	return write({"region": name, "max_hearts": max_hearts, "regions": all})
+	return write({"region": name, "max_hearts": max_hearts, "regions": all, "band": band if not band.is_empty() else d.get("band", {})})
 
 
 ## La partida, o vacío si no hay o no se puede usar.
@@ -38,7 +38,7 @@ static func read() -> Dictionary:
 		d = {"version": 2.0, "region": "forest", "max_hearts": d.get("max_hearts"), "regions": {"forest": d}}
 	if d.get("version") != float(VERSION) or not d.get("max_hearts") is float or not d.get("region") in REGIONS or not d.get("regions") is Dictionary:
 		return {}
-	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 14), "regions": {}}
+	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 14), "regions": {}, "band": d.get("band", {})}
 	for name: String in REGIONS:
 		var r: Variant = d.regions.get(name)
 		if r is Dictionary and r.get("mark") is float:

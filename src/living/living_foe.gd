@@ -89,7 +89,9 @@ func tick(dt: float) -> void:
 					world.sound("slam", 1.5, -14.0)
 					_go("leap")
 				elif kind in ["leaper", "frog", "crab"]:
-					target = hero.position + hero.velocity * 0.15
+					target = world.prey(position, 90.0)
+					if target == hero.position:
+						target += hero.velocity * 0.15
 					velocity = (target - position).limit_length(120.0) / 0.42
 					squash = Vector2(0.88, 1.16)
 					world.sound("foe_leap", randf_range(0.9, 1.1))
@@ -164,6 +166,14 @@ func _pose() -> void:
 			row = 5
 			f = 0 if clock < 0.18 else 1
 	sprite.region_rect = Rect2(f * 64, row * 72, 64, 72)
+
+
+## 0 nada, 1 se ve venir, 2 está pegando ahí.
+func threat(p: Vector2) -> int:
+	var d := position.distance_to(p)
+	if state == "leap" and d < 20.0 and lift < 14.0:
+		return 2
+	return 1 if state in ["warn", "leap"] and d < 46.0 else 0
 
 
 func strike(power: int, push: Vector2) -> void:

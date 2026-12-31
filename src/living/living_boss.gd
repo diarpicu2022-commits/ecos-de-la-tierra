@@ -2,7 +2,7 @@ class_name LivingBoss
 extends Node2D
 ## La Llama de la Deforestación. Tres ataques anunciados y un hueco claro después de cada uno.
 
-const LIFE := 46
+var full := 46  ## Crece con la cantidad de compañeros de la región.
 var title := "Llama de la Deforestación"
 var girth := 30.0
 var feed_say := "¡Está comiendo! Corta las hojas con %s"
@@ -11,7 +11,7 @@ var cover_say := "El fuego la cubre mientras come. Corta las hojas con %s"
 var world: LivingForest
 var sprite := Sprite2D.new()
 var glow := PointLight2D.new()
-var life := LIFE
+var life := full
 var state := "sleep"
 var clock := 0.0
 var phase := 0.0
@@ -63,7 +63,7 @@ func _go(next: String) -> void:
 
 
 func angry() -> bool:
-	return life <= LIFE / 2
+	return life <= full / 2
 
 
 func tick(dt: float) -> void:
@@ -79,14 +79,14 @@ func tick(dt: float) -> void:
 			lift = absf(sin(phase * 4.0)) * 4.0
 			if to.length() < 34.0:
 				hero.damage(1, position)
-			if meals < 2 and life <= LIFE * (2 - meals) / 3:
+			if meals < 2 and life <= full * (2 - meals) / 3:
 				meals += 1
 				_go("home")
 			elif clock > (0.9 if angry() else 1.4):
 				turn += 1
 				match turn % 3:
 					1:
-						mark = hero.position
+						mark = world.prey(position, 190.0)
 						_go("raise")
 						world.sound("roar", 0.9)
 					2: _go("inhale")
@@ -195,14 +195,14 @@ func _go_home() -> void:
 
 func _feed() -> void:
 	velocity = Vector2.ZERO
-	if not lit and clock > 1.5:
+	if not lit and clock > 2.3:
 		lit = true
 		for c: Vector2i in world.feed_from:
 			world.litter.light(c)
 	elif lit and not world.litter.burning():
 		from_jump = false
 		if world.litter.eaten > 0:
-			life = mini(LIFE, life + 4 * world.litter.eaten)
+			life = mini(full, life + 4 * world.litter.eaten)
 			world.fx.ring(position, 90, DesignTokens.EMBER_300, 0.5)
 			world.sound("fire", 0.8)
 			world.shake(5.0)
@@ -259,14 +259,38 @@ func _pose() -> void:
 	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 200, int(clips[clip][0]) * 184, 200, 184)
 
 
+## No le entra ningún golpe.
+func shut_in() -> bool:
+	return state in ["home", "feed", "sleep", "kneel"]
+
+
+## 0 nada, 1 se ve venir, 2 está pegando ahí.
+func threat(p: Vector2) -> int:
+	if state == "stuck" and from_jump and clock < 0.05 and p.distance_to(mark) < 58.0:
+		return 2
+	if state in ["raise", "jump"] and p.distance_to(mark) < 66.0:
+		return 1
+	if state == "rush":
+		return 2 if p.distance_to(position) < 36.0 else 0
+	return int(state == "brace" and _in_line(p, world.hero.position, 170.0, 40.0))
+
+
+func _in_line(p: Vector2, to: Vector2, long: float, wide: float) -> bool:
+	var way := (to - position).normalized()
+	var d := p - position
+	return d.dot(way) > 0.0 and d.dot(way) < long and absf(d.dot(way.orthogonal())) < wide
+
+
 func strike(power: int, _push: Vector2) -> void:
 	if state in ["sleep", "kneel"]:
 		return
 	if state in ["home", "feed"]:
 		world.fx.burst(position - Vector2(0, 34), [DesignTokens.EMBER_300], 5, 90)
-		world.hud.say(cover_say % GameOptions.key_label("eco"), 3.0)
+		if not world.friend:
+			world.hud.say(cover_say % GameOptions.key_label("eco"), 3.0)
 		return
-	life = maxi(0, life - power * (2 if tired else 1))
+	# Mientras le falte llamar comida no cae: la pelea siempre muestra sus dos momentos.
+	life = maxi(0 if meals >= 2 else full / 6, life - power * (2 if tired and not world.friend else 1))
 	flash = 1.0
 	world.fx.burst(position - Vector2(0, 34), [Color.WHITE, DesignTokens.EMBER_300, Color("#6b3f2e")], 16 if tired else 7, 150)
 	if tired:

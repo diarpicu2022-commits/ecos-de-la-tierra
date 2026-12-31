@@ -239,3 +239,26 @@ El sonido del mar está hecho por código en `tools/gen_living_hold.py`.
 ### Verificación
 
 `tools/verify_coast.tscn` juega sola la región y pasa 13 de 13. La del guardado pasa 45 de 45, con las siete marcas de la Costa y el paso de ida y vuelta con la Cuenca. Falta que una persona la juegue.
+
+## La compañía, escaleras y sintonía
+
+Diego encontró dos errores al jugar la Costa. En la escalera un compañero daba vueltas, y en la pelea nadie usaba la red neuronal que sí tenía el combate por turnos.
+
+### La escalera
+
+El compañero iba más rápido que Ilan en la escalera, así que avanzaba y frenaba muchas veces. Cada frenada lo ponía de frente y se veía como un giro. Una prueba nueva contó 25 giros de Bruma en una sola bajada. Ahora todos siguen las huellas de Ilan con velocidad continua, se quedan agarrados si paran y al bajar mueven los pies al revés. La misma prueba cuenta cero giros al bajar y al subir.
+
+### La sintonía en la pelea en vivo
+
+1. Cada compañero tiene su propia red, la misma `PartyMind` de antes, con 12 entradas, 16 neuronas y 4 salidas. Las salidas son golpe rápido, golpe cargado, apartarse y esperar.
+2. La red aprende de cada golpe, esquive y espera de quien juega, y por eso copia su estilo.
+3. La sintonía sube al golpear cuando el rival se abre y al esquivar a tiempo. Baja al recibir daño, al golpear al aire y al pegarle a un jefe cerrado.
+4. Con sintonía alta esquivan, van sobre el mismo rival y golpean juntos cuando se abre. Con sintonía baja dudan, pierden golpes y los tumban.
+5. Los jefes a veces le apuntan a un compañero. Si cae, se levanta solo a los dos segundos.
+6. El medidor «Grupo» aparece bajo los corazones durante la pelea. Un signo de admiración marca un golpe bien visto y uno de pregunta marca una duda.
+
+Los golpes de los compañeros no reciben el doble de daño que sí tiene Ilan cuando el jefe se abre. El Devorador y el Gólem tienen más vida que antes, y ningún jefe cae antes de su segunda fase.
+
+### Verificación
+
+`tools/verify_living_band.tscn` juega la misma pelea bien y mal. Con 24 golpes dirigidos a Bruma, en sintonía no la tumban y sin sintonía cae en 20 o más. `tools/verify_living_stairs.tscn` revisa la escalera. En las tres regiones se comprueba además que cada compañero le pegue al jefe. La medida de quién tapa al jefe ya no cuenta a quien está tumbado en el suelo. Falta que una persona diga si la diferencia se siente al jugar.

@@ -19,7 +19,7 @@ func shot(name: String) -> void:
 
 
 func _ready() -> void:
-	seed(11)
+	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 11)
 	limit = 60 * 60 * 5
 	world = load("res://scenes/living_coast.tscn").instantiate()
 	world.bot = _hands
@@ -124,8 +124,8 @@ func _physics_process(_dt: float) -> void:
 		closed += 1
 	if world.stage == "boss" and not world.cinema:
 		fight += 1
-		hidden += int(world.covers(world.bruma.position))
-		coral_hidden += int(world.covers(basin.coral.position))
+		hidden += int(world.covers(world.bruma.position) and world.mates[0].sub != "down")
+		coral_hidden += int(world.covers(basin.coral.position) and world.mates[1].sub != "down")
 		wiped = maxi(wiped, basin.puddles.size())
 		if basin.puddles.size() > 1 and basin.globs.size() > 0: shot("charcos")
 	if feeding and world.boss.state == "stuck":
@@ -134,6 +134,11 @@ func _physics_process(_dt: float) -> void:
 	feeding = world.boss.state == "feed"
 	if feeding and world.boss.meals == 2 and (world.litter as LivingSort).items.size() > 1: shot("jefe se arma")
 	if world.boss.state == "raise" and world.boss.clock > 0.5: shot("jefe puños")
+	for m in world.mates:
+		if world.stage == "boss" and m.sub == "swing" and m.clock > 0.18 and world.boss.tired: shot("grupo golpea")
+		if world.stage == "boss" and m.sub == "down" and m.clock > 0.5: shot("grupo cae")
+		if world.stage != "boss" and m.sub == "swing" and m.clock > 0.18: shot("grupo playa")
+	if world.on_ladder(world.mates[0].cast.position) and world.on_ladder(world.mates[1].cast.position): shot("escalera")
 	if world.boss.state == "roll" and world.boss.clock > 0.2: shot("jefe rueda")
 	if world.boss.tired and world.boss.clock > 0.6 and world.boss.clock < 1.2: shot("jefe abierto")
 	if world.dark > 0.5 and frames % 60 == 0: falls += 1
@@ -175,6 +180,8 @@ func _finish() -> void:
 	check("cerrado no recibe daño y lo dice", closed > 0)
 	check("se habló con la playa sucia", basin_chat())
 	check("todo el mapa quedó sano", world.heal_radius > 1500.0 and world.health == 1.0)
+	var team := world.mates.map(func(m: LivingMate) -> int: return m.boss_hits)
+	check("los compañeros sí le pegan al jefe %s, sintonía %.2f" % [team, world.band.sync], team.min() >= 1)
 	check("los enemigos sí hacen daño, mínimo %d medios corazones, %d caídas" % [least, falls], least < 10)
 	_end()
 

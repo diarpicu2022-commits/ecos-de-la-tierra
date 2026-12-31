@@ -6,7 +6,6 @@ extends LivingBasin
 var nix := LivingCast.new()
 var twin := LivingCast.new()
 var kid := LivingCast.new()
-var tracks: Array[Vector2] = []
 var chatted := 0  ## 1 hablaron con la playa sucia, 2 con la playa sana.
 var crab_art: Texture2D = load("res://assets/world/living/crab.png")
 var turtle_art: Texture2D = load("res://assets/world/living/turtle.png")
@@ -375,8 +374,6 @@ func restore(d: Dictionary) -> void:
 	coral.position = hero.position + Vector2(18, 4)
 	nix.position = hero.position + Vector2(2, -14)
 	trail.clear()
-	steps.clear()
-	tracks.clear()
 	stage = "free" if mark == 7 else "meadow"
 	if mark == 7:
 		_plant_guardian()
@@ -394,10 +391,17 @@ func restore(d: Dictionary) -> void:
 func travel(to: Vector2, way: Vector2) -> void:
 	await super(to, way)
 	nix.position = to - way * 2.0 + Vector2(0, -8)
-	tracks.clear()
 
 
 # --- Compañía ----------------------------------------------------------------------
+
+func _muster() -> Array[LivingCast]:
+	return [bruma, coral, nix]
+
+
+func _joined(who: LivingCast) -> bool:
+	return who != nix or super(who)
+
 
 func _tick_friends(dt: float) -> void:
 	guardian.region_rect.position.x = guardian_size.x * (int(clock * 5.0) % 8)
@@ -407,30 +411,4 @@ func _tick_friends(dt: float) -> void:
 		rasgo.travel(Vector2.ZERO, dt)
 	for who in [twin, kid]:
 		who.travel(Vector2.ZERO, dt)
-	if stage == "boss" and boss.state != "sleep":
-		_bruma_in_fight(dt)
-		_coral_in_fight(dt)
-		_nix_in_fight(dt)
-		return
-	_follow(bruma, hero.position, trail, 9, dt)
-	_follow(coral, bruma.position, steps, 9, dt)
-	if stage in ["intro", "walk"]:
-		nix.travel(Vector2.ZERO, dt)
-		nix.face = hero.position - nix.position
-	else:
-		_follow(nix, coral.position, tracks, 9, dt)
-
-
-## Nix mira desde la orilla de la pelea que esté más lejos del Gólem.
-func _nix_in_fight(dt: float) -> void:
-	var goal := arena.position + Vector2(24, 46)
-	if boss.position.distance_to(goal) < 130.0:
-		goal = arena.position + Vector2(arena.size.x - 24, 60)
-	var d := goal - nix.position
-	var step := Vector2.ZERO
-	if d.length() > 10.0:
-		step = slide(nix.position, d.limit_length(clampf(d.length() * 0.06, 1.2, 3.2))) - nix.position
-	nix.position += step
-	nix.travel(step, dt)
-	if step.length() < 0.2:
-		nix.face = boss.position - nix.position
+	_tick_mates(dt)

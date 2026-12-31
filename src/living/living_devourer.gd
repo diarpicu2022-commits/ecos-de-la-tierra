@@ -7,6 +7,8 @@ var shift := Vector2.ZERO
 
 func _init() -> void:
 	title = "Devorador de Petróleo"
+	full = 52
+	life = full
 	girth = 50.0
 	feed_say = "¡Está bebiendo! Pon barreras en los canales con %s"
 	starve_say = "Se quedó sin de dónde beber. ¡Ahora!"
@@ -53,7 +55,7 @@ func tick(dt: float) -> void:
 			velocity = to.normalized() * (52.0 if angry() else 38.0) * (0.0 if to.length() < 62.0 else 1.0)
 			if Vector2(to.x, to.y * 1.7).length() < 53.0:
 				hero.damage(1, position)
-			if meals < 2 and life <= LIFE * (2 - meals) / 3:
+			if meals < 2 and life <= full * (2 - meals) / 3:
 				meals += 1
 				_go("home")
 			elif clock > (0.9 if angry() else 1.4):
@@ -61,6 +63,7 @@ func tick(dt: float) -> void:
 				mark = hero.position
 				match turn % 3:
 					1:
+						mark = world.prey(position, 170.0)
 						world.sound("roar", 1.2)
 						_go("raise")
 					2: _go("inhale")
@@ -191,6 +194,24 @@ func _pose() -> void:
 		clip = "hurt"
 		f = 0
 	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 240, int(clips[clip][0]) * 196, 240, 196)
+
+
+func shut_in() -> bool:
+	return super() or state in ["dive", "under", "rise"]
+
+
+func threat(p: Vector2) -> int:
+	var d := p.distance_to(position)
+	match state:
+		"raise":
+			return int(_in_line(p, mark, 160.0, 26.0))
+		"bite":
+			return 2 if d < 52.0 or _in_line(p, position + velocity, 100.0, 30.0) else 0
+		"under":
+			return int(clock > 0.7 and d < 68.0)
+		"rise":
+			return 2 if clock < 0.05 and d < 60.0 else 0
+	return 0
 
 
 func strike(power: int, push: Vector2) -> void:

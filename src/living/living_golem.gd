@@ -9,6 +9,8 @@ var blows := 0
 
 func _init() -> void:
 	title = "Gólem de Plástico"
+	full = 60
+	life = full
 	girth = 46.0
 	feed_say = "¡Llama más fardos! Sácalos del camino con %s"
 	starve_say = "Se quedó sin con qué armarse. ¡Ahora!"
@@ -62,19 +64,19 @@ func tick(dt: float) -> void:
 			velocity = to.normalized() * (44.0 if angry() else 32.0) * (0.0 if to.length() < 66.0 else 1.0)
 			if int(phase * 60) % 30 == 0:
 				world.sound("step2", 0.45, -12.0)
-			if meals < 2 and life <= LIFE * (2 - meals) / 3:
+			if meals < 2 and life <= full * (2 - meals) / 3:
 				meals += 1
 				_go("home")
 			elif clock > (0.8 if angry() else 1.3):
 				turn += 1
 				match turn % 3:
 					1:
-						mark = position + to.limit_length(92.0)
+						mark = position + (world.prey(position, 170.0) - position).limit_length(118.0)
 						world.sound("roar", 0.7)
 						_go("raise")
 					0: _go("gather")
 					_:
-						mark = hero.position
+						mark = world.prey(position, 220.0)
 						world.sound("door", 0.5)
 						_go("shut")
 		"home":
@@ -206,13 +208,30 @@ func _pose() -> void:
 	sprite.region_rect = Rect2((f % int(clips[clip][1])) * 240, int(clips[clip][0]) * 226, 240, 226)
 
 
+func shut_in() -> bool:
+	return not tired
+
+
+func threat(p: Vector2) -> int:
+	match state:
+		"raise":
+			return int(_flat(p - mark) < 62.0)
+		"stuck":
+			return 2 if from_jump and clock < 0.05 and _flat(p - mark) < 54.0 else 0
+		"shut":
+			return int(_in_line(p, mark, 250.0, 40.0))
+		"roll":
+			return 2 if p.distance_to(position) < 44.0 else int(_in_line(p, position + velocity, 150.0, 40.0))
+	return 0
+
+
 func strike(power: int, push: Vector2) -> void:
 	if not tired and state not in ["home", "feed", "sleep", "kneel"]:
 		world.sound("hit1", 0.5, -6.0)
 		world.fx.burst(position - Vector2(0, 44), [Color("#cfced8"), Color.WHITE], 5, 80)
 		world.hud.say("Está cerrado. Espera a que golpee y se le abra el pecho", 2.5)
 		return
-	if tired:  # Abierto entra un golpe fuerte y uno normal. Así la pelea tiene varias vueltas.
+	if tired and not world.friend:  # Abierto entra un golpe fuerte y uno normal. Así la pelea tiene varias vueltas.
 		blows += 1
 		life += power if blows % 2 == 0 else 0
 	super(power, push)

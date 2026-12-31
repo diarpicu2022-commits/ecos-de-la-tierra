@@ -2,4 +2,5 @@ El juego no recoge datos de nadie. No pide cuenta, no usa internet
 y no lleva analítica ni publicidad.
 Guarda dos archivos en tu equipo: tu partida y tus opciones. Están en
 la carpeta AppData de Godot, dentro de «Ecos de la Tierra», y nada
-sale de ahí. En las opciones de la portada puedes borrar la partida guardada.
+sale de ahí. La partida también lleva números sobre cómo peleas,
+que solo sirven para que tus compañeros aprendan de ti. En las opciones de la portada puedes borrar la partida guardada.

@@ -83,6 +83,11 @@ var focus: Node2D = null
 var focus_point := Vector2.INF
 var look := Vector2.ZERO
 var trail: Array[Vector2] = []
+var mates: Array[LivingMate] = []
+var band := LivingBand.new()
+var dice := RandomNumberGenerator.new()
+var friend := false  ## El golpe lo da un compañero.
+var was_open := false
 var bot: Callable  ## La prueba automática pone aquí sus manos.
 var music := AudioStreamPlayer.new()
 var ambient := AudioStreamPlayer.new()
@@ -124,6 +129,10 @@ func _ready() -> void:
 	add_child(things)
 	_build_props(data)
 	_build_actors()
+	_meet_band(LivingBand.new())
+	for who in _muster():
+		mates.append(LivingMate.new().setup(self, who, mates.size()))
+	dice.seed = randi()  # Azar al jugar, repetible en las pruebas.
 	cave.build()
 	fx.z_index = 5
 	fx.material = CanvasItemMaterial.new()
@@ -465,10 +474,12 @@ func _targets() -> Array:
 
 func hit(from: Vector2, reach: float, dir: Vector2, spread: float, power: int, push: float) -> void:
 	var landed := false
+	var verdict := -0.6 if near_foe(110.0) else 0.0  # Golpear al aire también se nota.
 	for f: Node2D in _targets():
 		var d := f.position - from
 		var room := reach + (boss.girth if f == boss else 12.0)
 		if d.length() < room and (spread >= TAU or d.length() < 18.0 or absf(dir.angle_to(d)) < spread / 2.0):
+			verdict = -1.3 if LivingBand.closed(f) else 1.2 if LivingBand.open(f) else 0.8
 			f.strike(power, d.normalized() * push)
 			landed = true
 	for s in shots:
@@ -478,6 +489,9 @@ func hit(from: Vector2, reach: float, dir: Vector2, spread: float, power: int, p
 			s.v = (dir if dir != Vector2.ZERO else d.normalized()) * 260.0
 			s.t = 1.4
 			landed = true
+			verdict = maxf(verdict, 1.2)
+	if verdict != 0.0:
+		band.judge(verdict)
 	if landed:
 		freeze(7 if power > 1 else 4)
 		shake(4.0 if power > 1 else 2.0)
@@ -821,7 +835,7 @@ func reach(step: int) -> void:
 func _save() -> void:
 	if not saving:
 		return
-	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met}):
+	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met}, band.to_dict()):
 		hud.saved = 2.2
 	else:
 		hud.say("No se pudo guardar la partida en este equipo", 5.0)
@@ -856,6 +870,7 @@ func _menu_chosen(what: String) -> void:
 ## Entra a la región como quedó. A pie se llega por el borde y no por el último lugar.
 func _enter(walking: bool) -> void:
 	var old := LivingSave.region(region)
+	_meet_band(LivingBand.from_dict(LivingSave.read().get("band")))
 	if int(old.mark) == 0:
 		hero.max_hearts = old.max_hearts
 		hero.hearts = hero.max_hearts
@@ -868,6 +883,11 @@ func _enter(walking: bool) -> void:
 		hero.position = _back_door()
 		bruma.position = hero.position + Vector2(20, 2)
 		_place_camera()
+
+
+func _meet_band(b: LivingBand) -> void:
+	band = b
+	band.world = self
 
 
 func _back_door() -> Vector2:
@@ -1017,7 +1037,7 @@ func fallen() -> void:
 	shots.clear()
 	if stage == "boss":
 		hero.position = arena.position + Vector2(24, 150)
-		boss.life = boss.LIFE
+		boss.life = boss.full
 		boss.meals = 0
 		litter.cells.clear()
 		bruma.position = hero.position + Vector2(-14, 20)
@@ -1154,62 +1174,67 @@ func _tick_friends(_dt: float) -> void:
 		f.n.region_rect.position.x = 48.0 * (int(clock * 12.0 + f.n.position.y) % 8)
 	if stage != "rasgo" and rasgo.visible or talk.visible and rasgo.visible:
 		rasgo.travel(Vector2.ZERO, _dt)
-	if stage in ["intro", "walk"]:
-		bruma.travel(Vector2.ZERO, _dt)
-		if stage == "walk":
-			bruma.face = hero.position - bruma.position
-		return
-	if stage == "boss" and boss.state != "sleep":
-		_bruma_in_fight(_dt)
-		return
-	if trail.is_empty() or trail[-1].distance_to(hero.position) > 4.0:
+	_tick_mates(_dt)
+
+
+# --- Compañía --------------------------------------------------------------------
+
+## A quién apunta un golpe. Casi siempre a Ilan, a veces a un compañero que esté a la mano.
+func prey(from: Vector2, reach: float) -> Vector2:
+	if dice.randf() < 0.36:
+		var near := mates.filter(func(m: LivingMate) -> bool: return m.joined and m.sub not in ["", "down"] and m.cast.position.distance_to(from) < reach)
+		if not near.is_empty():
+			return near[dice.randi() % near.size()].cast.position
+	return hero.position
+
+
+func _muster() -> Array[LivingCast]:
+	return [bruma]
+
+
+## Quién ya camina con Ilan. Los demás esperan en su sitio.
+func _joined(_who: LivingCast) -> bool:
+	return stage not in ["title", "intro", "walk"]
+
+
+func _tick_mates(dt: float) -> void:
+	if trail.is_empty() or trail[-1].distance_to(hero.position) > 60.0:
+		trail.clear()
 		trail.append(hero.position)
-	var fight := _targets().any(func(f: Node2D) -> bool: return f.position.distance_to(hero.position) < 190.0)
-	var gap := 24 if fight else 9
-	var near := bruma.position.distance_to(hero.position) < 40.0
-	if near and trail.size() <= gap + 2:
-		if hero.state != "attack":
-			bruma.face = hero.position - bruma.position
-		bruma.travel(Vector2.ZERO, _dt)
-		return
-	if trail.size() > gap:
-		var next: Vector2 = trail[0]
-		var d := next - bruma.position
-		var from := bruma.position
-		bruma.position = bruma.position.move_toward(next, 2.0 + maxf(0.0, trail.size() - gap - 7.0) * 0.2)
-		if d.length() < 3.0:
-			trail.pop_front()
-		if on_ladder(bruma.position):
-			bruma.beat += (bruma.position - from).length() / 7.0
-			bruma.pose("climb", int(bruma.beat) % 6)
+	elif trail[-1].distance_to(hero.position) > 4.0:
+		trail.append(hero.position)
+		# Si Ilan pasa al lado de alguien, ese ya no repite el rodeo: sigue desde ahí.
+		for m in mates:
+			if m.sub == "" and m.cast.position.distance_to(hero.position) < 11.0:
+				m.at = trail.size() - 1
+		if trail.size() > 500:
+			trail = trail.slice(200)
+			for m in mates:
+				m.at -= 200
+	var gap: bool = _targets().any(func(t: Node2D) -> bool: return LivingBand.open(t))
+	if gap and not was_open:
+		for m in mates:
+			m.cue()
+	was_open = gap
+	band.tick(dt)
+	for m in mates:
+		m.joined = _joined(m.cast)
+		if m.joined:
+			m.tick(dt)
 		else:
-			bruma.travel(bruma.position - from, _dt)
-	else:
-		bruma.travel(Vector2.ZERO, _dt)
+			m.cast.travel(Vector2.ZERO, dt)
+			if stage == "walk":
+				m.cast.face = hero.position - m.cast.position
 
 
-## En la pelea Bruma se queda a un lado, donde nunca tapa la cara de la Llama.
-func _bruma_in_fight(dt: float) -> void:
-	var away := bruma.position - boss.position
-	var side := signf(away.x) if absf(away.x) > 20.0 else signf(boss.position.x - hero.position.x)
-	if side == 0.0:
-		side = 1.0
-	# Si por ese lado no cabe, cambia de lado.
-	if not arena.grow(-16).has_point(boss.position + Vector2(side * (cover.y - 8.0), 30)):
-		side = -side
-	var goal := boss.position + Vector2(side * cover.y, 26.0)
-	goal = goal.clamp(arena.position + Vector2(16, 40), arena.end - Vector2(16, 12))
-	var d := goal - bruma.position
-	# Primero se aparta de frente y después se acomoda.
-	if covers(bruma.position):
-		d = Vector2(side * 60.0, 0)
-	var step := Vector2.ZERO
-	if d.length() > 10.0:
-		step = slide(bruma.position, d.limit_length(clampf(d.length() * 0.06, 1.2, 3.4))) - bruma.position
-	bruma.position += step
-	bruma.travel(step, dt)
-	if step == Vector2.ZERO:
-		bruma.face = boss.position - bruma.position
+## Hay paso derecho entre dos puntos.
+func sees(a: Vector2, b: Vector2) -> bool:
+	var many := int(a.distance_to(b) / 10.0)
+	for i in range(1, many):
+		var c := cell(a.lerp(b, float(i) / many))
+		if c in "FWX":
+			return false
+	return true
 
 
 func covers(p: Vector2) -> bool:
