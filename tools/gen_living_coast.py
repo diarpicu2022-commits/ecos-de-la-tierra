@@ -72,30 +72,26 @@ def paint(m, out, tone, ramp):
 
 
 def shore(frame, well):
-    im = g.ground("Summer" if well else "Autumn", frame).convert("RGB")
+    season = "Summer" if well else "Autumn"
+    im = g.floor(season, frame).convert("RGB")
+    over, rock, foot = g.cliffs(season, (True, False))
     a = np.asarray(im).astype(float)
     h, w = a.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     lum = a @ np.array([.3, .59, .11])
     is_low = np.zeros((h, w), bool)
-    face = np.zeros((h, w), bool)
-    for x, y in low:
-        is_low[y * T:y * T + T, x * T:x * T + T] = True
-    for x, y in g.FACES:
-        face[y * T:y * T + T, x * T:x * T + T] = True
+    # La playa sigue por debajo del peñasco: la roca se pinta encima, con su propia curva.
+    is_low = yy >= g.curve(edge1)[None, :] + 8
     out = a.copy()
     blue = (a[..., 2] > a[..., 0] + 14) & (a[..., 2] > 70)
-    keep = blue & ~face
+    keep = blue & ~is_low
     if not well:
         dry = (a * .62 + lum[..., None] * .38) * np.array([.80, .77, .84])
         out = np.where(keep[..., None], a * np.array([.8, .86, .92]), dry)
-    # Roca más clara y rosada que la del Bosque.
-    rock = face & ~keep
-    out[rock] = (out * .72 + lum[..., None] * .28)[rock] * np.array([1.18, 1.10, 1.08])
     # Senderos de arriba: arena mezclada.
-    brown = ~is_low & ~face & ~keep & (a[..., 0] > a[..., 1] + 8)
+    brown = ~is_low & ~keep & (a[..., 0] > a[..., 1] + 8)
     sand = ["#7c5a44", "#b08660", "#d0a874", "#e4c48c", "#f2dca8", "#fcf0cc"] if well else ["#46393e", "#665559", "#7e6b69", "#93807a", "#a8958a", "#c0b0a0"]
-    paint(brown, out, (lum - 70) / 26 + 1, sand)
+    paint(brown, out, (lum - 70) / 26 + 1 if well else (lum - 62) / 30 + .6, sand)
     # Playa: tonos por ruido, rizos del viento y granos sueltos.
     n = noise((h, w), 48, 3) * .6 + noise((h, w), 16, 4) * .4
     tone = 2.5 + (n - .5) * 3.2
@@ -128,12 +124,19 @@ def shore(frame, well):
     faint = water & (np.abs(k - .64 - push * 2) < .012) & (np.sin(xx * .13 + yy * .1) > -.3)
     out[faint] = rgb("#c4f4e8" if well else "#8c8c98")
     # Sombra del acantilado sobre la playa.
-    foot = np.zeros((h, w))
-    for x in range(W):
-        y = (edge1(x) + 3) * T
-        if (x, edge1(x) + 2) not in g.LADDERS:
-            foot[y:y + 20, x * T:x * T + T] = np.linspace(.42, 0, 20)[:, None]
     out *= (1 - foot[..., None] * np.array([1, .95, .7]))
+    # Roca más clara y rosada que la del Bosque, igual en el borde y en la pared.
+    c = np.asarray(over).astype(float)
+    solid = c[..., 3] > 0
+    cl = c[..., :3] @ np.array([.3, .59, .11])
+    if not well:
+        c[..., :3] = (c[..., :3] * .62 + cl[..., None] * .38) * np.array([.80, .77, .84])
+        cl = c[..., :3] @ np.array([.3, .59, .11])
+    else_ = solid & ~rock & (c[..., 0] > c[..., 1] + 4)
+    if not well:  # Las matas secas del borde toman los tonos de la arena de arriba.
+        paint(else_, c[..., :3], (cl - 40) / 26, sand)
+    c[rock, :3] = (c[..., :3] * .72 + cl[..., None] * .28)[rock] * np.array([1.18, 1.10, 1.08])
+    out[solid] = c[solid][:, :3]
     im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
     pier(im, well)
     if not well:

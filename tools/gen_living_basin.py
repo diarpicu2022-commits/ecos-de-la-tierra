@@ -58,7 +58,7 @@ def tar_ground(im, frame):
     blue = (b > r + 14) & (b > 70)
     wet = np.zeros_like(blue)
     for x, y in g.WATER:
-        wet[y * T:y * T + T, x * T:x * T + T] = True
+        wet[max(0, y * T - 16):y * T + T + 16, max(0, x * T - 16):x * T + T + 16] = True
     lum = (r * .3 + gg * .59 + b * .11)
     dry = a * .52 + lum[..., None] * .48
     dry *= np.array([.80, .74, .74])

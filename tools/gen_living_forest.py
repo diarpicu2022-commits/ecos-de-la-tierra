@@ -6,6 +6,7 @@ Escribe assets/world/living/ y data/world/living_forest.json.
 import json
 import random
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,91 +91,194 @@ def faces():
 FACES = faces()
 
 
-def ground(season, frame):
-    sh = lambda n: load(LPC / "Terrain" / f"{n} ({season}).png")
-    gd, gs, mt, ft = sh("Grass-Dirt"), sh("Grass-Shallows"), sh("Mountain"), sh("Mountain, Features")
-    vines = sh("Mountain, Vines")
-    dirt = load(LPC / "Terrain/Dirt (Non-Winter).png")
-    img = Image.new("RGBA", (W * T, H * T))
-    rnd = random.Random(11)
-    grass = {(x, y) for x in range(W) for y in range(H)} - DIRT
+def curve(edge):
+    """Alto del borde en cada columna de píxeles. Los escalones se vuelven una curva y la roca ondula un poco."""
+    n = W * T
+    out = np.array([(edge(x // T) + 1) * T for x in range(n)], float)
+    calm = np.ones(n)
+    for x in range(1, W):
+        a, b = edge(x - 1), edge(x)
+        if a != b:
+            r = 17 if abs(a - b) == 1 else 25
+            k = (np.arange(-r, r) + .5 + r) / (2 * r)
+            out[x * T - r:x * T + r] = ((a + 1) + (b - a) * k * k * (3 - 2 * k)) * T
+    flat = {x for x, y in LADDERS | FALL_CELLS if edge(x) < y <= edge(x) + 3}
+    flat |= {c + i for c, y in (CAVE, HOLLOW) for i in range(3) if edge(c) < y <= edge(c) + 3}
+    for x in range(W):
+        if x in flat:
+            calm[max(0, x * T - 8):x * T + T + 8] = 0
+    calm = np.convolve(np.pad(calm, 12, mode="edge"), np.ones(25) / 25, "valid")
+    px = np.arange(n)
+    return np.rint(out + calm * (1.6 * np.sin(px * .071) + 1.2 * np.sin(px * .173 + 2))).astype(int)
 
-    def put(im, x, y):
-        img.alpha_composite(im, (x * T, y * T))
+
+def cliffs(season, foot=(True, True)):
+    """Peñascos enteros sobre fondo transparente. Devuelve la imagen, qué es roca y la sombra que arrojan.
+
+    La pared es el borde bajado en vertical, así nunca hay un mosaico cortado en una esquina."""
+    sh = lambda n: load(LPC / "Terrain" / f"{n} ({season}).png")
+    mt, ft, vines = sh("Mountain"), sh("Mountain, Features"), sh("Mountain, Vines")
+    leafy = np.asarray(cut(load(LPC / "Terrain/Mountain (Summer).png"), 1, 7)).astype(int)
+    leafy2 = np.asarray(cut(load(LPC / "Terrain/Mountain (Summer).png"), 1, 8)).astype(int)
+    summer_ft = load(LPC / "Terrain/Mountain, Features (Summer).png")
+    h, w = H * T, W * T
+    img, rock, shade = np.zeros((h, w, 4), np.uint8), np.zeros((h, w), bool), np.zeros((h, w))
+    yy, xx = np.mgrid[0:h, 0:w]
+    green = lambda a: a[..., 1] > a[..., 0] + 6
+    lip, wall, base = (np.asarray(cut(mt, 1, r)) for r in (7, 3, 9))
+    tuft = np.asarray(cut(mt, 1, 8))
+    cracks = [np.asarray(cut(ft, 1, r)) for r in (4, 5)]
+    plain = np.asarray(cut(mt, 1, 6))[16, 16, :3]
+    fringe = green(leafy) & (np.arange(T)[:, None] >= 15) & (np.abs(lip[..., :3].astype(int) - plain).sum(-1) > 6)
+    under = ~green(leafy) & (np.arange(T)[:, None] >= 15)
+    flowing = {x for x, y in FALL_CELLS}
+    for edge, depth, grass in ((edge1, FACE1, foot[1]), (edge2, FACE2, foot[0])):
+        e = curve(edge)
+        v = yy - e[None, :]
+        slope = np.gradient(np.convolve(np.pad(e.astype(float), 4, mode="edge"), np.ones(9) / 9, "valid"))
+        k, r = v // T, v % T
+        u = xx % T
+        body = (v >= 0) & (v < depth * T)
+        last = k == depth - 1
+        solid = body & (~last | (base[r, u, 3] > 0))
+        px = np.where((last & (base[r, u, 3] > 0))[..., None], base[r, u], wall[r, u])
+        crack = body & ~last & (((xx // T) * 7 + (k + 1) * 3) % 5 < 2)
+        for q in (0, 1):
+            m = crack & ((xx // T + k) % 2 == q) & (cracks[q][r, u, 3] > 0)
+            px = np.where(m[..., None], cracks[q][r, u], px)
+        # La cara que mira a la izquierda recibe luz y la otra queda en sombra.
+        light = np.clip(1 + slope * .17, .74, 1.2)[None, :, None]
+        dim = 1 - .30 * np.clip(1 - (v - 3) / 11, 0, 1) * (v >= 3)
+        img[solid] = np.dstack([np.clip(px[..., :3] * light * dim[..., None], 0, 255), np.full((h, w), 255)]).astype(np.uint8)[solid]
+        rock |= solid
+        poured = np.isin(xx // T, [x for x in flowing if (x, edge(x) + 1) in FALL_CELLS])
+        steps = np.isin(xx // T, [x for x, y in LADDERS if edge(x) < y <= edge(x) + depth])
+        t = v + T
+        near = (t >= 15) & (t < T) & ~poured
+        ti = np.clip(t, 0, T - 1)
+        m = near & under[ti, u]
+        img[m] = (lip[ti, u] * np.append(np.ones(3), 1)).astype(np.uint8)[m]
+        rock |= m
+        m = near & fringe[ti, u] & ~steps
+        img[m] = lip[ti, u][m]
+        rock &= ~m
+        if grass:  # Matas al pie, solo donde abajo hay pasto.
+            m = last & body & green(leafy2)[r, u] & (r > 24) & ~steps
+            img[m] = tuft[r, u][m]
+            rock &= ~m
+        # Junto a la escalera la sombra afloja poco a poco, sin escalón.
+        ease = np.convolve(np.pad(np.where(steps[0], .5, 1.0), 14, mode="edge"), np.ones(29) / 29, "valid")[None, :]
+        d = yy - (e[None, :] + depth * T)
+        shade = np.maximum(shade, np.where((d >= -3) & (d < 15), .40 * (1 - (d + 3) / 18.0) * ease, 0))
+    out = Image.fromarray(img, "RGBA")
+    keep = set(LADDERS) | FALL_CELLS | {(c + i, y + j) for c, y in (CAVE, HOLLOW) for i in range(3) for j in range(3)}
+    for edge, depth, spots in ((edge2, FACE2, (0, 22, 42)), (edge1, FACE1, (3, 24))):
+        for x in spots:
+            y = edge(x) + 1
+            if all(edge(max(0, min(W - 1, x + k))) == edge(x) for k in (-1, 3)) and all(edge(x + i) == edge(x) and not any((x + i, y + j) in keep for j in range(depth)) for i in range(3)):
+                out.alpha_composite(cut(vines, 0, 0, 3, depth), (x * T, y * T))
+    for (x, y) in LADDERS:
+        foot_ = y == max(b for a, b in LADDERS if a == x and abs(b - y) < 4)
+        left = (x - 1, y) not in LADDERS
+        # De la escalera solo se usan los peldaños: la roca de atrás ya está.
+        q = (2 if left else 3, 6 if foot_ else 4 + y % 2)
+        a = np.asarray(cut(ft, *q)).copy()
+        s = np.asarray(cut(summer_ft, *q)).astype(int)
+        rung = np.zeros((T, T), bool)
+        for r in range(T):
+            rung[r] = (s[r, :, 0] > 165) & (s[r, :, 1] > 110) & ~green(s)[r]
+        rung |= np.roll(rung, 1, 0)
+        if foot_:
+            rung[24:] = False
+        a[~rung] = 0
+        out.alpha_composite(Image.fromarray(a, "RGBA"), (x * T, y * T))
+    for cx, cy in (CAVE, HOLLOW):
+        out.alpha_composite(cut(ft, 1, 0, 3, 3), (cx * T, cy * T))
+    return out, rock, shade
+
+
+def field(cells, sigma=14.0):
+    """Distancia al borde en píxeles, positiva adentro. Sale de suavizar las celdas, así toda esquina queda curva."""
+    a = np.zeros((H, W))
+    for x, y in cells:
+        if 0 <= x < W and 0 <= y < H:
+            a[y, x] = 1
+    a = np.pad(np.kron(a, np.ones((T, T))), 40, mode="edge")
+    g = np.exp(-.5 * (np.arange(-39, 40) / sigma) ** 2)
+    g /= g.sum()
+    for _ in range(2):
+        a = np.array([np.convolve(row, g, "same") for row in a]).T
+    z = np.clip(2 * a[40:-40, 40:-40] - 1, -.9995, .9995)
+    ln = np.log(1 - z * z)
+    p = 2 / (np.pi * .147) + ln / 2
+    yy, xx = np.mgrid[0:H * T, 0:W * T]
+    wave = 1.5 * np.sin(xx * .061 + yy * .023) + 1.3 * np.sin(yy * .083 - xx * .031 + 2)  # Orilla de tierra, no de regla.
+    return np.sign(z) * np.sqrt(np.sqrt(p * p - ln / .147) - p) * sigma * 2 ** .5 + wave
+
+
+def brush(sheet, col, q, d):
+    """Toma el dibujo del borde de los cuatro mosaicos rectos y lo lleva a lo largo de la curva.
+
+    q es qué tan adentro del mosaico está cada píxel y d la distancia que marca hacia dónde mira el borde."""
+    yy, xx = np.mgrid[0:H * T, 0:W * T]
+    gy, gx = np.gradient(d)
+    q = np.clip(np.floor(q), 0, T - 1).astype(int)
+    out = np.zeros((H * T, W * T, 4), np.uint8)
+    flat = np.abs(gy) >= np.abs(gx)
+    for m, (c, r), row, u in ((flat & (gy >= 0), (1, 0), q, xx % T), (flat & (gy < 0), (1, 2), T - 1 - q, xx % T),
+                              (~flat & (gx >= 0), (0, 1), yy % T, q), (~flat & (gx < 0), (2, 1), yy % T, T - 1 - q)):
+        out[m] = np.asarray(cut(sheet, col + c, r))[row, u][m]
+    return out
+
+
+def floor(season, frame):
+    """Pasto, caminos y agua, también debajo de los peñascos."""
+    sh = lambda n: load(LPC / "Terrain" / f"{n} ({season}).png")
+    gd, gs = sh("Grass-Dirt"), sh("Grass-Shallows")
+    dirt = load(LPC / "Terrain/Dirt (Non-Winter).png")
+    img, soil = Image.new("RGBA", (W * T, H * T)), Image.new("RGBA", (W * T, H * T))
+    rnd = random.Random(11)
+    # El camino sigue por debajo de la escalera y llega hasta la orilla.
+    trail = DIRT | LADDERS
+    trail |= {(x, y) for x, y in WATER if (x - 1, y) in trail or (x + 1, y) in trail}
     for y in range(H):
         for x in range(W):
-            c = (x, y)
             roll, pick = rnd.random(), rnd.randrange(3)
-            if c in DIRT:
-                put(cut(dirt, pick, 1), x, y)
-                continue
-            cx, cy, has = ring(c, grass)
-            put(cut(gd, 1, 1), x, y) if (cx, cy) == (1, 1) else put(cut(dirt, 1, 1), x, y)
-            tile = cut(gd, cx, cy)
-            if (cx, cy) == (1, 1):
-                if roll < 0.34:
-                    tile = cut(gd, pick, 5)
-                for d, q in {(1, 1): (0, 3), (-1, 1): (1, 3), (1, -1): (0, 4), (-1, -1): (1, 4)}.items():
-                    if not has(*d):
-                        put(cut(dirt, 1, 1), x, y)
-                        tile = cut(gd, *q)
-            put(tile, x, y)
-    # Paredes. El corte en diagonal solo va donde la pared termina de verdad.
-    for (x, y), (k, depth, mask) in FACES.items():
-        def solid(nx):
-            return not 0 <= nx < W or (nx, y) in mask or (nx, y) in FACES
-        col = 0 if not solid(x - 1) else 2 if not solid(x + 1) else 1
-        put(cut(mt, col, 8 if k == depth else 3), x, y)
-        if col == 1 and (x * 7 + y * 3) % 5 < 2:
-            put(cut(ft, 1, 6 if k == depth else 4 + (x + y) % 2), x, y)
-    for mask in (M1, M2):
-        for (x, y) in mask:
-            if mask is M1 and ((x, y) in M2 or (x, y) in FACES):
-                continue
-            cx, cy, has = ring((x, y), mask)
-            if (cx, cy) == (1, 1):
-                if not has(1, 1):
-                    put(cut(mt, 5, 0), x, y)
-                elif not has(-1, 1):
-                    put(cut(mt, 6, 0), x, y)
-                continue
-            put(cut(mt, cx, 5 + cy), x, y)
-    for x, y in ((0, 6), (22, 5), (42, 6), (3, 20), (24, 20)):
-        put(cut(vines, 0, 0, 3, 3 if y < 10 else 2), x, y)
-    for x0, y0 in WATER:
-        cx, cy, has = ring((x0, y0), WATER | FALL_CELLS)
-        q = (cx, cy)
-        if q == (1, 1):
-            for d, r in {(1, 1): (0, 6), (-1, 1): (1, 6), (1, -1): (0, 7), (-1, -1): (1, 7)}.items():
-                if not has(*d):
-                    q = r
-        put(cut(gs, q[0] + 3 * frame, q[1]), x0, y0)
-    for (x, y) in LADDERS:
-        base = y == max(b for a, b in LADDERS if a == x and abs(b - y) < 4)
-        put(cut(ft, 2 if x in (7, 13) else 3, 6 if base else 4 + y % 2), x, y)
-    for cx, cy in (CAVE, HOLLOW):
-        put(cut(ft, 1, 0, 3, 3), cx, cy)
-    # Volumen: la pared arroja sombra al pie, y cada altura recibe algo más de luz.
-    shade = Image.new("RGBA", img.size)
-    d = ImageDraw.Draw(shade)
-    for x in range(W):
-        for edge, depth in ((edge2, FACE2), (edge1, FACE1)):
-            y = (edge(x) + depth + 1) * T
-            if (x, edge(x) + depth) in LADDERS:
-                continue
-            for k in range(16):
-                a = int(96 * (1 - k / 16))
-                d.line((x * T, y + k - 3, x * T + T - 1, y + k - 3), fill=(24, 14, 44, a))
-            top = (edge(x) + 1) * T
-            for k in range(10):
-                d.line((x * T, top + k + 6, x * T + T - 1, top + k + 6), fill=(24, 14, 44, int(70 * (1 - k / 10))))
-    for x in range(W):
-        for y in range(H):
-            if y > edge1(x) + FACE1:
-                d.rectangle((x * T, y * T, x * T + 31, y * T + 31), fill=(20, 22, 60, 26)) if shade.getpixel((x * T + 4, y * T + 20))[3] == 0 else None
-            elif y <= edge2(x):
-                d.rectangle((x * T, y * T, x * T + 31, y * T + 31), fill=(255, 236, 170, 26))
-    img.alpha_composite(shade)
+            soil.alpha_composite(cut(dirt, pick, 1), (x * T, y * T))
+            near = any((x + i, y + k) in trail | WATER for i in (-1, 0, 1) for k in (-1, 0, 1))
+            img.alpha_composite(cut(gd, pick, 5) if roll < .34 and not near else cut(gd, 1, 1), (x * T, y * T))
+    a, earth = np.asarray(img).copy(), np.asarray(soil)
+    d = -field(trail)  # Positivo dentro del pasto.
+    q = d + 3
+    a[q < T - 6] = earth[q < T - 6]
+    edge = brush(gd, 0, q, d)
+    m = (q >= 0) & (q < T - 6) & (edge[..., 3] > 0)
+    a[m] = edge[m]
+    d = field(WATER | FALL_CELLS)
+    q = d + 8
+    edge = brush(gs, 3 * frame, q, d)
+    # Sobre la tierra solo caen las matas y el barranco, no el pasto liso del mosaico.
+    plain = (np.abs(edge[..., :3].astype(int) - np.asarray(cut(gd, 1, 1))[16, 16, :3]).sum(-1) < 6) & (np.abs(a[..., :3].astype(int) - earth[..., :3]).sum(-1) == 0)
+    m = (q >= 9) & ~plain
+    a[m] = edge[m]
+    m = q >= T - 3
+    a[m] = np.tile(np.asarray(cut(gs, 1 + 3 * frame, 1)), (H, W, 1))[m]
+    return Image.fromarray(a, "RGBA")
+
+
+def ground(season, frame):
+    img = floor(season, frame)
+    over, _, shade = cliffs(season)
+    a = np.asarray(img).astype(float).copy()
+    yy = np.mgrid[0:H * T, 0:W * T][0]
+    # Volumen: cada altura recibe algo más de luz.
+    low = (yy >= curve(edge1)[None, :] + FACE1 * T)[..., None] * .10
+    high = (yy < curve(edge2)[None, :])[..., None] * .10
+    a[..., :3] = a[..., :3] * (1 - low) + np.array([20, 22, 60]) * low
+    a[..., :3] = a[..., :3] * (1 - high) + np.array([255, 236, 170]) * high
+    a[..., :3] = a[..., :3] * (1 - shade[..., None]) + np.array([24, 14, 44]) * shade[..., None]
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    img.alpha_composite(over)
     return img
 
 

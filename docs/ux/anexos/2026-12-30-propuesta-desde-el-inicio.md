@@ -262,3 +262,15 @@ Los golpes de los compañeros no reciben el doble de daño que sí tiene Ilan cu
 ### Verificación
 
 `tools/verify_living_band.tscn` juega la misma pelea bien y mal. Con 24 golpes dirigidos a Bruma, en sintonía no la tumban y sin sintonía cae en 20 o más. `tools/verify_living_stairs.tscn` revisa la escalera. En las tres regiones se comprueba además que cada compañero le pegue al jefe. La medida de quién tapa al jefe ya no cuenta a quien está tumbado en el suelo. Falta que una persona diga si la diferencia se siente al jugar.
+
+## Los bordes de peñascos, caminos y orillas
+
+Al bajar la escalera de la Costa se veía que la esquina del peñasco era un cuadro recortado y puesto encima. El defecto venía del generador que comparten las tres regiones, que pegaba mosaicos de 32 píxeles con la esquina ya dibujada.
+
+1. El borde del peñasco es ahora una curva continua, calculada en cada columna de píxeles. La pared es esa misma curva bajada en vertical, así que cima, pared y pie coinciden.
+2. El suelo de cada región pasa por debajo del peñasco. Ya no queda un triángulo de pasto sobre la arena.
+3. La sombra del pie sigue la curva y afloja poco a poco junto a la escalera.
+4. Los caminos y las orillas usan el mismo dibujo de pasto y barranco, llevado a lo largo de la curva.
+5. De la escalera quedan solo los peldaños, sobre la roca que ya estaba.
+
+El choque y los mapas no cambiaron. `tools/verify_seams.py` cuenta los tramos rectos de 14 píxeles o más donde el color cambia de golpe. En vertical pasaron de 60 a 5 en las seis imágenes, y los que quedan son maderos del muelle. En horizontal siguen contando los peldaños, las tablas y las vetas, que son rectos a propósito. El antes y después está en `docs/ux/capturas/2026-12-30-bordes antes y despues.png`.
