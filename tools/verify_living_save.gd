@@ -303,6 +303,16 @@ func _ready() -> void:
 	check("empezar de nuevo pregunta antes de borrar", world.menu.asking and not LivingSave.read().is_empty())
 	await _press("confirm")
 	check("y borra al confirmar", LivingSave.read().is_empty())
+	# Cada región con su melodía, apagada si está enferma y completa si ya sanó.
+	for land: String in ["basin", "coast", "plain", "peak", "crypt", "village"]:
+		for well: bool in [false, true]:
+			LivingSave.delete()
+			if well:
+				LivingSave.keep("forest" if land == "village" else land, 10, {"mark": 7, "helped": false, "met": false, "heart": true, "bits": 0})
+			await _enter_basin("walk", land)
+			await _wait(45)
+			var file := world.music.stream.resource_path.get_file()
+			check("música de %s %s" % [land, "sana" if well else "enferma"], file == "music_%s%s.ogg" % [land, "" if well else "_sick"])
 	LivingSave.delete()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameOptions.path))
 	print("%d de %d OK" % [ok, ok + bad])

@@ -133,6 +133,10 @@ func _done(land: String) -> bool:
 	return LivingSave.region(land).mark == 7
 
 
+func _air(_well := false) -> String:
+	return "music_village" if LivingErrands.healed() > 0 else "music_village_sick"
+
+
 func _healed_region(land: String) -> bool:
 	return LivingSave.region(land).helped
 
@@ -275,6 +279,8 @@ func _welcome() -> void:
 	hero._go("talk")
 	await _wait(0.8)
 	await _bloom(was, healed)
+	if was == 0:
+		_play_music(_air())
 	await _story([[
 		{"who": "yara", "text": "El Bosque volvió a beber. Miren la ceiba, le salieron hojas. Ahora la Cuenca de Alquitrán, bajando por el oriente del Bosque."}],
 		[{"who": "yara", "text": "El río baja más claro. Allá abajo queda la Costa Quebrada. Pregunta por Amparo, la hermana de Marina."}],
@@ -739,7 +745,7 @@ func _peace() -> void:
 	for who: String in hold:
 		folk[who].position = hold[who]
 	_grow_to((bits >> LivingErrands.GROWN) & 7)
-	_play_music("music_forest")
+	_play_music(_air())
 
 
 ## Lo que llega al tronco lo golpea.

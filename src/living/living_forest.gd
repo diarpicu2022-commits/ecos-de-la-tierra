@@ -189,7 +189,7 @@ func _ready() -> void:
 	add_child(ambient)
 	ambient.stream = _loop(ambient_file)
 	ambient.play()
-	_play_music("music_forest")
+	_play_music(_air())
 	for i in 12:
 		var v := AudioStreamPlayer.new()
 		v.bus = GameAudio.BUS_EFFECTS
@@ -229,6 +229,13 @@ func _loop(file: String) -> AudioStream:
 	var s: AudioStreamOggVorbis = load("res://assets/audio/living/%s.ogg" % file)
 	s.loop = true
 	return s
+
+
+## La melodía de la región: tapada y casi vacía mientras está enferma, completa cuando sana.
+func _air(well := false) -> String:
+	if region == "forest":
+		return "music_forest"
+	return "music_" + region + ("" if well or int(LivingSave.region(region).get("mark", 0)) >= 7 else "_sick")
 
 
 func _play_music(file: String) -> void:
@@ -814,7 +821,7 @@ func boss_down() -> void:
 	healing = true
 	heal_radius = 4.0
 	shake(6.0)
-	_play_music("music_forest")
+	_play_music(_air(true))
 	for f in fires:
 		f.off = true
 	hero.hearts = hero.max_hearts
