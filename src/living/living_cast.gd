@@ -64,7 +64,7 @@ func travel(step: Vector2, dt: float) -> void:
 		pose("idle", int(beat * 1.8) % 2)
 		return
 	face = step.normalized()
-	if speed > 78.0:
+	if speed > 78.0 and pages()[who].has("run"):
 		beat += step.length() / 10.5
 		pose("run", int(beat) % 8)
 	else:

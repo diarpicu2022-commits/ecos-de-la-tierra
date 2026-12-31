@@ -6,6 +6,7 @@ uniform sampler2D well_1 : filter_nearest;
 uniform vec2 heal_center;
 uniform float heal_radius = 0.0;
 uniform float clock = 0.0;
+uniform float calm = 0.0; // En el pueblo el borde se queda quieto a la vista: va ondulado y no picado.
 varying vec2 world;
 void vertex() { world = VERTEX; }
 void fragment() {
@@ -14,8 +15,12 @@ void fragment() {
 	vec4 well = second ? texture(well_1, UV) : texture(well_0, UV);
 	vec2 cell = floor(world / 4.0);
 	float edge = distance(world, heal_center) + fract(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5) * 26.0;
+	if (calm > 0.5) {
+		vec2 p = floor(world / 2.0) * 2.0;
+		edge = distance(p, heal_center) + 13.0 * sin(p.x / 21.0 + sin(p.y / 33.0) * 2.0) + 11.0 * sin(p.y / 17.0 + p.x / 47.0) + fract(sin(dot(floor(p / 2.0), vec2(12.9, 78.2))) * 43758.5) * 5.0;
+	}
 	COLOR = edge < heal_radius ? well : sick;
-	if (heal_radius > 1.0 && abs(edge - heal_radius) < 7.0) COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.95, 0.7), 0.75);
+	if (calm < 0.5 && heal_radius > 1.0 && abs(edge - heal_radius) < 7.0) COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.95, 0.7), 0.75);
 	// Destellos que recorren el agua.
 	if (COLOR.b > COLOR.r + 0.18) {
 		vec2 spot = floor(world / vec2(14.0, 6.0));

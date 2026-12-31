@@ -5,9 +5,9 @@ extends Control
 
 signal finished
 
-const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario", "nix", "gemela", "nino_costa", "suri", "campesina", "fumigador", "nina_llanura", "abuela_paramo", "calderero"]
-const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz", "nix": "Nix", "gemela": "Amparo", "nino_costa": "Niño de la playa", "suri": "Suri", "campesina": "Campesina", "nina_llanura": "Niña de la Llanura", "abuela_paramo": "Abuela del páramo", "calderero": "Calderero"}
-const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9, "nix": 1.08, "gemela": 1.12, "nino_costa": 1.6, "suri": 0.94, "campesina": 1.05, "nina_llanura": 1.55, "abuela_paramo": 0.86, "calderero": 0.78}
+const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario", "nix", "gemela", "nino_costa", "suri", "campesina", "fumigador", "nina_llanura", "abuela_paramo", "calderero", "yara", "aurelio", "rosa", "julian", "pescadora"]
+const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz", "nix": "Nix", "gemela": "Amparo", "nino_costa": "Niño de la playa", "suri": "Suri", "campesina": "Campesina", "nina_llanura": "Niña de la Llanura", "abuela_paramo": "Abuela del páramo", "calderero": "Calderero", "yara": "Yara", "aurelio": "Aurelio", "rosa": "Rosa", "julian": "Julián", "pescadora": "Marina"}
+const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9, "nix": 1.08, "gemela": 1.12, "nino_costa": 1.6, "suri": 0.94, "campesina": 1.05, "nina_llanura": 1.55, "abuela_paramo": 0.86, "calderero": 0.78, "yara": 0.92, "aurelio": 0.7, "rosa": 1.1, "julian": 0.76, "pescadora": 1.16}
 const WIDTH := 236.0
 
 var world: LivingForest
@@ -118,7 +118,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 	var options: Array = line().get("options", [])
 	if full and not options.is_empty():
 		if pressed.get("up", false) or pressed.get("down", false):
-			choice = 1 - choice
+			choice = posmod(choice + (1 if pressed.get("down", false) else -1), options.size())
 			world.sound("step1", 1.6)
 	if pressed.get("confirm", false) or pressed.get("attack", false):
 		if not full:

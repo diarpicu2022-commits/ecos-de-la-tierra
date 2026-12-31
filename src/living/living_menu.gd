@@ -51,6 +51,9 @@ func _go(next: String) -> void:
 	options.visible = next == "options"
 	if next == "options":
 		options.open()
+	elif next == "Encargos":
+		top = 0
+		lines = LivingErrands.page()
 	elif TEXTS.has(next):
 		top = 0
 		lines = []
@@ -62,7 +65,9 @@ func _go(next: String) -> void:
 			items.push_front("Continuar")
 			items[1] = "Empezar de nuevo"
 	else:
-		items = ["Seguir", "Opciones", "Créditos", "Privacidad", "Volver a la portada"]
+		items = ["Seguir", "Encargos", "Opciones", "Créditos", "Privacidad", "Volver a la portada"]
+		if world.can_leave():
+			items.insert(2, "Volver a Valdehoja")
 	focused = clampi(focused, 0, items.size() - 1) if next == home else 0
 	queue_redraw()
 
@@ -103,7 +108,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if page == "options":
 		if not options.handle(event) and event.is_action("cancel"):
 			_back()
-	elif TEXTS.has(page):
+	elif TEXTS.has(page) or page == "Encargos":
 		if event.is_action("move_down"):
 			top = mini(top + 1, maxi(0, lines.size() - ROWS))
 		elif event.is_action("move_up"):
@@ -139,7 +144,7 @@ func _pick() -> void:
 	match what:
 		"Opciones":
 			_go("options")
-		"Créditos", "Privacidad":
+		"Créditos", "Privacidad", "Encargos":
 			_go(what)
 		_:
 			close()
@@ -158,7 +163,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 640, 360), Color(DesignTokens.TV_INK_0, 0.22))
 		_big(Vector2(34, 74), "Ecos", 44, DesignTokens.EMBER_300)
 		_big(Vector2(34, 112), "de la Tierra", 33, DesignTokens.ASH_050)
-		_big(Vector2(36, 134), "Bosque de las Cenizas", 11, DesignTokens.EMBER_300)
+		_big(Vector2(36, 134), "Cinco raíces, un solo pueblo", 11, DesignTokens.EMBER_300)
 		_list(Rect2(34, 158, 190, 24 + items.size() * 18))
 		return
 	draw_rect(Rect2(0, 0, 640, 360), Color(DesignTokens.TV_INK_0, 0.62))

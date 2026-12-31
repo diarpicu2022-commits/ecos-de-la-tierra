@@ -76,7 +76,7 @@ func tick(dt: float, input: Vector2, pressed: Dictionary) -> void:
 			sprite.pose("slash", 4)
 			if not struck:
 				struck = true
-				world.hit(position, REACH + 18.0, Vector2.ZERO, TAU, 3, 220.0)
+				world.hit(position, REACH + (34.0 if world.gifts.get("conch", false) else 18.0), Vector2.ZERO, TAU, 3, 220.0)
 			if clock > 0.30:
 				_go("free")
 		"dig":
@@ -155,12 +155,12 @@ func _free(dt: float, input: Vector2, pressed: Dictionary) -> void:
 		_go("spin")
 		world.band.learn(LivingBand.Act.HEAVY)
 		world.sound("swing3", 0.8)
-		world.fx.slash(body(), 0.0, REACH + 14, TAU * 0.98, 1, 0.26)
+		world.fx.slash(body(), 0.0, REACH + (30 if world.gifts.get("conch", false) else 14), TAU * 0.98, 1, 0.26)
 		return
 	else:
 		held = 0.0
 	if pressed.get("dodge", false) and dash_wait <= 0.0:
-		dash_wait = 0.42
+		dash_wait = 0.27 if world.gifts.get("goat", false) else 0.42
 		safe = maxf(safe, DASH_TIME + 0.06)
 		world.band.learn(LivingBand.Act.AWAY)
 		_go("dash")
@@ -216,7 +216,7 @@ func _attack(dt: float, input: Vector2, pressed: Dictionary) -> void:
 	if pressed.get("dodge", false) and dash_wait <= 0.0 and clock > t[0]:
 		if input != Vector2.ZERO:
 			face = input.normalized()
-		dash_wait = 0.42
+		dash_wait = 0.27 if world.gifts.get("goat", false) else 0.42
 		safe = maxf(safe, DASH_TIME + 0.06)
 		world.sound("dash")
 		world.band.learn(LivingBand.Act.AWAY)
@@ -236,7 +236,7 @@ func _attack(dt: float, input: Vector2, pressed: Dictionary) -> void:
 		var side := -1 if step == 1 else 1
 		world.sound("swing%d" % (step + 1), randf_range(0.94, 1.06))
 		world.fx.slash(body() + face * 4.0, face.angle(), REACH + (8 if step == 2 else 0), 2.5 if step < 2 else 3.4, side, 0.15)
-		world.hit(position, REACH + (8 if step == 2 else 0), face, 2.3, t[3], 150.0 if step < 2 else 260.0)
+		world.hit(position, REACH + (8 if step == 2 else 0), face, 2.3, t[3] + int(step == 2 and world.gifts.get("edge", false)), 150.0 if step < 2 else 260.0)
 	velocity = velocity.lerp(Vector2.ZERO, dt * 11.0)
 	if clock < t[0] + t[1]:
 		_swing_pose(2, (clock - t[0]) / t[1])
@@ -262,7 +262,7 @@ func damage(amount: int, from: Vector2) -> void:
 		return
 	hearts = maxi(0, hearts - amount)
 	world.band.judge(-4.0)
-	safe = 1.8 if GameOptions.calm_combat else 1.1
+	safe = (1.8 if GameOptions.calm_combat else 1.1) + (0.4 if world.gifts.get("bark", false) else 0.0)
 	held = 0.0
 	_go("hurt")
 	velocity = (position - from).normalized() * 230.0
@@ -270,6 +270,13 @@ func damage(amount: int, from: Vector2) -> void:
 	world.shake(5.0)
 	world.sound("hurt")
 	world.fx.burst(body(), [DesignTokens.EMBER_500, Color.WHITE], 10, 120)
+	if hearts == 0 and world.bread:  # El pan de Rosa lo levanta una vez por región.
+		world.bread = false
+		hearts = max_hearts / 2
+		safe = 2.0
+		world.sound("heal", 1.3, -6.0)
+		world.fx.ring(body(), 40, DesignTokens.EMBER_300)
+		world.hud.say("El pan de Rosa te levantó", 3.0)
 	if hearts == 0:
 		world.fallen()
 

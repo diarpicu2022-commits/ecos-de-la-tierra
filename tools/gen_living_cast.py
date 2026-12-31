@@ -176,6 +176,39 @@ WHO = {
     "nino_costa": {"skin": "bronze", "child": True, "clothes": (["#12303a", "#1c5560", "#2b8a86", "#4fc0a8", "#7cdcc4", "#b8f4e0"], ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]), "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("bronze")), "head": ("head/heads/human/child", skin("bronze")),
         "hair": ("hair/curly_short/adult", ramp(HAIR, CURLS))}},
+    "yara": {"skin": "bronze", "cloak": "field", "under": ["tail", "body", "legs", "feet", "shirt"], "over": ["head", "hair", "band"], "layers": {
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female_elderly", skin("bronze")),
+        "tail": ("hair/braid/adult/bg", ramp(HAIR, ["#4a4454", "#8c8494", "#b8b0b8", "#d8d2d4", "#f0ecea", "#ffffff"])), "hair": ("hair/parted/adult", ramp(HAIR, ["#4a4454", "#8c8494", "#b8b0b8", "#d8d2d4", "#f0ecea", "#ffffff"])),
+        "band": ("hat/headband/tied/adult", ramp(WHITE, RED)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#2a1430", "#4a2450", "#683470", "#88488c", "#a868a8", "#c890c4"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e2c20", "#8c402a", "#ac5a38", "#cc805a"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, WHITE))}},
+    "aurelio": {"skin": "olive", "straw": (["#4a3a20", "#8c7444", "#c0a468", "#e4cc90", "#f8e8bc", "#ffffff"], "#1d1620"), "cloak": "wool", "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "beard"], "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male_elderly", skin("olive")),
+        "hair": ("hair/plain/adult", ramp(HAIR, GREY)), "beard": ("beards/beard/trimmed", ramp(HAIR, GREY)),
+        "legs": ("legs/pants/male", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#1d0f0e", "#3e2613", "#62351c", "#744b30", "#996b4a", "#c49a6c"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#14304c", "#205c88", "#3480b0", "#54a4cc", "#8cccdf", "#d0f0f4"]))}},
+    "rosa": {"skin": "olive", "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hair", "cap"], "layers": {
+        "body": ("body/bodies/female", skin("olive")), "head": ("head/heads/human/female", skin("olive")),
+        "hair": ("hair/bob/adult", ramp(HAIR, CURLS)), "cap": ("hat/cloth/bandana/adult", ramp(WHITE, WHITE)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#2a1430", "#4a2450", "#683470", "#88488c", "#a868a8", "#c890c4"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e3420", "#8c4c2a", "#ac6a38", "#cc8c5a"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/female", ramp(WHITE, ["#4a1424", "#8c2c48", "#c04868", "#e07088", "#f8a0ac", "#ffd0d4"])),
+        "overalls": ("torso/aprons/overalls/female", ramp(WHITE, WHITE))}},
+    "julian": {"skin": "bronze", "cloak": "ruana", "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/male", skin("bronze")), "head": ("head/heads/human/male_elderly", skin("bronze")),
+        "hair": ("hair/plain/adult", ramp(HAIR, ["#4a4454", "#8c8494", "#b8b0b8", "#d8d2d4", "#f0ecea", "#ffffff"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, WHITE))}},
+    "pescadora": {"skin": "bronze", "under": ["tail", "body", "legs", "feet", "shirt"], "over": ["head", "hair"], "layers": {
+        "tail": ("hair/long_tied/adult/bg", ramp(HAIR, BLACK)),
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female", skin("bronze")),
+        "hair": ("hair/long_tied/adult/fg", ramp(HAIR, BLACK)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#101828", "#24364c", "#38546c", "#4c7088", "#6890a4", "#90b4c0"])),
+        "feet": ("feet/boots/rimmed/thin", ramp(WHITE, SLICK)),
+        "shirt": ("torso/clothes/shortsleeve/tshirt/female", ramp(WHITE, ["#12303a", "#1c5560", "#2b8a86", "#4fc0a8", "#7cdcc4", "#b8f4e0"]))}},
     "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
         "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},

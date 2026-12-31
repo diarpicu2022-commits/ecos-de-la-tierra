@@ -255,7 +255,14 @@ func _ready() -> void:
 			await _press("move_right")
 		await _press("cancel")
 	check("volver deja la portada", world.menu.page == "title")
+	var gone: Array[String] = []
+	world.leaving.connect(func(to: String) -> void: gone.append(to))
 	await _pick("Empezar")
+	await _wait(5)
+	check("empezar lleva a Valdehoja", gone == ["res://scenes/living_village.tscn"] and LivingForest.arrive == "walk")
+	LivingSave.keep("village", 10, {"mark": 1, "helped": false, "met": false, "heart": true, "bits": 0})
+	await _enter_basin("walk", "forest")
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	await _wait(420)
 	check("Bruma espera en su sitio", world.bruma.position.distance_to(Vector2(14.2, 25.2) * 32.0) < 2.0)
 	check("empezar lleva a la entrada", world.stage == "walk" and not world.cinema)

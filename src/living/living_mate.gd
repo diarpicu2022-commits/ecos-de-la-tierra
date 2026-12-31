@@ -270,7 +270,7 @@ func _fight(dt: float) -> bool:
 				cast.position = world.slide(cast.position, hopping * 150.0 * dt)
 			elif clock < 0.9 and target is LivingBoss and world.covers(cast.position):
 				_step(cast.position, 120.0, dt)
-			if clock > 2.2:
+			if clock > (1.2 if world.gifts.get("dawn", false) else 2.2):
 				safe = 1.2
 				wait = 0.8
 				_go("hold")

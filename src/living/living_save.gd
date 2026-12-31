@@ -3,7 +3,7 @@ extends RefCounted
 ## Partida de las regiones nuevas. Un archivo local de texto, sin nombre ni datos de quien juega.
 
 const VERSION := 2
-const REGIONS := ["forest", "basin", "coast", "plain", "peak", "crypt"]
+const REGIONS := ["forest", "basin", "coast", "plain", "peak", "crypt", "village"]
 const LANDS := ["forest", "basin", "coast", "plain", "peak"]
 static var path := "user://bosque vivo.json"
 
@@ -39,7 +39,7 @@ static func read() -> Dictionary:
 		d = {"version": 2.0, "region": "forest", "max_hearts": d.get("max_hearts"), "regions": {"forest": d}}
 	if d.get("version") != float(VERSION) or not d.get("max_hearts") is float or not d.get("region") in REGIONS or not d.get("regions") is Dictionary:
 		return {}
-	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 16), "regions": {}, "band": d.get("band", {})}
+	var out := {"region": d.region, "max_hearts": clampi(int(d.max_hearts), 10, 20), "regions": {}, "band": d.get("band", {})}
 	for name: String in REGIONS:
 		var r: Variant = d.regions.get(name)
 		if r is Dictionary and r.get("mark") is float:

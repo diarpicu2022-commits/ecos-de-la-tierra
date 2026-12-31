@@ -103,6 +103,10 @@ var spawn := Vector2(8.9, 31) * 32.0
 var last_attack := -9.0
 var cave := LivingCave.new()
 var litter := LivingLitter.new()
+var finds := LivingFinds.new()
+var gifts := {}  ## Lo que el pueblo le enseñó a Ilan.
+var bread := false
+var force_save := false  ## Las pruebas del pueblo guardan de verdad, en su propio archivo.
 var menu := LivingMenu.new()
 var soldier := LivingCast.new()
 ## Hasta dónde va la historia: 1 Bruma, 2 prado, 3 terraza, 4 azada, 5 brote, 6 Rasgo, 7 bosque sano.
@@ -119,7 +123,7 @@ var bridge := Rect2()
 
 func _ready() -> void:
 	DesignTokens.load_settings()
-	saving = not bot.is_valid()
+	saving = force_save or not bot.is_valid()
 	if saving:
 		GameOptions.load_all()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_path))
@@ -136,6 +140,10 @@ func _ready() -> void:
 	litter.world = self
 	add_child(litter)
 	add_child(under)
+	finds.world = self
+	finds.setup()
+	finds.z_index = 1
+	add_child(finds)
 	things.y_sort_enabled = true
 	add_child(things)
 	_build_props(data)
@@ -604,7 +612,7 @@ func release(foe: LivingFoe) -> void:
 		sound("foe_die", randf_range(1.0, 1.2), -13.0)
 		fx.ring(foe.position - Vector2(0, 10), 30, DesignTokens.EMBER_300)
 		fx.burst(foe.position - Vector2(0, 16), [DesignTokens.EMBER_300, DesignTokens.EMBER_400, Color("#5c5268")], 22, 150, 120, 2)
-	if randf() < (0.15 if foe.kind == "echo" else 0.6):
+	if randf() < (0.15 if foe.kind == "echo" else 0.85 if gifts.get("water", false) else 0.6):
 		_drop(foe.position)
 	var group: String = foe.get_meta("group")
 	if man:
@@ -862,6 +870,11 @@ func pause(seconds: float) -> void:
 	await _wait(seconds)
 
 
+## El ave de Yara solo baja cuando nadie está peleando.
+func can_leave() -> bool:
+	return region != "village" and mark >= 1 and not cinema and stage in ["meadow", "free"] and not near_foe(220.0) and not cave.inside(hero.position)
+
+
 func can_pause() -> bool:
 	return stage != "title" and dark < 0.5
 
@@ -898,11 +911,16 @@ func _title() -> void:
 func _menu_chosen(what: String) -> void:
 	if what == "Salir":
 		get_tree().quit()
+	elif what == "Volver a Valdehoja":
+		_cross("res://scenes/living_village.tscn")
 	elif what == "Volver a la portada":
 		_go_scene("res://scenes/living_forest.tscn", "")
 	elif what in ["Empezar", "Empezar de nuevo", "Continuar"]:
 		if what == "Empezar de nuevo":
 			LivingSave.delete()
+		if what != "Continuar":  # La historia empieza en el pueblo.
+			_go_scene("res://scenes/living_village.tscn", "walk")
+			return
 		if what == "Continuar" and LivingSave.read().region != region:
 			_go_scene("res://scenes/living_%s.tscn" % LivingSave.read().region, "continue")
 			return
@@ -915,6 +933,11 @@ func _menu_chosen(what: String) -> void:
 func _enter(walking: bool) -> void:
 	var old := LivingSave.region(region)
 	_meet_band(LivingBand.from_dict(LivingSave.read().get("band")))
+	gifts = LivingErrands.gifts()
+	bread = gifts.bread
+	if gifts.song:
+		band.sync = maxf(band.sync, 0.45)
+	bits = old.bits
 	if int(old.mark) == 0:
 		hero.max_hearts = old.max_hearts
 		hero.hearts = hero.max_hearts
@@ -935,7 +958,7 @@ func _meet_band(b: LivingBand) -> void:
 
 
 func _back_door() -> Vector2:
-	return Vector2(1410, 378)
+	return Vector2(285, 1040) if came == "village" else Vector2(1410, 378)
 
 
 func _go_scene(path: String, how: String) -> void:
@@ -1141,6 +1164,7 @@ func _physics_process(dt: float) -> void:
 	_tick_heal(dt)
 	litter.tick(dt)
 	cave.tick(dt)
+	finds.tick(dt)
 	fx.tick(dt)
 	_camera(dt)
 	_paint()
@@ -1151,7 +1175,9 @@ func _triggers() -> void:
 	if cinema:
 		return
 	cave.doors()
-	if stage == "meadow" and not met and mark >= 2 and hero.position.distance_to(soldier.position) < 46.0:
+	if hero.position.y > 1072.0 and absf(hero.position.x - 285.0) < 60.0 and hero.velocity.y > 10.0 and mark >= 1:
+		_cross("res://scenes/living_village.tscn")
+	elif stage == "meadow" and not met and mark >= 2 and hero.position.distance_to(soldier.position) < 46.0:
 		_meet_soldier()
 	elif stage == "walk" and hero.position.distance_to(bruma.position) < 96.0:
 		_meet_bruma()

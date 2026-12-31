@@ -176,6 +176,21 @@ def paint(region, im, well):
         else:
             rut = way & thin & (d > 11) & (d < 17)
             out[rut] *= .74
+    elif region == "village":  # Empedrado de piedra de río, con orilla de laja y un rosetón en la plaza.
+        pal = ["#4a3c3a", "#7c6a60", "#a08c7c", "#c0ac98", "#dccab4", "#f6ead6"] if well else ["#201c24", "#3a343a", "#524a4e", "#6a6062", "#827676", "#9a8e8a"]
+        one, gap, who, ox, oy = cells_of(h, w, 13, 11)
+        table(way, out, 2.9 + (who - .5) * 2.0 - (ox + oy) / 13 * 1.1 - (gap < 1.7) * 2.2 + (n - .5) * .8, pal)
+        if well:
+            table(way & (gap < 1.5) & (n > .56), out, 1 + fine * 3, ["#2f5a2c", "#43742f", "#5c8c38", "#7ea44a", "#a4bc5c", "#ccd87c"])
+        q = np.hypot(xx - 20.5 * T, (yy - 20.6 * T) * 1.5)
+        for r0, r1, tint in ((58, 68, 0), (150, 158, 1), (212, 220, 0)):
+            m = way & (q > r0) & (q < r1)
+            a = np.floor(np.arctan2((yy - 20.6 * T) * 1.5, xx - 20.5 * T) * r0 / 9)
+            ramp = (["#5a2a24", "#94483a", "#b8604a", "#d47c5c", "#eca07c", "#ffc8a4"], ["#2c4048", "#48686c", "#64888a", "#84a8a4", "#a8c8bc", "#d0e8d8"])[tint] if well else pal
+            table(m, out, 2.6 + (np.sin(a * 78.2) * 43758.5 % 1 - .5) * 1.8 - (np.minimum(q - r0, r1 - q) < 1.2) * 2, ramp)
+        table(way & (d < 7) & (d > 1), out, 3.4 + (who - .5) * 1.8 - (gap < 1.5) * 2.6, pal)
+        if not well:
+            litter(out, way, 700, ["#a08058", "#7c5a3c", "#c0a070", "#2a2022"], 3)
     # La roca también es de cada parte.
     stone = {"forest": (["#1e1a1c", "#3a2c28", "#584038", "#74584a", "#907460", "#ac947c"], None), "basin": (["#16201f", "#28393a", "#3c5352", "#54706a", "#749086", "#a0b8a8"], ["#15131c", "#262330", "#3a3542", "#504957", "#69606c", "#887e88"]),
              "plain": (["#3a1c18", "#6a3626", "#925034", "#b87048", "#d89664", "#f0bc88"], ["#2c1a1e", "#4c302e", "#6c483e", "#8c6450", "#a88268", "#c4a288"])}.get(region)
