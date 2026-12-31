@@ -3,7 +3,8 @@ extends RefCounted
 ## Partida de las regiones nuevas. Un archivo local de texto, sin nombre ni datos de quien juega.
 
 const VERSION := 2
-const REGIONS := ["forest", "basin", "coast", "plain", "peak"]
+const REGIONS := ["forest", "basin", "coast", "plain", "peak", "crypt"]
+const LANDS := ["forest", "basin", "coast", "plain", "peak"]
 static var path := "user://bosque vivo.json"
 
 
@@ -42,7 +43,7 @@ static func read() -> Dictionary:
 	for name: String in REGIONS:
 		var r: Variant = d.regions.get(name)
 		if r is Dictionary and r.get("mark") is float:
-			out.regions[name] = {"mark": clampi(int(r.mark), 0, 7), "helped": r.get("helped") is bool and r.helped, "met": r.get("met") is bool and r.met,
+			out.regions[name] = {"mark": clampi(int(r.mark), 0, 7), "helped": r.get("helped") is bool and r.helped, "met": r.get("met") is bool and r.met, "bits": int(r.bits) if r.get("bits") is float else 0,
 				# Las partidas de antes no decían cuál corazón se había encontrado: se deduce del total.
 				"heart": r.heart if r.get("heart") is bool else d.max_hearts > {"forest": 10.0, "plain": 12.0}.get(name, 99.0)}
 	return out if out.regions.has(out.region) else {}
@@ -50,10 +51,15 @@ static func read() -> Dictionary:
 
 static func region(name: String) -> Dictionary:
 	var d := read()
-	var out := {"mark": 0, "helped": false, "met": false, "heart": false}
+	var out := {"mark": 0, "helped": false, "met": false, "heart": false, "bits": 0}
 	out.merge(d.get("regions", {}).get(name, {}), true)
 	out["max_hearts"] = d.get("max_hearts", 10)
 	return out
+
+
+## Cuántas veces Ilan ayudó a alguien de la otra orilla. De ahí sale lo que hace Rasgo en la Cripta.
+static func kindness() -> int:
+	return LANDS.filter(func(name: String) -> bool: return region(name).helped).size()
 
 
 static func delete() -> void:

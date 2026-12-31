@@ -457,6 +457,9 @@ func _triggers() -> void:
 
 
 func _crypt_door() -> void:
+	if mark >= 7:
+		_cross("res://scenes/living_crypt.tscn")
+		return
 	if hud.title_time <= 0.0 and hud.hint_time <= 0.0:
 		hud.say("Una compuerta con el sello de la Compañía. Está cerrada desde adentro", 3.0)
 

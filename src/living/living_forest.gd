@@ -82,6 +82,9 @@ var heal_radius := 0.0
 var healing := false
 var cinema := false
 var dark := 0.0
+var boss_tall := 0.0
+var gloom := LIFT_LIGHT  ## Luz de la región enferma.
+var bits := 0  ## Hechos sueltos de la región que no van en orden.
 var stage := "intro"
 var focus: Node2D = null
 var focus_point := Vector2.INF
@@ -123,7 +126,7 @@ func _ready() -> void:
 	cells = data.cells
 	under_rows = cells.size()
 	canopy = data.canopy
-	walk = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_walk.json"))[data_path.get_file().trim_prefix("living_").trim_suffix(".json")]
+	walk = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/living_walk.json")).get(data_path.get_file().trim_prefix("living_").trim_suffix(".json"), [])
 	glow_texture = _glow()
 	_build_ground(data)
 	under.z_index = 0
@@ -147,7 +150,7 @@ func _ready() -> void:
 	fx.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	add_child(fx)
 	add_child(tone)
-	tone.color = LIFT_LIGHT
+	tone.color = gloom
 	camera.position = boss_home
 	camera.limit_left = 0
 	camera.limit_top = 0
@@ -284,7 +287,7 @@ func add_prop(p: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://src/living/living_prop.gdshader")
 		m.set_shader_parameter("well", load(ART + kind + "_well.png"))
-		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets", "mill", "silo", "harvester", "home", "home2", "cabin", "shack", "shack2", "hut2", "refuge", "refuge2", "crag", "serac0", "serac1", "serac2", "tent", "boiler", "crates", "cairn", "canvas", "mast", "year1985", "year2000", "year2019", "stone0", "stone1", "well", "scarecrow", "sacks", "sign"] or kind.begins_with("shell")
+		var still := kind.begins_with("rock") or kind in ["stump", "lily", "tank", "pump", "flare", "pipe", "drums", "heap", "bale", "press", "hut", "boat", "nets", "mill", "silo", "harvester", "home", "home2", "cabin", "shack", "shack2", "hut2", "refuge", "refuge2", "crag", "serac0", "serac1", "serac2", "tent", "boiler", "crates", "cairn", "canvas", "mast", "year1985", "year2000", "year2019", "stone0", "stone1", "column", "vault_lamp", "statue", "desk", "hoard0", "hoard1", "hoard2", "well", "scarecrow", "sacks", "sign"] or kind.begins_with("shell")
 		m.set_shader_parameter("sway", 0.0 if still else SWAY.get(kind, 1.9 if kind.begins_with("grass") else 1.0))
 		m.set_shader_parameter("bend", 9.0 if kind.begins_with("grass") else 4.0 if kind.begins_with("flower") or kind == "fern" else 0.0)
 		prop_mats[kind] = m
@@ -876,7 +879,7 @@ func reach(step: int) -> void:
 func _save() -> void:
 	if not saving:
 		return
-	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met, "heart": big_heart != Vector2.INF and not hearts.any(func(h: Dictionary) -> bool: return h.big)}, band.to_dict()):
+	if LivingSave.keep(region, hero.max_hearts, {"mark": mark, "helped": helped, "met": met, "bits": bits, "heart": big_heart != Vector2.INF and not hearts.any(func(h: Dictionary) -> bool: return h.big)}, band.to_dict()):
 		hud.saved = 2.2
 	else:
 		hud.say("No se pudo guardar la partida en este equipo", 5.0)
@@ -1006,7 +1009,7 @@ func _place_camera() -> void:
 	camera.limit_right = cave.wide * tile if inside else cells[0].length() * tile
 	camera.limit_bottom = (cave.off + cave.tall) * tile if inside else under_rows * tile
 	sky.visible = not inside
-	tone.color = CAVE_LIGHT if inside else LIFT_LIGHT.lerp(DAY, health)
+	tone.color = CAVE_LIGHT if inside else gloom.lerp(DAY, health)
 	look = Vector2.ZERO
 	camera.position = hero.position - Vector2(0, 16)
 
@@ -1341,7 +1344,7 @@ func _tick_heal(dt: float) -> void:
 	heal_radius += (60.0 + heal_radius * 0.75) * dt
 	health = minf(1.0, health + dt * 0.4)
 	if not cave.inside(hero.position):
-		tone.color = LIFT_LIGHT.lerp(DAY, health)
+		tone.color = gloom.lerp(DAY, health)
 	if heal_radius < 900.0:
 		for i in 6:
 			var a := randf() * TAU
@@ -1361,6 +1364,8 @@ func _camera(dt: float) -> void:
 		want = hero.position - Vector2(0, 16) + look
 		if stage == "boss":
 			want = want.lerp(boss.position, 0.3)
+			if boss_tall > 0.0:  # Un jefe alto tiene que caber con la cabeza.
+				want.y = maxf(minf(want.y, boss.position.y - boss_tall), hero.position.y - 130.0)
 	camera.position = camera.position.lerp(want, minf(1.0, dt * (2.3 if cinema else 6.0)))
 	tremble = maxf(0.0, tremble - dt * 22.0)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * tremble
