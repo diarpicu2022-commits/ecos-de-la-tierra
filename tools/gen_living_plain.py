@@ -19,6 +19,9 @@ W, H, T = 50, 38, 32
 INK = "#1a1018"
 STRAW = ["#2c1c18", "#6a4a30", "#947044", "#bc985c", "#dcbe80", "#f4e0ac"]
 HUSK = ["#2c1a1a", "#6e5038", "#a07c50", "#c8a468", "#e6c888", "#fff0c0"]
+SERE = ["#26170f", "#4e3320", "#70492a", "#906236", "#ac7e46", "#c49a5c"]
+FADE = ["#28180e", "#6a4a1e", "#906a26", "#b48a32", "#cca444", "#dcb858"]
+OLIVE = ["#241c10", "#544c22", "#746a2c", "#968838", "#b0a046", "#c4b45c"]
 GOLD = ["#4a2a10", "#a06414", "#d49420", "#f0b830", "#ffdc60", "#fff4b0"]
 SQUASH = ["#4a1c10", "#a8441c", "#d8682a", "#f08c3c", "#ffb460", "#ffdca0"]
 BRICK = ["#2a1218", "#6e2c28", "#94403a", "#b85c48", "#d8805c", "#f0ac80"]
@@ -128,16 +131,17 @@ def terrain(frame, well):
     # Surcos: líneas rectas de arado. Enferma, es la misma raya hasta el horizonte.
     zone = (soft(FIELD, 5) > .72) & ~trail & (wet < -9) & (g.field(g.DIRT | g.LADDERS) < -12)
     grass = lum > (80 if well else 60)
-    r = (yy + (np.rint(1.6 * np.sin(xx * .06)) if well else 0)) % 16
-    k = np.choose(np.clip(r // 2, 0, 7).astype(int), [1, 1, 2, 3, 4, 3, 2, 1])
-    grain = np.random.default_rng(4).random((h, w))
+    # El surco sube y baja, se corta y se llena de terrones: tierra movida, no renglones.
+    fine = noise((h, w), 10, 23)
+    wavy = yy + 2.6 * np.sin(xx * .043 + yy * .01) + 1.8 * np.sin(xx * .11 + 1) + (fine - .5) * 7
+    ridge = np.cos(wavy / 24 * math.tau)
+    grain = np.random.default_rng(4).random((h // 2 + 1, w // 2 + 1)).repeat(2, 0).repeat(2, 1)[:h, :w]
     if well:
-        soil = zone & grass & ((k < 2) | (grain > .93))
-        tint(soil, out, k + (grain > .9), ["#3a2420", "#4c3428", "#64442e", "#7a5838", "#8c6a44"])
+        soil = zone & grass & (ridge + (n - .5) * 1.6 + (fine - .5) * 1.2 < -.82)
+        tint(soil, out, 1.6 + (fine - .5) * 3 + (grain > .9), ["#3a2420", "#4c3428", "#5c3e2c", "#70503a", "#8c6a44"])
     else:
-        crack, _ = plates(h, w, 34, 9)
-        t = k * .72 + .7 + (n - .5) * 1.5 - (crack < 1.3) * 1.3 + (grain > .97) - (grain < .02)
-        tint(zone & grass, out, t, ["#4c2a2c", "#74443c", "#906050", "#a87a60", "#c09674", "#d8b48e"])
+        t = 2.0 + ridge * .55 + (n - .5) * 1.8 + (fine - .5) * 1.6 + (grain > .955) * 1.1 - (grain < .05) * 1.1
+        tint(zone & grass, out, t, ["#4a2a2a", "#643a34", "#7c4c40", "#90604c", "#a4745a", "#b88a6c"])
     if not well:
         # El cauce seco: placas de barro que se encogieron, más hondo en la mitad.
         gap, who = plates(h, w, 22, 14)
@@ -183,17 +187,39 @@ def stalk(p, x, top, pal, seed, leaves=5):
         leaf(p, x, y, -90 + s * (48 - i * 3), 23 - i * 1.6, 2.5, pal, i + seed, .62)
 
 
+def hang(p, x, y, s, out, drop, wide, pal, seed):
+    """Hoja ancha y marchita: sale de la caña, se quiebra y cuelga."""
+    pts = [(x, y), (x + s * out * .55, y - 5), (x + s * out, y - 1), (x + s * (out + 2), y + drop * .55), (x + s * (out - 1), y + drop)]
+    p.limb(pts, [wide * .6, wide, wide, wide * .8, .5], pal, seed, False)
+    p.dots([(x + s * out * t, y - 5 * math.sin(t * 2.6)) for t in np.linspace(.15, .9, 8)], pal[1])
+
+
+def withered(p, x, top, seed):
+    """Maíz que se seca de abajo hacia arriba: hojas cafés que cuelgan al pie y ocre pajizo en la punta."""
+    p.limb([(x, 1), (x + 1, top * .5), (x, top)], [2.2, 1.9, 1.1], SERE, seed, False)
+    side = 1 if seed % 2 else -1
+    hang(p, x, top * .26, side, 10, 14, 2.8, SERE, 1)
+    hang(p, x, top * .38, -side, 11, 16, 3, SERE, 2)
+    for i in range(4):
+        y, q = top * (.48 + .15 * i), side if i % 2 else -side
+        pal = (SERE, FADE, OLIVE, FADE)[i]
+        a, n = -90 + q * (47 - i * 4), 25 - i * 1.5
+        u, v = math.cos(math.radians(a)), math.sin(math.radians(a))
+        pts = [(x + u * n * t, y + v * n * t + .72 * n * t * t) for t in (0, .3, .6, .82, 1)]
+        p.limb(pts, [1.8, 2.7, 2.2, 1.3, .3], pal, i, False)
+        p.dots([(x + u * n * t, y + v * n * t + .72 * n * t * t - .5) for t in np.linspace(.1, .6, 9)], pal[5])
+    for q in (-1, 0, 1):  # Espiga seca.
+        p.limb([(x, top), (x + q * 5, top - 10 + abs(q) * 3)], [1.1, .7], SERE, q, False)
+    cob(p, x + 3, top * .44, -62, 13, 4, GOLD, SERE)
+
+
 def maize(kind, well):
     """Tres matas por pieza. Enferma siempre sale la misma. Sana cambia según la franja."""
     p = Page(80, 92, (40, 82))
     if not well:
-        for x in (-16, 0, 16):  # Idénticas a propósito: es la misma semilla copiada.
-            p.limb([(x, 1), (x + 1, -30), (x, -58)], [2, 1.7, 1], HUSK, 0, False)
-            for i, (y, s) in enumerate(((-12, -1), (-24, 1), (-36, -1), (-48, 1))):
-                leaf(p, x, y, -90 + s * 42, 19, 2.3, HUSK, i, .95)
-            for s in (-1, 0, 1):
-                p.limb([(x, -58), (x + s * 5, -68 + abs(s) * 3)], [.9, .5], STRAW, s, False)
-            cob(p, x + 3, -26, -62, 10, 3.6, GOLD, HUSK)
+        # La misma pieza en todo el mapa, a propósito: es la misma semilla copiada.
+        for k, (x, top) in enumerate(((-17, -56), (17, -61), (0, -69))):
+            withered(p, x, top, k)
         return p.image()
     if kind == 3:  # Girasol y fríjol.
         for i, (x, y) in enumerate(((-17, -56), (17, -50), (0, -66))):
@@ -241,7 +267,14 @@ def bed(kind):
     soil = ["#3c2024", "#6c3a38", "#8c5046", "#a46654", "#ba7e66"] if dry else ["#241418", "#3e2420", "#5a3828", "#744c34", "#8e6444"]
     p.edge(m, soil[0])
     r = (p.y + 40) % 10
-    p.px[m] = np.array([(*rgb(c), 255) for c in soil], np.uint8)[np.choose(np.clip(r // 2, 0, 4).astype(int), [4, 3, 2, 1, 2])[m]]
+    tone = np.choose(np.clip(r // 2, 0, 4).astype(int), [4, 3, 2, 1, 2])
+    if dry:  # Tierra suelta, sin surcos: terrones y polvo.
+        rnd = np.random.default_rng(3)
+        q = rnd.random((p.h // 5 + 2, p.w // 7 + 2)).repeat(5, 0).repeat(7, 1)
+        shift = (np.arange(p.h) // 5 % 2) * 3
+        q = np.array([np.roll(row, k) for row, k in zip(q[:p.h], shift)])[:, :p.w]
+        tone = np.clip(np.rint(1.4 + q * 1.5 + (rnd.random((p.h, p.w)) > .95)), 1, 4).astype(int)
+    p.px[m] = np.array([(*rgb(c), 255) for c in soil], np.uint8)[tone[m]]
     for s in (-1, 1):
         p.limb([(s * 33, 3), (s * 33, -40)], [1.6, 1.6], BARK, s, False)
     p.limb([(-33, 3), (33, 3)], [1.8, 1.8], BARK, 0, False)
@@ -250,7 +283,9 @@ def bed(kind):
         for i, x in enumerate((-22, -7, 8, 23)):
             if dry:
                 if (i + j) % 2 == 0:
-                    p.limb([(x, y), (x + 1, y - 5)], [1.2, .7], HUSK, 0, False); leaf(p, x, y - 4, -40, 6, 1.2, HUSK, 0, .9)
+                    p.limb([(x, y), (x, y - 7)], [1.2, 1], SERE, 0, False)
+                    for e in (-1, 1):
+                        p.limb([(x, y - 6 - (e > 0)), (x + e * 4, y - 8), (x + e * 6, y - 3 + e)], [1, 1.7, .5], (FADE, SERE)[e > 0], e, False)
             elif kind == "maize":
                 p.limb([(x, y), (x, y - 14)], [1.3, .9], LEAF, 0, False)
                 for s in (-1, 1):

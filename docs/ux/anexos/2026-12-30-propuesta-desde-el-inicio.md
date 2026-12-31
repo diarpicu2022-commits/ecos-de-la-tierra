@@ -281,7 +281,7 @@ Diego pidió seguir con la Llanura después de arreglar los bordes. Se dibuja an
 
 ### Forma propia
 
-Enferma, la Llanura es la misma mata copiada en filas exactas. Las tres cañas de cada pieza son idénticas a propósito y el arado raya la tierra hasta el horizonte. Sana, cada franja es distinta, con maíz, fríjol trepador, calabaza y girasol. La quebrada nace en la loma, cruza la llanura y cae a una laguna. Seca es barro cuarteado, y al sanar vuelve el agua, que es lo que Suri dice al final.
+Enferma, la Llanura es la misma mata copiada en filas exactas. La misma pieza se repite en todo el mapa a propósito. Sana, cada franja es distinta, con maíz, fríjol trepador, calabaza y girasol. La quebrada nace en la loma, cruza la llanura y cae a una laguna. Seca es barro cuarteado, y al sanar vuelve el agua, que es lo que Suri dice al final.
 
 ### Lo que hay
 
@@ -298,6 +298,17 @@ Enferma, la Llanura es la misma mata copiada en filas exactas. Las tres cañas d
 - El árbol de la entrada tapaba el camino y no se podía entrar al mapa.
 - Los brazos del Espectro se cortaban al levantarlos.
 - La ruana se disparaba hacia un lado al trepar. También le pasaba a Ilan y a Coral, y quedó corregido en todos.
+
+### Corrección de Diego sobre los cultivos
+
+Diego vio la imagen y dijo que las líneas de cultivo parecían huesos. Las hojas pálidas salían en pares iguales a lado y lado de la caña, como costillas, y las rayas claras del arado reforzaban esa lectura.
+
+1. El maíz enfermo usa la misma silueta del sano, con hojas largas y matas de distinta altura. Las de abajo cuelgan cafés, las de arriba son ocres y la mazorca queda a la vista.
+2. El suelo perdió las rayas parejas. Es tierra movida con terrones, y en la versión sana el pasto deja ver parches de tierra.
+3. Las parcelas secas tienen matitas marchitas sobre tierra suelta.
+4. Se probaron y se descartaron un maíz verde apagado, porque parecía sano, y uno de hojas anchas y colgantes, porque de lejos parecía un techo de tejas.
+
+La idea de la copia se mantiene. En todo el mapa enfermo se repite la misma pieza, y en el sano cada franja cambia.
 
 ### Verificación
 
