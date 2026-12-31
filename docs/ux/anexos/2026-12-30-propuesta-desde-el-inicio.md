@@ -183,3 +183,31 @@ Con el Bosque sano, el borde del oriente lleva a la Cuenca y se puede volver. La
 `tools/verify_basin.tscn` juega sola la región y pasa sus 10 comprobaciones en 3,4 minutos de juego. Pierde el desagüe una vez a propósito, deja beber al jefe una vez y lo deja sin beber la otra. Los compañeros no tapan al jefe en ningún momento de la pelea. `tools/verify_living_save.tscn` pasa 34 de 34, con las siete marcas de la Cuenca y el paso entre regiones. El Bosque sigue en 14 de 14 y sus reglas en 23 de 23.
 
 Falta que una persona la juegue. La dificultad, el ritmo y el volumen no están medidos.
+
+## La Costa Quebrada, arte
+
+Diego dijo que la Cuenca le gustó y pidió seguir. La Costa se dibuja antes de volverla jugable, igual que las anteriores.
+
+### Forma propia
+
+La Cuenca y el Bosque son claros rodeados de monte. La Costa se abre. El acantilado baja en diagonal, la playa ocupa la mitad del mapa y el mar llega hasta el borde. La orilla es curva porque la arena y el agua se dibujan por aparte y no con las piezas cuadradas del terreno. El río llega limpio de la Cuenca y se ensucia al tocar la playa, para que se vea que lo hecho antes sirvió.
+
+### Lo que hay
+
+- La prensa de la Compañía traga envases y saca fardos. Sana es el taller de Nix, y de la banda salen tejas y juguetes.
+- Cada fardo se vuelve un guacal sembrado y cada envase de la playa se vuelve concha, estrella o mata.
+- Un cangrejo ermitaño usa un balde de casa. Al vencerlo recupera una concha.
+- Una bolsa que infla el viento lleva una tortuga adentro. Al vencerla, la tortuga sale para el mar.
+- El Gólem de Plástico está hecho de fardos con zuncho, brazos de bolsa retorcida y un bidón por cabeza. El pecho es un candado que solo se abre después de golpear, como dice Nix en su diálogo. Debajo tenía coral.
+- El reparto nuevo es Nix, fiel a su retrato con gafas, guantes y morral, la gemela pescadora, el niño que colecciona tapas y un vigilante de la planta.
+
+### Lo que encontró la revisión
+
+- Había palmas dentro del mar en el borde de abajo. Se quitaron.
+- La prensa quedaba cortada por arriba del mapa. Bajó a la terraza del medio.
+- Los puños del Gólem se cortaban al levantarlos y sus ojos salían a rayas. Se corrigieron los dos.
+- La bolsa parecía un lobo. Ahora tiene asas huecas y tiras delgadas.
+
+### Verificación
+
+`python tools/verify_basin_map.py coast` recorre el mapa con las reglas de paso y llega a los nueve lugares de la historia. Falta montar el juego encima.

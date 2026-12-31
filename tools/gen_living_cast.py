@@ -108,6 +108,32 @@ WHO = {
         "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
         "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#2a1a24", "#5c4c58", "#84707a", "#a8949a", "#ccbcb8", "#ece0d4"])),
         "overalls": ("torso/aprons/overalls/male", ramp(WHITE, COAT[:5] + ["#5a64a0"]))}},
+    "nix": {"skin": "light", "gloves": True, "pack": True, "under": ["body", "legs", "feet", "shirt", "overalls"], "over": ["head", "hair", "cap", "goggles"], "shift": {"goggles": -7}, "layers": {
+        "body": ("body/bodies/teen", skin("light")), "head": ("head/heads/human/female", skin("light")),
+        "hair": ("hair/pixie/adult", ramp(HAIR, ["#2a2630", "#6c6878", "#a4a0ac", "#d0ccd0", "#eeeae6", "#ffffff"])),
+        "cap": ("hat/cloth/bandana/adult", ramp(WHITE, ["#14101c", "#2a2434", "#3e3648", "#564c60", "#74687c", "#9a8ea0"])),
+        "goggles": ("facial/glasses/round/adult", ramp(["#ffffff", "#dbdbdb", "#c39753", "#744b30", "#2b1c1d"], ["#c8f8f0", "#4aa8d0", "#ffb050", "#c86424", "#4a1a10"])),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#101828", "#24364c", "#38546c", "#4c7088", "#6890a4", "#90b4c0"])),
+        "feet": ("feet/boots/basic/thin", ramp(WHITE, ["#200e0e", "#4a1c18", "#6e3420", "#8c4c2a", "#ac6a38", "#cc8c5a"])),
+        "shirt": ("torso/clothes/shortsleeve/tshirt/teen", ramp(WHITE, WHITE)),
+        "overalls": ("torso/aprons/overalls/teen", ramp(WHITE, ["#101828", "#24364c", "#38546c", "#4c7088", "#6890a4", "#90b4c0"]))}},
+    "gemela": {"skin": "bronze", "under": ["tail", "body", "legs", "feet", "shirt"], "over": ["head", "hair"], "layers": {
+        "tail": ("hair/long_tied/adult/bg", ramp(HAIR, BLACK)),
+        "body": ("body/bodies/female", skin("bronze")), "head": ("head/heads/human/female", skin("bronze")),
+        "hair": ("hair/long_tied/adult/fg", ramp(HAIR, BLACK)),
+        "legs": ("legs/pants/thin", ramp(WHITE, ["#1c1418", "#33262a", "#4a3834", "#614a40", "#7c6050", "#9a7c64"])),
+        "feet": ("feet/boots/rimmed/thin", ramp(WHITE, SLICK)),
+        "shirt": ("torso/clothes/shortsleeve/tshirt/female", ramp(WHITE, ["#2a1030", "#5a1f4c", "#8c2f5c", "#c04a6c", "#e47888", "#ffb0ac"]))}},
+    "vigilante": {"skin": "olive", "grip": True, "under": ["body", "legs", "feet", "shirt"], "over": ["head", "hair", "cap"], "layers": {
+        "body": ("body/bodies/male", skin("olive")), "head": ("head/heads/human/male", skin("olive")),
+        "hair": ("hair/plain/adult", ramp(HAIR, BLACK)),
+        "cap": ("hat/cloth/bandana/adult", ramp(WHITE, ["#4a1a10", "#8c3a18", "#c45a20", "#ec7a2c", "#ffa04c", "#ffd08c"])),
+        "legs": ("legs/pants/male", ramp(WHITE, COAT[:5] + ["#5a64a0"])),
+        "feet": ("feet/boots/basic/male", ramp(WHITE, ["#0e0b12", "#1d1620", "#2a2028", "#3a2e36", "#50424a", "#786870"])),
+        "shirt": ("torso/clothes/longsleeve/longsleeve/male", ramp(WHITE, ["#1c2030", "#3c4460", "#5c6684", "#7c88a4", "#a0acc0", "#ccd4dc"]))}},
+    "nino_costa": {"skin": "bronze", "child": True, "clothes": (["#12303a", "#1c5560", "#2b8a86", "#4fc0a8", "#7cdcc4", "#b8f4e0"], ["#3a1022", "#6e1a2c", "#a02a34", "#cf4038", "#ec6a4a", "#ffa070"]), "under": ["body"], "over": ["head", "hair"], "layers": {
+        "body": ("body/bodies/child", skin("bronze")), "head": ("head/heads/human/child", skin("bronze")),
+        "hair": ("hair/curly_short/adult", ramp(HAIR, CURLS))}},
     "tito": {"skin": "olive", "child": True, "under": ["body"], "over": ["head", "hair"], "layers": {
         "body": ("body/bodies/child", skin("olive")), "head": ("head/heads/human/child", skin("olive")),
         "hair": ("hair/plain/adult", ramp(HAIR, BLACK))}},
@@ -184,13 +210,24 @@ def back_staff(frame, x0, y0, ang, a, b):
         d.point((x, y), fill="#ffe08a" if t > b - 4 else "#8f5030" if int(t) % 6 == 0 else "#d7bd76")
 
 
-def child_clothes(body, cx, face):
+def backpack(frame, cx, top, half):
+    """Morral rojo de herramientas con un tubo que asoma."""
+    d, x, y = ImageDraw.Draw(frame), round(cx), top + 2
+    d.rectangle((x + 1, y - 6, x + 3, y), fill="#a8a4b4", outline="#1d131e")
+    d.rounded_rectangle((x - half, y - 1, x + half, y + 13), 3, fill=RED[2], outline=RED[0])
+    d.rectangle((x - half + 1, y + 1, x + half - 2, y + 4), fill=RED[3])
+    d.line((x - half + 1, y + 5, x + half - 1, y + 5), fill=RED[0])
+    d.rectangle((x - 1, y + 6, x + 1, y + 7), fill="#ffc65a")
+
+
+def child_clothes(body, cx, face, skin_name="olive", colors=None):
     """Camiseta amarilla y pantalón azul sobre el cuerpo del niño, conservando su sombreado."""
     px, box = body.load(), body.getbbox()
-    tone = {rgb(c): i for i, c in enumerate(SKINS["olive"])}
+    tone = {rgb(c): i for i, c in enumerate(SKINS[skin_name])}
     y0, y1 = box[1], box[3]
     shirt = ["#3a1a14", "#8a4a18", "#b87020", "#dc9428", "#f0b83c", "#ffd868"]
     pants = ["#101828", "#1c3050", "#284870", "#35608e", "#4a7cab", "#70a0c8"]
+    shirt, pants = colors or (shirt, pants)
     shoes = ["#280e14", "#6a1c24", "#983034", "#c44a40", "#e07058", "#f0a080"]
     for y in range(y0, y1):
         t = (y - y0) / (y1 - y0)
@@ -229,7 +266,7 @@ def compose(name, clip):
             cx = sum(xs) / len(xs)
             frame = Image.new("RGBA", (64, 64))
             if who.get("child"):
-                child_clothes(cut["body"], cx, face)
+                child_clothes(cut["body"], cx, face, who["skin"], who.get("clothes"))
             bp = cut["body"].load()
             hidden = [cut[n].load() for n in ("shirt", "legs", "feet", "head") if n in cut]
             hands = []
@@ -241,9 +278,13 @@ def compose(name, clip):
             resting = who.get("staff") and clip not in FIGHT and rows > 1
             if resting and face:
                 back_staff(frame, cx + {1: 5, 3: -5, 2: 7}[face], top + 13, -math.pi / 2 + {1: .5, 3: -.5, 2: .55}[face], -9, 21)
+            if who.get("pack") and face in (1, 3):
+                backpack(frame, cx + (6 if face == 1 else -6), top, 4)
             for n in who["under"]:
                 if n in cut:
                     frame.alpha_composite(cut[n])
+            if who.get("pack") and face == 0:
+                backpack(frame, cx, top, 7)
             if who.get("cloak"):
                 if before is not None:
                     lag = lag * .4 + (before - cx) * .9
@@ -252,8 +293,9 @@ def compose(name, clip):
                 tall = {"coat": 24, "ruana": 18, "slicker": 17}[who["cloak"]] - (2 if clip == "run" else 0)
                 cloak(frame, who["cloak"], cx, top, face, lag, sway, {"run": 4, "walk": 2}.get(clip, 0), tall)
             fp, seen = frame.load(), set(hands)
+            glove = dict(zip(map(rgb, SKINS[who["skin"]]), map(rgb, ["#4a1a10", "#a04014", "#d8641c", "#f08a30", "#ffb050", "#ffd890"]))) if who.get("gloves") else {}
             for x, y in hands:
-                fp[x, y] = bp[x, y]
+                fp[x, y] = (*glove.get(bp[x, y][:3], bp[x, y][:3]), 255)
                 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     z = (x + a, y + b)
                     if 0 <= z[0] < 64 and 0 <= z[1] < 64 and z not in seen and bp[z][3] and bp[z][:3] == outline:
