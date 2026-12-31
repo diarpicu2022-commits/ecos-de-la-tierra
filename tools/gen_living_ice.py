@@ -173,6 +173,7 @@ def main():
     img = c.cave()
     floor(img)
     shade(img, None)
+    img.alpha_composite(c.OUTSIDE)  # El filo de la roca muerde el borde de la laguna.
     # La grieta del oriente deja entrar el día.
     for r in range(60, 0, -4):
         g = Image.new("RGBA", img.size)
