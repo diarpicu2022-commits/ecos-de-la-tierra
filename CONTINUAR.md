@@ -5,7 +5,7 @@
 El juego nuevo está completo, de Valdehoja a los créditos, y es el que abre el proyecto. Está en la rama
 local `feature/propuesta-desde-el-inicio`, que todavía no se ha subido. Lo que sigue, en orden:
 
-1. Que Diego lo juegue. El ejecutable está en `Videojuego Entrega`, con el nombre `Ecos de la Tierra.exe`.
+1. Que Diego lo juegue. El ejecutable está en `Videojuego Entrega`, con el nombre `Ecos de la Tierra, aventura completa.exe`.
 2. Decir si la dificultad está bien, si la música nueva gusta (nadie la ha oído, solo se midió) y si los nombres
    inventados se quedan.
 3. Subir la rama y abrir su PR. Antes se fusionan, en este orden, los PR #62, #63 y #64.
