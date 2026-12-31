@@ -1,19 +1,19 @@
 # Continuar Ecos de la Tierra
 
-## Aquí quedamos (2026-12-30)
+## Aquí quedamos (2026-12-31)
 
-El juego se puede jugar completo. Lo que sigue, en orden:
+El juego nuevo está completo, de Valdehoja a los créditos, y es el que abre el proyecto. Está en la rama
+local `feature/propuesta-desde-el-inicio`, que todavía no se ha subido. Lo que sigue, en orden:
 
-1. Que Diego lo juegue y responda las preguntas de
-   `docs/ux/anexos/2026-12-30-juego-completo.md`.
-2. Fusionar el PR de `feature/juego-completo` hacia `master` y después el de `feature/exploracion`.
-3. Revisar el `.exe` nuevo. Está en `Videojuego Entrega`, con el nombre `Ecos de la Tierra completo.exe`.
+1. Que Diego lo juegue. El ejecutable está en `Videojuego Entrega`, con el nombre `Ecos de la Tierra.exe`.
+2. Decir si la dificultad está bien, si la música nueva gusta (nadie la ha oído, solo se midió) y si los nombres
+   inventados se quedan.
+3. Subir la rama y abrir su PR. Antes se fusionan, en este orden, los PR #62, #63 y #64.
 4. Probarlo con dos o tres personas que no lo conozcan.
 
-Para comprobarlo todo, `verify_story` juega la partida entera sola. Se corre así, con
-`aliado`, `retirada` o `enemigo` al final:
-
-`godot --headless --fixed-fps 60 --path . res://tools/verify_story.tscn -- aliado`
+Las pruebas del juego nuevo son `tools/verify_{living,basin,coast,plain,peak,crypt,village}.tscn` y
+`tools/verify_living_{save,rules,band,stairs}.tscn`. La de Valdehoja se puede correr por partes con la variable
+`PART`, que acepta `calm`, `finds`, `finds2`, `fights`, `trials` y `ends`.
 
 Lo de abajo es el encargo del turno de noche del 2026-11-04 y queda como registro.
 

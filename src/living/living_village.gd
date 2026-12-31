@@ -176,6 +176,11 @@ func _tick_friends(dt: float) -> void:
 			var a := clock * 0.55 + i * 0.7
 			var to := Vector2(656 + cos(a) * 128.0, 690 + sin(a) * 92.0)
 			var step := (to - c.position).limit_length(82.0 * dt)
+			for other: String in ["tito", "nino_costa", "nina_llanura"]:  # Se rodean en vez de montarse uno en otro.
+				var gap: Vector2 = c.position - folk[other].position
+				if other != who and folk[other].visible and gap.length() < 40.0:
+					step += (gap + Vector2(0.1, 0.0)).normalized().rotated(0.6) * (40.0 - gap.length()) * 5.0 * dt
+			step = slide(c.position, step.limit_length(96.0 * dt)) - c.position
 			c.travel(step, dt)
 			c.position += step
 			continue

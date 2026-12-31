@@ -351,3 +351,78 @@ Suri es la cuarta compañera y pelea con la azada. Aprende con la misma red que 
 `tools/verify_plain.tscn` juega la región entera y revisa 17 puntos. Pasó con siete semillas distintas. La pelea dura cerca de 50 segundos en manos de la prueba, que esquiva casi todo, así que a una persona le tomará más. La prueba acepta que un compañero tape al jefe hasta el 3 % de la pelea, cuando en la Costa el límite es 2 %, porque ahora son cuatro. `tools/verify_living_save.tscn` continúa la partida desde cada marca y cruza de ida y vuelta con la Costa.
 
 Falta que una persona diga si sesenta segundos por cosecha son muchos o pocos, y si la pelea se siente difícil.
+
+## Por dónde se camina
+
+Diego vio a dos personajes parados sobre la baranda del puente. La causa era que el paso se decidía por celdas de 32 píxeles y el dibujo tiene curvas. Desde el 31 de diciembre cada mapa tiene una máscara de 4 píxeles sacada del propio dibujo (`tools/gen_living_walk.py`). El puente se cruza solo por las tablas, y la baranda de adelante tapa las piernas de quien pasa. La misma regla vale para el héroe, la compañía, los enemigos y los niños del pueblo.
+
+## Regiones que no se parecen
+
+Diego pidió casas menos sencillas y regiones distintas entre sí. Cada una quedó con su casa, su camino y su vegetación.
+
+| Región | Casa | Camino | Lo que crece |
+|---|---|---|---|
+| Bosque de las Cenizas | Cabaña de troncos con chimenea | Tierra con piedras y raíces | Robles, pinos y helechos |
+| Cuenca de Alquitrán | Palafito de lata y madera | Tablas sobre grava | Sauces, guadua y juncos |
+| Costa Quebrada | Choza de palma sobre pilotes | Arena con borde de conchas | Palmas y almendros |
+| Llanura Marchita | Casa de bahareque con corredor | Tierra roja con huellas de carreta | Guásimos, maíz y girasoles |
+| Cumbre Menguante | Refugio de piedra | Losas y nieve pisada | Frailejones |
+| Valdehoja | Casa de dos pisos con balcón | Piedra de río alrededor de una ceiba | Huerta, guásimos y guadua |
+
+## La Cumbre Menguante, jugable
+
+El problema es el deshielo. La caldera de la Compañía tizna el hielo, la roca oscura guarda calor y el glaciar se achica. Unas piedras con el año pintado muestran hasta dónde llegaba.
+
+- El nevado Santa Isabel perdió el glaciar Conejeras ([IDEAM](https://ideam.gov.co/file-download/download/public/18158) y [RTVC](https://www.rtvcnoticias.com/nevado-santa-isabel-extincion-masa-glaciar-conejeras)). De ahí salen las piedras con el año y el tono de la región, triste sin ser fúnebre.
+- En el Ródano tapan el hielo con mantas claras para que devuelvan el sol ([Foro Económico Mundial](https://weforum.org/agenda/2018/03/swiss-residents-are-wrapping-glaciers-in-blankets-to-keep-them-from-melting)). De ahí sale la herramienta, tres mantos que enfrían la roca que tapan y las vecinas. No se copia la idea de que eso salva un glaciar. La historia dice que solo compra tiempo.
+
+Se aprende en una cueva de hielo resbaloso y en tres tiempos de sol. El Coloso se calienta con las rocas oscuras y los mismos mantos se las quitan.
+
+## La Cripta de la Avaricia, jugable
+
+Es el examen final. Cinco cámaras piden, una por una, lo que enseñó cada región, y cada una enciende un sello de la compuerta. La Sombra se abre solo con algo que todavía no conoce. Lo que aprende lo usa después contra el grupo, así que repetir no sirve. Al final se arrodilla en vez de morir, y las cinco raíces crecen por donde estaba el tesoro.
+
+Rasgo llega como enemigo, se retira o ayuda. Depende de a cuánta gente trató bien Ilan en el camino.
+
+## Valdehoja y lo que alarga la aventura
+
+Diego pidió una historia más larga sin que canse. La regla fue no repetir. Nada de lo que se añadió es una pelea más del mismo tipo, y todo se ve desde la plaza.
+
+| Lo que se añade | Qué se hace | Qué deja |
+|---|---|---|
+| El pueblo como casa | Volver después de cada región | Reverdece por anillos y llega gente |
+| Cinco encargos | Perseguir, escuchar o buscar la mata distinta | Una ayuda para la pelea |
+| Veinte semillas antiguas | Salirse del camino | Cuatro camas del semillero y más respiro después de un golpe |
+| La acequia | Girar canales hasta que pase el agua | Las terrazas vuelven a sembrarse |
+| Las cuatro campanas | Repetir tres tonadas de memoria | Los compañeros caídos se levantan antes |
+| La noche de la ceiba | Cuidar el tronco en cuatro oleadas | Un corazón |
+| Tres pruebas en la cancha | Tandas cada vez más duras, con enemigos de varias regiones | Un golpe final más fuerte |
+
+La página Encargos de la pausa dice qué falta y dónde. Sobre la cabeza de Ilan sale la tecla solo cuando hay algo que hacer ahí. El ave de Yara evita caminar de nuevo lo ya andado.
+
+## Música que también sana
+
+Todo el juego usaba la misma melodía. Ahora Valdehoja, la Cripta y cuatro regiones tienen una propia, escrita en `tools/gen_living_music.py`. La versión enferma lleva solo el bajo, el colchón y el comienzo de cada frase a lo lejos. La sana trae la melodía completa, con quena, cuerdas, marimba o campanas. El Bosque conserva el tema que Diego ya había aprobado.
+
+Se midió la afinación de cada instrumento, que se desvía menos de un cent, el volumen y el salto entre el final y el comienzo. **Nadie la ha oído todavía.** Que sea bonita lo tiene que decir una persona.
+
+## Revisión píxel por píxel
+
+- Las cinco cuevas se dibujaban por bloques, con la pared pegada encima y el borde aserrado. Era lo que Diego había visto en el desagüe de la Cuenca. Ahora la pared, el piso y el filo de roca salen de una sola curva, y cada cueva tiene su color.
+- Un programa buscó dibujos cortados por el borde de su propia imagen. Encontró el humo de la prensa y del horno, las flores de los montones y de los tambores, y las copas de la ceiba, el guásimo y la guadua. Se corrigieron todos.
+- En las plazas de la Cuenca quedaban cuñas de tabla sueltas. Una punta corta pegada a la plaza ahora es plaza.
+- Los niños del pueblo se montaban uno sobre otro y atravesaban los puestos.
+- El borde del círculo sano se veía picado en el pueblo, donde se queda quieto. Ahora va ondulado.
+
+## Verificación del 31 de diciembre
+
+| Prueba | Resultado |
+|---|---|
+| Bosque, Cuenca, Costa, Llanura y Cumbre | 15, 12, 14, 17 y 16 puntos, todos bien |
+| Cripta, con los tres finales | 13 de 13 en cada uno |
+| Valdehoja, en seis partes | Todas bien |
+| Guardado, menús y música | 91 de 91 |
+| Reglas del mundo, compañía y escaleras | 38, 8 y 8, todos bien |
+| Las 19 pruebas de la versión anterior | Sin fallas |
+
+Las pruebas juegan solas y esquivan casi todo. Sirven para saber que el juego se puede terminar, no para saber si es difícil. Falta probarlo con personas.

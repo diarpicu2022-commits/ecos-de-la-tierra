@@ -42,6 +42,13 @@ válidos:
 
 ## Punto de retome
 
+> **2026-12-31. El juego nuevo está completo** (rama local `feature/propuesta-desde-el-inicio`).
+> Son siete lugares, que son Valdehoja, cinco regiones y la Cripta, con tres finales y créditos. El contrato, las decisiones y
+> lo que encontraron las pruebas están en `docs/ux/anexos/2026-12-30-propuesta-desde-el-inicio.md`.
+> Falta que Diego lo juegue, que alguien oiga la música y probarlo con personas. La versión anterior
+> sigue en `scenes/game.tscn`.
+>
+
 > **2026-12-30. El juego está completo de principio a fin** (rama `feature/juego-completo`).
 > Diego pidió terminarlo todo de una vez, así que las partes 6 a 12 se hicieron juntas. Hay seis
 > regiones con su puzzle y su jefe, cinco decisiones con Rasgo, tres finales, cuaderno, opciones,

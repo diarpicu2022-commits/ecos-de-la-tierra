@@ -172,9 +172,11 @@ func _talk(who: String) -> bool:
 	await _wait(3)
 	if who == "rosa":
 		await shot("tecla")
-	await _hit()
-	await _wait(23)
-	var said := world.talk.visible or world.cinema
+	press = true
+	var said := false
+	for i in 27:
+		await get_tree().physics_frame
+		said = said or world.talk.visible or world.cinema
 	if OS.get_environment("PART") in ["", "calm"]:
 		await shot("dialogo " + who)
 	return await _quiet() and said
