@@ -484,7 +484,7 @@ def make(kind, well):
             for dx in (-11, 0, 11):
                 p.limb([(dx, -26), (dx, -36)], [2.4, 1.6], [INK] * 6, 0, False)
     else:  # Guásimo: el único árbol que dejaron, pelado, o con su copa llena.
-        p = Page(136, 128, (68, 116))
+        p = Page(144, 128, (72, 116))
         bark = BARK if well else CHAR
         for i, x in enumerate((-13, 12, 3)):
             p.limb([(0, -7), (x, 0), (x * 1.6, 4)], [7, 4, 1], bark, i)

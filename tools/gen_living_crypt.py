@@ -237,7 +237,7 @@ def coin(p, x, y, pal=GOLD):
 
 
 def hoard(w, tall, seed, well):
-    p = Page(w, tall + 14, (w // 2, tall + 6))
+    p = Page(w, tall + 26, (w // 2, tall + 18))
     rnd = random.Random(seed)
     r = w / 2 - 4
     top = -tall * np.clip(1 - (p.x / r) ** 2, 0, 1) ** .8 + 2 * np.sin(p.x * .5 + seed)

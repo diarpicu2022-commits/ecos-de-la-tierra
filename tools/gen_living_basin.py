@@ -177,7 +177,7 @@ def make(kind, well):
         else:
             drip(p, -28, -8, 12, .4, 0); drip(p, 22, -8, 9, .1, 1)
     elif kind == "drums":
-        p = Page(76, 60, (38, 48))
+        p = Page(76, 72, (38, 60))
         pal = RUST if not well else ["#5a4030", "#7c5c40", "#a87c50", "#c89c68", "#e4c08c", "#f8e0b4"]
         for x, y in ((-14, -9), (13, -8), (0, 2)):
             drum(p, x, y, 23, 26, 0, pal)

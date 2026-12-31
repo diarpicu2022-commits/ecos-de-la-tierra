@@ -224,7 +224,7 @@ def make(kind, well):
         return p.image()
     if kind.startswith("serac"):  # Lo que queda del glaciar, o su pared entera.
         k = int(kind[-1])
-        p = Page(136, 128, (68, 116))
+        p = Page(144, 128, (72, 116))
         pal = ICE if well else MURK
         s = 1 if well else (.42, .34, .5)[k]
         q = lambda pts: [(x * (1 if well else .92), y * s if y < 0 else y) for x, y in pts]

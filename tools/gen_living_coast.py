@@ -275,7 +275,7 @@ def make(kind, well):
             bale(p, 0, -15, 42, 30, 0, 90)
             bottle(p, -22, 2, -15, 15, YELLOW, 3.6)
     elif kind == "press":
-        press(p := Page(196, 176, (98, 162)), well)
+        press(p := Page(196, 200, (98, 186)), well)
     elif kind == "hut":
         p = Page(140, 132, (70, 120))
         hut(p, well)

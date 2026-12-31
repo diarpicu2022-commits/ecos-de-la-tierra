@@ -61,8 +61,31 @@ def lanes(h, w):
                 while (x + dx * k * s, y + dy * k * s) in way:
                     n += 1; k += 1
             run.append(n)
-        thin[y, x] = min(run) <= 3
         side[y, x] = run[0] > run[1]
+        # Es plaza lo que cabe en un cuadro de 4x4. Lo demás es sendero.
+        thin[y, x] = not any(all((x - i + a, y - j + b) in way for a in range(4) for b in range(4)) for i in range(4) for j in range(4))
+    # Una punta corta pegada a la plaza es plaza: sin esto quedan cuñas de tabla sueltas en sus costados.
+    wide = [(x, y) for x, y in way if 0 <= x < W and 0 <= y < H and not thin[y, x]]
+    left = {(x, y) for x, y in way if 0 <= x < W and 0 <= y < H and thin[y, x]}
+    while left:
+        part, line = set(), [left.pop()]
+        while line:
+            x, y = line.pop()
+            part.add((x, y))
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q in left:
+                    left.discard(q); line.append(q)
+        if wide and max(min(max(abs(x - a), abs(y - b)) for a, b in wide) for x, y in part) < 3:
+            for x, y in part:
+                thin[y, x] = False
+    # Los ensanches siguen la dirección del tramo que los rodea.
+    for _ in range(2):
+        old = side.copy()
+        for y, x in zip(*np.nonzero(thin)):
+            near = thin[max(0, y - 1):y + 2, max(0, x - 1):x + 2]
+            part = old[max(0, y - 1):y + 2, max(0, x - 1):x + 2][near].mean()
+            if part != .5:
+                side[y, x] = part > .5
     big = lambda a: np.kron(a, np.ones((T, T))) > 0
     return big(thin), big(side)
 
@@ -213,7 +236,7 @@ def settle(region, props):
 
 def guadua(well):
     """Guadual de orilla: cañas gruesas con sus anillos claros."""
-    p = Page(96, 136, (48, 126))
+    p = Page(104, 136, (52, 126))
     cane = ["#16302a", "#2c6a3c", "#48904a", "#74b454", "#a8d468", "#dcf0a0"] if well else ["#1c1820", "#3e383c", "#585052", "#746a66", "#90847c", "#aca094"]
     leaf = LEAF if well else ["#1c1820", "#4a3e38", "#665648", "#84705a", "#a08c70", "#bca88c"]
     for i, (x, tall, lean) in enumerate(((-17, 84, -10), (16, 90, 11), (-8, 104, -5), (8, 110, 6), (0, 96, 1), (-24, 60, -13), (24, 64, 13))):
