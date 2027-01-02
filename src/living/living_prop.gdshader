@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Planta que se mece, se aparta al paso y se vuelve translúcida si tapa a quien juega.
+// Planta que se mece y se aparta al paso. Nunca se transparenta: lo que tapa no se camina.
 uniform sampler2D well : filter_nearest;
 uniform vec2 heal_center;
 uniform float heal_radius = 0.0;
@@ -7,8 +7,6 @@ uniform float clock = 0.0;
 uniform vec2 hero;
 uniform float sway = 1.0;
 uniform float bend = 0.0;
-uniform float tall = 0.0;
-varying vec2 world;
 varying flat vec2 foot;
 void vertex() {
 	foot = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xy;
@@ -19,9 +17,7 @@ void vertex() {
 	float near = length(d);
 	if (bend > 0.0 && near < 24.0) push += (d.x < 0.0 ? -1.0 : 1.0) * bend * top * (1.0 - near / 24.0);
 	VERTEX.x += push;
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 void fragment() {
 	COLOR = distance(foot, heal_center) < heal_radius ? texture(well, UV) : texture(TEXTURE, UV);
-	if (tall > 0.5 && foot.y > hero.y + 2.0 && distance(world, hero - vec2(0.0, 20.0)) < 34.0) COLOR.a *= 0.38;
 }

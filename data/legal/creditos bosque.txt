@@ -1,0 +1,20 @@
+Dirección, diseño y desarrollo: Diego Armando Pinta Cuasquen
+Desarrollo e integración: Juan José Rueda
+Proyecto de Diseño de Interfaces de Software
+
+Monstruos, cueva, luz y efectos visuales: hechos en código por el equipo
+Música, ambiente y efectos de sonido: OpenGameArt, licencia CC0
+Motor: Godot 4.7.2, licencia MIT
+
+Terreno, árboles y puente
+Colección LPC Revised, licencia OGA-BY 3.0, con cambios de color y composición. Arte de Demetrius, Eliza Wyatt (DeathsDarling), Hyptosis, Lanea Zimmerman (Sharm).
+
+Personajes
+Universal LPC Spritesheet Character Generator, licencias OGA-BY 3.0 y CC-BY-SA 3.0, con ropa, color y herramientas añadidas. Arte de Barbara Riviera, Benjamin K. Smith (BenCreating), bluecarrot16, Durrani, Eliza Wyatt (ElizaWy), ElizaWy, Evert, JaidynReiman, Joe White, Johannes Sjölund (wulax), kheftel, laetissima, Manuel Riecke (MrBeast), Marcel van de Steeg (MadMarcel), Matthew Krohn (makrohn), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Pierre Vigier (pvigier), Stephen Challener (Redshrike), Thane Brimhall (pennomi), thecilekli, TheraHedwig.
+Las hojas de personajes de este juego se comparten con licencia CC-BY-SA 3.0.
+
+Licencias
+creativecommons.org/licenses/by-sa/3.0
+static.opengameart.org/OGA-BY-3.0.txt
+
+La lista por archivo, con enlaces, está en «Créditos de los personajes.csv», junto al juego.

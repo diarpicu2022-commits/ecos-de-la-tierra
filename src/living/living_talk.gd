@@ -5,12 +5,9 @@ extends Control
 
 signal finished
 
-const SHEETS := {
-	"ilan": "res://assets/world/living/ilan_moves.png",
-	"bruma": "res://assets/world/living/bruma_moves.png",
-}
-const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "guardian": "Guardián del Bosque"}
-const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "guardian": 0.55}
+const CAST := ["ilan", "bruma", "tito", "rasgo", "soldado", "coral", "capataz", "operario", "nix", "gemela", "nino_costa", "suri", "campesina", "fumigador", "nina_llanura", "abuela_paramo", "calderero", "yara", "aurelio", "rosa", "julian", "pescadora"]
+const NAMES := {"ilan": "Ilan", "bruma": "Bruma", "tito": "Tito", "rasgo": "Comandante Rasgo", "guardian": "Guardián del Bosque", "coral": "Coral", "capataz": "Capataz", "nix": "Nix", "gemela": "Amparo", "nino_costa": "Niño de la playa", "suri": "Suri", "campesina": "Campesina", "nina_llanura": "Niña de la Llanura", "abuela_paramo": "Abuela del páramo", "calderero": "Calderero", "yara": "Yara", "aurelio": "Aurelio", "rosa": "Rosa", "julian": "Julián", "pescadora": "Marina"}
+const PITCH := {"ilan": 1.0, "bruma": 1.18, "tito": 1.5, "rasgo": 0.72, "guardian": 0.55, "coral": 1.32, "capataz": 0.66, "soldado": 0.9, "nix": 1.08, "gemela": 1.12, "nino_costa": 1.6, "suri": 0.94, "campesina": 1.05, "nina_llanura": 1.55, "abuela_paramo": 0.86, "calderero": 0.78, "yara": 0.92, "aurelio": 0.7, "rosa": 1.1, "julian": 0.76, "pescadora": 1.16}
 const WIDTH := 236.0
 
 var world: LivingForest
@@ -24,6 +21,7 @@ var open := 0.0
 var label := RichTextLabel.new()
 var plain := ""
 var voice := AudioStreamPlayer.new()
+var picks: Array = []  ## Opciones elegidas, en orden.
 var pulse := 0.0
 var choice := 0
 var picked := -1
@@ -42,7 +40,8 @@ func _ready() -> void:
 	label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	add_child(label)
 	voice.stream = _syllable()
-	voice.volume_db = -17.0
+	voice.volume_db = -10.0
+	voice.bus = GameAudio.BUS_EFFECTS
 	voice.max_polyphony = 3
 	add_child(voice)
 
@@ -110,7 +109,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 			var c := plain[int(shown)]
 			shown += 1
 			var slow: float = {"sad": 1.7, "scared": 0.8}.get(line().get("mood", ""), 1.0)
-			wait += (0.26 if c in ".?!" else 0.13 if c == "," else 0.026) * slow
+			wait += (0.26 if c in ".?!" else 0.13 if c == "," else 0.026) * slow * [0.0, 1.0, 0.5][GameOptions.text_speed]
 			if c != " " and int(shown) % 2 == 0:
 				pulse = 1.0
 				voice.pitch_scale = PITCH.get(line().who, 1.0) * randf_range(0.92, 1.1)
@@ -119,7 +118,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 	var options: Array = line().get("options", [])
 	if full and not options.is_empty():
 		if pressed.get("up", false) or pressed.get("down", false):
-			choice = 1 - choice
+			choice = posmod(choice + (1 if pressed.get("down", false) else -1), options.size())
 			world.sound("step1", 1.6)
 	if pressed.get("confirm", false) or pressed.get("attack", false):
 		if not full:
@@ -127,6 +126,7 @@ func tick(dt: float, pressed: Dictionary) -> void:
 			label.visible_characters = -1
 		elif not options.is_empty():
 			var reply: Dictionary = options[choice][1]
+			picks.append(choice)
 			lines.insert(index + 1, reply)
 			_next()
 		else:
@@ -146,7 +146,7 @@ func _box() -> Rect2:
 	var h: float = 26.0 + rows * DesignTokens.LINE_HEIGHT + line().get("options", []).size() * 14.0
 	var at := world.to_screen(speaker.position) if speaker else Vector2(320, 200)
 	var x := clampf(at.x - WIDTH * 0.35, 92.0, 628.0 - WIDTH)
-	var y := at.y - 66.0 - h
+	var y := at.y - (132.0 if speaker == world.guardian else 66.0) - h
 	if y < 30.0:
 		y = at.y + 22.0
 	return Rect2(Vector2(x, clampf(y, 30.0, 322.0 - h)).round(), Vector2(WIDTH, h))
@@ -178,7 +178,7 @@ func _draw() -> void:
 			draw_rect(Rect2(roundf(tx - w + 2), ty, w * 2 - 4, 1), Color(paper, k))
 	_bust(box, k)
 	var font: Font = load(DesignTokens.FONT_PATH)
-	var name: String = NAMES.get(line().who, line().who)
+	var name: String = world.guardian_name if line().who == "guardian" else NAMES.get(line().who, line().who)
 	var nw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 12
 	draw_rect(Rect2(box.position + Vector2(8, -7), Vector2(nw, 16)), Color(ink, k))
 	draw_rect(Rect2(box.position + Vector2(9, -6), Vector2(nw - 2, 14)), Color(DesignTokens.EMBER_300, k))
@@ -215,15 +215,14 @@ func _bust(box: Rect2, k: float) -> void:
 	draw_rect(Rect2(frame.position + Vector2(2, 46), Vector2(70, 26)), Color(DesignTokens.TV_INK_2 if mood in ["sad", "scared"] else Color("#b4623f"), k))
 	var tex: Texture2D
 	var src: Rect2
-	if SHEETS.has(who):
-		tex = load(SHEETS[who])
-		src = Rect2(15, 6, 34, 33)
-	elif who == "tito":
-		tex = world.tito_texture
-		src = Rect2(7, 0, 34, 33)
+	if CAST.has(who):
+		tex = load("res://assets/world/living/cast_%s.png" % who)
+		var idle: Dictionary = LivingCast.pages()[who].idle
+		var breath := int(clock * 1.8) % 2
+		src = Rect2(breath * 64 + 15, (int(idle.row) + 2) * 64 + (17 if who in ["tito", "nino_costa"] else 9), 34, 33)
 	else:
-		tex = load("res://assets/sprites/world/cast/monster_ashen_forest_pure.png")
-		src = Rect2(14, 4, 68, 66)
+		tex = load("res://assets/world/living/%s.png" % world.guardian_art)
+		src = world.guardian_bust
 	var scale2 := Vector2(68, 66)
 	var dst := Rect2(frame.position + Vector2(3, 5) + bob, scale2)
 	var cut := maxf(0.0, dst.end.y - (frame.end.y - 2))
