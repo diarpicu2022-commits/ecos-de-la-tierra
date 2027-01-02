@@ -1,0 +1,10 @@
+{
+	"_doc": "Rosa recibe la mazorca.",
+	"lines": [
+		{
+			"who": "rosa",
+			"mood": "neutral",
+			"text": "¡Morada, roja y amarilla! La mitad para sembrar y la otra mitad para usted, hecha pan."
+		}
+	]
+}

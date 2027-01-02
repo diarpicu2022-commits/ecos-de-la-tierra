@@ -214,6 +214,80 @@ def bundle() -> Pad:
     return p.rect(5, 3, 2, 7, "PAPER_4").rect(4, 2, 4, 1, "PAPER_4").outline(LIGHT)
 
 
+# --- lo que se halla y las criaturas ----------------------------------------------
+
+def seed_bag() -> Pad:
+    p = Pad(16, 16).disc(7.5, 10.5, 5, 4.2, "WOOD_4").disc(6.5, 9.5, 2.6, 2, "WOOD_5")
+    p.rect(5, 6, 6, 2, "WOOD_2").rect(7, 2, 1, 4, "DIRT_2")
+    return p.rect(8, 1, 3, 2, "GOLD_4").rect(4, 2, 3, 2, "GOLD_3").outline(LIGHT)
+
+
+def keepsake(kind: str) -> Pad:
+    p = Pad(16, 16)
+    if kind == "kite":
+        for k in range(5):
+            p.rect(7 - k, 2 + k, 2 * k + 2, 1, "ROOF_RED_3").rect(3 + k, 7 + k, 10 - 2 * k, 1, "ROOF_RED_4")
+        p.rect(7, 2, 1, 10, "PAPER_4").dots([(8, 13), (9, 14), (11, 14), (12, 13)], "GOLD_4")
+    elif kind == "bell":
+        p.rect(6, 2, 4, 2, "WOOD_3").rect(4, 4, 8, 7, "GOLD_3").rect(3, 10, 10, 2, "GOLD_2").rect(5, 5, 2, 5, "GOLD_5")
+        p.rect(7, 12, 2, 2, "RUST_2")
+    elif kind == "shell":
+        p.disc(7, 8, 5.4, 4.6, "FLOWER_2").disc(6, 7, 3.2, 2.6, "PAPER_4").disc(6.5, 7.5, 1.2, 1, "FLOWER_1")
+        p.rect(11, 9, 3, 3, "FLOWER_1")
+    elif kind == "cob":
+        p.rect(6, 2, 4, 11, "GOLD_3")
+        for y in range(2, 13):
+            for x in range(6, 10):
+                p.dots([(x, y)], ("GOLD_4", "ROOF_RED_3", "FLOWER_5", "GOLD_3")[(x * 3 + y * 2) % 4])
+        p.rect(4, 8, 2, 6, "STRAW_3").rect(10, 8, 2, 6, "STRAW_2").rect(6, 13, 4, 1, "STRAW_1")
+    else:
+        for k in range(11):
+            p.rect(2 + k, 12 - k, 3, 2, "STRAW_3").dots([(2 + k, 13 - k)], "STRAW_1")
+        p.dots([(6, 9), (8, 7), (10, 5)], "INK_0")
+    return p.outline(LIGHT)
+
+
+## Un brote por región, en su maceta: ya está sano, así que lleva verde.
+def sprout(zone: str) -> Pad:
+    p = Pad(18, 26).rect(4, 17, 10, 7, "RUST_3").rect(3, 16, 12, 2, "RUST_4").rect(5, 22, 8, 2, "RUST_2")
+    if zone == "ashen_forest":
+        p.rect(8, 9, 2, 7, "WOOD_3").disc(8.5, 6, 6, 4.6, "LEAF_3").disc(7, 4.6, 3.4, 2.4, "LEAF_5")
+    elif zone == "tar_basin":
+        for x, y in ((4, 5), (7, 2), (10, 4), (13, 6)):
+            p.rect(x, y, 1, 16 - y, "LEAF_4").rect(x, y, 1, 3, "WOOD_4")
+    elif zone == "broken_coast":
+        p.disc(8.5, 5, 6, 3.6, "LEAF_4").disc(7, 4, 3, 1.8, "LEAF_6")
+        for x, y in ((5, 9), (8, 8), (11, 9)):
+            p.rect(x, y, 1, 7, "ROOF_RED_3")
+    elif zone == "withered_plain":
+        p.rect(8, 9, 2, 7, "WOOD_3").disc(8.5, 6, 6, 4.6, "FLOWER_3").disc(7, 4.6, 3, 2, "FLOWER_4")
+        p.dots([(12, 8), (4, 8), (10, 4)], "LEAF_4")
+    else:
+        p.rect(7, 9, 4, 7, "PUYA_0")
+        for dx, dy in ((-6, 0), (-4, -4), (0, -6), (4, -4), (6, 0)):
+            for k in range(1, 7):
+                p.rect(round(8 + dx * k / 6), round(9 + dy * k / 6), 2, 1, "FRAILEJON_2" if k < 5 else "FRAILEJON_4")
+        p.disc(8.5, 8.5, 1.8, 1.4, "FLOWER_3")
+    return p.outline("INK_0")
+
+
+## Criatura enferma: el daño de la región hecho bola, con ojos. Dos posturas.
+CRITTER = {"ashen_forest": ("ASH_3", "ASH_5", "FIRE_4"), "tar_basin": ("OIL_2", "SHEEN_0", "SHEEN_1"),
+           "broken_coast": ("PLASTIC_WATER_4", "PLASTIC_WATER_6", "PLASTIC_4"),
+           "withered_plain": ("STRAW_1", "STRAW_3", "RUST_3"), "waning_peak": ("SCREE_0", "SCREE_2", "FIRE_3")}
+
+
+def critter(zone: str, low: bool) -> Pad:
+    body, top, spark = CRITTER[zone]
+    p = Pad(20, 18)
+    cy, ry, rx = (12.5, 3.6, 8.0) if low else (10.0, 6.0, 6.6)
+    p.disc(9.5, cy, rx, ry, body).disc(8.5, cy - ry * 0.4, rx * 0.6, ry * 0.45, top)
+    y = int(cy) - (0 if low else 1)
+    p.rect(6, y, 2, 2, "PAPER_4").rect(11, y, 2, 2, "PAPER_4").dots([(7, y + 1), (12, y + 1)], "INK_0")
+    p.dots([(3, 15), (15, 14), (9, int(cy - ry) + 1), (13, int(cy - ry) + 2)], spark)
+    return p.outline(LIGHT)
+
+
 def cursor() -> Pad:
     p = Pad(20, 20)
     for x, y, dx, dy in ((0, 0, 1, 1), (19, 0, -1, 1), (0, 19, 1, -1), (19, 19, -1, -1)):
@@ -320,6 +394,9 @@ def main() -> int:
         "hot": hot(False), "cool": hot(True), "cover_off": cover(False), "cover_on": cover(True),
         "post": post(), "machine": machine(False), "machine_fixed": machine(True), "bundle": bundle(),
         "cursor": cursor(),
+        "seed_bag": seed_bag(), **{k: keepsake(k) for k in ("kite", "bell", "shell", "cob", "flute")},
+        **{f"sprout_{z}": sprout(z) for z in CRITTER},
+        **{f"critter_{z}_{i}": critter(z, bool(i)) for z in CRITTER for i in (0, 1)},
         **{f"bale_{k}": bale(k) for k in KIND}, **{f"bin_{k}": bin_(k) for k in KIND}}.items()}
     rasgo = uniform(["INK_0", "UI_1", "UI_2", "STONE_3"], "FIRE_2")
     soldier = uniform(["INK_0", "RUST_0", "RUST_1", "RUST_2"], "GOLD_2")

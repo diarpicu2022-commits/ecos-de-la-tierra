@@ -331,6 +331,11 @@ static func _line(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## Aparta el dibujo sin mover al monstruo: el retroceso de un golpe.
+func nudge(by: Vector2) -> void:
+	_sprite.position = by
+
+
 func _frames(seconds: float) -> int:
 	return roundi(seconds * Engine.physics_ticks_per_second)
 

@@ -1,0 +1,15 @@
+{
+	"_doc": "Encargo de la pescadora: la caracola.",
+	"lines": [
+		{
+			"who": "pescadora",
+			"mood": "neutral",
+			"text": "Mi hermana Amparo y yo nos llamábamos con una caracola. La escondimos de niñas en la Costa."
+		},
+		{
+			"who": "pescadora",
+			"mood": "neutral",
+			"text": "Hay un claro entre las palmas, con una poza. Ojalá siga ahí."
+		}
+	]
+}

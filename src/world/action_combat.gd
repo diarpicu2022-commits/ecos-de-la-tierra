@@ -88,6 +88,13 @@ var _energy_clock := 0
 var _puddle_clock := 0
 var _support_wait := 0
 var _fallen := {}
+## Golpes que se sienten: astillas, sacudida y un parón de pocos cuadros.
+var fx := ImpactFx.new()
+var _stop := 0
+var _recoil := 0
+var _recoil_dir := Vector2.ZERO
+const STOP_HIT := 3
+const STOP_HEAVY := 7
 
 
 ## Empieza la pelea. `party` son los `Character` de `GameState`.
@@ -106,6 +113,8 @@ func start(p_world: WorldRoot, p_hud: ActionHud, p_monster: Monster, p_party: Ar
 	counters = 0
 	active = _first_alive(0)
 	_ground.combat = self
+	fx.world = world
+	world.add_child(fx)
 	world.add_child(_ground)
 	world.move_child(_ground, world.entities.get_index())
 	for c in party:
@@ -535,6 +544,14 @@ func _hit_monster(amount: int, eco: Enums.EcoType) -> void:
 	GameAudio.play("hit_resisted" if resisted else "hit")
 	hud.number(monster_feet(), ("~%d" if resisted else "%d") % dealt,
 		DesignTokens.TV_UI_4 if resisted else DesignTokens.TV_GOLD_4)
+	var heavy := eco != Enums.EcoType.NONE and not resisted
+	# Donde se tocan: el borde del monstruo que mira al héroe.
+	var side := (hero_feet() - monster_feet()).normalized() * (DesignTokens.MONSTER_BODY_RADIUS - 6)
+	_impact(monster_feet() + side - Vector2(0, 20), [DesignTokens.TV_STONE_5, DesignTokens.TV_STONE_3] if resisted
+		else [DesignTokens.TV_GOLD_4, DesignTokens.TV_FIRE_4, DesignTokens.TV_UI_6], heavy)
+	if not DesignTokens.reduced_motion and not resisted:
+		_recoil = 8
+		_recoil_dir = (monster_feet() - hero_feet()).normalized()
 
 
 func _on_regenerated(_hp: int) -> void:
@@ -591,6 +608,10 @@ func _end(r: Enums.BattleResult) -> void:
 	if not running:
 		return
 	running = false
+	_stop = 0
+	world.body.set_physics_process(true)
+	if is_instance_valid(map):
+		map.nudge(Vector2.ZERO)
 	result = r
 	world.body.input_enabled = true
 	finished.emit(r)
@@ -604,6 +625,8 @@ func abort() -> void:
 func cleanup() -> void:
 	if is_instance_valid(_ground):
 		_ground.queue_free()
+	if is_instance_valid(fx):
+		fx.queue_free()
 	if is_instance_valid(follower):
 		follower.queue_free()
 	for e in echoes:
@@ -621,7 +644,30 @@ func cleanup() -> void:
 func _physics_process(_delta: float) -> void:
 	if not running:
 		return
+	_tick_recoil()
+	if _stop > 0:
+		_stop -= 1
+		if _stop == 0:
+			world.body.set_physics_process(true)
+		return
 	tick()
+
+
+## El parón y el retroceso son de la imagen: ni el daño ni las reglas cambian.
+func _impact(at: Vector2, colors: Array, heavy: bool) -> void:
+	fx.burst(at, colors, 18 if heavy else 11, 2.8 if heavy else 2.2)
+	fx.shake(4 if heavy else 2, 14 if heavy else 7)
+	if not DesignTokens.reduced_motion:
+		_stop = STOP_HEAVY if heavy else STOP_HIT
+		world.body.set_physics_process(false)
+
+
+## El monstruo cede unos píxeles y vuelve. Solo se mueve su dibujo.
+func _tick_recoil() -> void:
+	if _recoil <= 0 or not is_instance_valid(map):
+		return
+	_recoil -= 1
+	map.nudge((_recoil_dir * float(_recoil) * 0.7).round())
 
 
 ## Un cuadro de la pelea. Lo llama `_physics_process`; la prueba, a mano.
@@ -794,6 +840,7 @@ func _hurt_hero(amount: int) -> void:
 	var dealt := h.take_damage(amount)
 	GameAudio.play("hit")
 	hud.number(hero_feet(), str(dealt), DesignTokens.TV_RUST_4)
+	_impact(hero_feet() - Vector2(0, 16), [DesignTokens.TV_RUST_4, DesignTokens.TV_FIRE_4], true)
 	if h.is_alive():
 		return
 	_fallen[h] = 0

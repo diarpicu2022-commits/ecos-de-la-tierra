@@ -42,6 +42,8 @@ flowchart LR
 | Pantalla de título | Valdehoja |
 |:---:|:---:|
 | <img src="docs/readme/titulo.webp" width="400" alt="Pantalla de título de Ecos de la Tierra" /> | <img src="docs/readme/valdehoja.webp" width="400" alt="La plaza de Valdehoja, donde empieza el juego" /> |
+| **Un claro escondido en la Costa** | **El mapa del cuaderno** |
+| <img src="docs/readme/claro.webp" width="400" alt="Ilan junto a una semilla nativa en un claro con una poza" /> | <img src="docs/readme/mapa.webp" width="400" alt="Mapa del Bosque de las Cenizas ya sano en el cuaderno" /> |
 | **Puzzle de la Costa Quebrada** | **Cuaderno de campo** |
 | <img src="docs/readme/puzzle.webp" width="400" alt="Puzzle de separar residuos en la Costa Quebrada" /> | <img src="docs/readme/cuaderno.webp" width="400" alt="Cuaderno de campo abierto en la pestaña Grupo" /> |
 | **Combate contra la Llama de la Deforestación** | **Región purificada** |
@@ -75,8 +77,16 @@ flowchart LR
 - Cinco decisiones sobre la gente de Rasgo, que llevan a tres finales.
 - Yara manda pistas con su ave, de la más sutil a la más directa, y solo a quien se atasca.
 
+### Un mapa para salirse del camino
+
+- Quince claros escondidos, tres por región. En cada uno hay una semilla nativa de verdad, como el yarumo, el mangle rojo o el frailejón.
+- Juntar las tres semillas de una región le da vida al grupo y hace crecer un brote en el jardín de Yara.
+- Cinco vecinos piden algo que se perdió en una región, y lo agradecen.
+- Las criaturas enfermas se agachan antes de saltar. A los tres golpes se sueltan y sale una mariposa.
+
 ### Cuaderno, guardado y opciones
 
+- El mapa se dibuja con lo que se va andando, marca la próxima meta y permite viajar de un semillero a otro.
 - El cuaderno de campo dice qué toca hacer ahora y guarda el grupo, la bolsa, las habilidades y lo que volvió a cada región.
 - La partida se guarda sola, y en los semilleros el grupo descansa.
 - Opciones de volumen por separado, velocidad del texto, ventana, movimiento reducido, combate tranquilo y cambio de teclas.
@@ -126,6 +136,7 @@ Las verificaciones de movimiento, cámara, combate de acción, flujo y usabilida
 ```bash
 godot --headless --path . --quit-after 3                 # comprobar que el proyecto abre
 godot --headless --path . res://tools/verify_action_combat.tscn
+godot --fixed-fps 60 --path . res://tools/verify_explore.tscn              # semillas, encargos, criaturas, mapa y viaje
 godot --headless --fixed-fps 60 --path . res://tools/verify_story.tscn -- aliado   # juega la partida entera sola
 ```
 
