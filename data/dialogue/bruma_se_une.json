@@ -1,0 +1,25 @@
+{
+	"_doc": "Bosque, llegada: Bruma se une (su habilidad hace falta aquí).",
+	"lines": [
+		{
+			"who": "bruma",
+			"mood": "dolida",
+			"text": "¿Vienes a apagarlo? Yo llevo tres días echando agua y vuelve a prender."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Soy Ilan, de Valdehoja. Yara me mandó a buscar dónde empieza."
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "Soy Bruma. Este bosque era mi casa. El fuego no se vence con agua, se vence quitándole camino."
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "Al norte de la senda, pasando los árboles, hay un nido rodeado de maleza seca. Empecemos por ahí."
+		}
+	]
+}

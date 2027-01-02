@@ -1,0 +1,20 @@
+{
+	"_doc": "Epílogo: Yara cierra la historia.",
+	"lines": [
+		{
+			"who": "yara",
+			"mood": "neutral",
+			"text": "Ninguno lo hizo solo, y ninguno lo hizo de una vez. Así se cura la tierra."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "¿Y si vuelve a enfermar?"
+		},
+		{
+			"who": "yara",
+			"mood": "neutral",
+			"text": "Entonces volveremos a sembrar. Ven, que el semillero ya no cabe en el jardín."
+		}
+	]
+}

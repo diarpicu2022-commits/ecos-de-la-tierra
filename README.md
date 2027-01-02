@@ -12,7 +12,7 @@ por un problema real, y solo la habilidad ecológica correcta la cura.
 ![Godot](https://img.shields.io/badge/Godot-4.3%2B-478CBF?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-100%25-355570)
 ![Plataforma](https://img.shields.io/badge/PC-teclado-4CAF6A)
-![Estado](https://img.shields.io/badge/demo-hasta%20el%20primer%20jefe-C2552B)
+![Estado](https://img.shields.io/badge/historia-completa-C2552B)
 ![Datos](https://img.shields.io/badge/sin%20internet%20·%20sin%20datos-12241C)
 
 [Cómo jugarlo](#cómo-jugarlo) · [Controles](#controles) · [Propuesta completa](EcosDeLaTierra%20Propuesta%20Videojuego.md) · [Portafolio](https://mi-portafolio-beta-kohl.vercel.app)
@@ -42,6 +42,8 @@ flowchart LR
 | Pantalla de título | Valdehoja |
 |:---:|:---:|
 | <img src="docs/readme/titulo.webp" width="400" alt="Pantalla de título de Ecos de la Tierra" /> | <img src="docs/readme/valdehoja.webp" width="400" alt="La plaza de Valdehoja, donde empieza el juego" /> |
+| **Puzzle de la Costa Quebrada** | **Cuaderno de campo** |
+| <img src="docs/readme/puzzle.webp" width="400" alt="Puzzle de separar residuos en la Costa Quebrada" /> | <img src="docs/readme/cuaderno.webp" width="400" alt="Cuaderno de campo abierto en la pestaña Grupo" /> |
 | **Combate contra la Llama de la Deforestación** | **Región purificada** |
 | <img src="docs/readme/combate.webp" width="400" alt="Combate de acción en el Bosque de las Cenizas" /> | <img src="docs/readme/victoria.webp" width="400" alt="Pantalla de victoria después de purificar al jefe" /> |
 
@@ -49,12 +51,13 @@ flowchart LR
 
 ## Qué se puede jugar hoy
 
-La versión de `master` es la **demo hasta el primer jefe**, la que presentamos el 4 de noviembre de 2026.
+**La historia completa**, de la llamada de Yara a los créditos.
 
-1. Ilan empieza en **Valdehoja** y habla con Yara junto al semillero.
-2. Sale por el este al **Bosque de las Cenizas** y se encuentra con el Comandante Rasgo.
-3. Pelea contra la **Llama de la Deforestación**. Solo la Línea Cortafuegos de Bruma ataja la causa.
-4. El bosque se cura, se abre el paso y la demo termina con un mensaje de lo que sigue en la historia.
+1. Ilan empieza en **Valdehoja** y sale a buscar dónde empieza el daño.
+2. Recorre cinco regiones, que son el Bosque de las Cenizas, la Cuenca de Alquitrán, la Costa Quebrada, la Llanura Marchita y la Cumbre Menguante. En las cuatro primeras se le une alguien que conoce el lugar.
+3. En cada una resuelve un puzzle que enseña la solución ecológica y después la usa contra el monstruo.
+4. Con las cinco sanas baja a la **Cripta de la Avaricia**, donde hacen falta las cinco habilidades seguidas y sin repetir.
+5. El final cambia según cómo trató a la gente del Comandante Rasgo. Hay tres.
 
 ## Qué tiene
 
@@ -63,6 +66,20 @@ La versión de `master` es la **demo hasta el primer jefe**, la que presentamos 
 - Manejas a un héroe, cambias entre los del grupo, golpeas, esquivas y usas las habilidades y la bolsa, que siempre están a la vista.
 - **Debilidad ambiental.** Cada monstruo se regenera hasta que recibe la habilidad que ataja su causa.
 - **Monstruos que piensan.** Deciden por pesos y el jefe final aprende con una tabla Q. Si repites siempre la misma habilidad la empieza a resistir, y toca combinarlas.
+
+- **Cada jefe se lee distinto.** El Devorador deja charcos, el Gólem solo se abre después de golpear, el Espectro se copia y el Coloso suelta avalanchas con un hueco.
+
+### Una historia con decisiones
+
+- Cinco puzzles, uno por región. Un cortafuegos, un canal que se cierra, basura que se separa, cultivos que se rotan y roca que se tapa.
+- Cinco decisiones sobre la gente de Rasgo, que llevan a tres finales.
+- Yara manda pistas con su ave, de la más sutil a la más directa, y solo a quien se atasca.
+
+### Cuaderno, guardado y opciones
+
+- El cuaderno de campo dice qué toca hacer ahora y guarda el grupo, la bolsa, las habilidades y lo que volvió a cada región.
+- La partida se guarda sola, y en los semilleros el grupo descansa.
+- Opciones de volumen por separado, velocidad del texto, ventana, movimiento reducido, combate tranquilo y cambio de teclas.
 
 ### Un mundo que se cura
 
@@ -82,13 +99,15 @@ La versión de `master` es la **demo hasta el primer jefe**, la que presentamos 
 | Moverse | Flechas o `W` `A` `S` `D` |
 | Correr | `Shift` |
 | Hablar o confirmar | `Enter` o `Espacio` |
-| Volver | `Esc` |
+| Volver o abrir el cuaderno | `Esc` |
 | Golpear | `Z` |
 | Esquivar | `X` |
 | Habilidad ecológica | `C` |
 | Usar objeto | `V` |
 | Cambiar de héroe | `Q` y `E` |
-| Orden al grupo | `Tab` |
+| Cuaderno de campo | `M` o `Tab` |
+
+Las teclas de combate, la de correr y la del cuaderno se cambian en Opciones.
 
 ## Cómo jugarlo
 
@@ -107,6 +126,7 @@ Las verificaciones de movimiento, cámara, combate de acción, flujo y usabilida
 ```bash
 godot --headless --path . --quit-after 3                 # comprobar que el proyecto abre
 godot --headless --path . res://tools/verify_action_combat.tscn
+godot --headless --fixed-fps 60 --path . res://tools/verify_story.tscn -- aliado   # juega la partida entera sola
 ```
 
 ## Stack
@@ -141,16 +161,15 @@ El juego tiene su propio sistema de diseño, «Tierra Viva», en `docs/ux/sistem
 
 ## Privacidad
 
-El juego no recoge datos de nadie ni se conecta a internet. El detalle está en [`docs/legal/privacidad.md`](docs/legal/privacidad.md), y las licencias del audio en `docs/licencias-audio.md`.
+El juego no recoge datos de nadie ni se conecta a internet. La partida y las opciones se guardan solo en tu equipo, y la partida se borra desde Opciones. El aviso es un borrador que falta que revise un abogado. El detalle está en [`docs/legal/privacidad.md`](docs/legal/privacidad.md), y las licencias del audio en `docs/licencias-audio.md`.
 
 ## Hoja de ruta
 
-El plan para acabar la historia está en [`docs/plan-para-terminar-la-historia.md`](docs/plan-para-terminar-la-historia.md).
+Lo que se decidió para terminar la historia está en [`docs/ux/anexos/2026-12-30-juego-completo.md`](docs/ux/anexos/2026-12-30-juego-completo.md).
 
-- Las regiones que siguen después del Bosque de las Cenizas, cada una con su monstruo.
-- El jefe final con la tabla Q.
-- Guardado de partida.
-- Exportar a Android.
+- Probarlo con personas y ajustar la dificultad.
+- Arte propio para Rasgo y sus soldados, que hoy es provisional.
+- Exportar a Android con controles táctiles.
 
 ---
 

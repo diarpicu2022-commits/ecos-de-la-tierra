@@ -1,0 +1,25 @@
+{
+	"_doc": "Cuenca, llegada: Coral se une.",
+	"lines": [
+		{
+			"who": "coral",
+			"mood": "risa",
+			"text": "¡Cuidado con las botas! Esto no es barro. Ojalá fuera barro."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "¿Vives aquí?"
+		},
+		{
+			"who": "coral",
+			"mood": "neutral",
+			"text": "Aquí trabajo. Soy Coral, limpio agua. O la limpiaba, cuando bajaba agua."
+		},
+		{
+			"who": "coral",
+			"mood": "neutral",
+			"text": "Antes de limpiar hay que cerrar la llave. Al oeste, donde dobla el canal, dejé tres barreras sin poner."
+		}
+	]
+}

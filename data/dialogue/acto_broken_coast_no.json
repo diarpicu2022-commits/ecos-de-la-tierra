@@ -1,0 +1,15 @@
+{
+	"_doc": "La máquina se destruye.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "Listo. Chatarra, otra vez. Mira lo que saltó: una placa. «Expedición Siete, Compañía Áurea.»"
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Esos nombres son los de mis padres."
+		}
+	]
+}

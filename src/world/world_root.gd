@@ -63,6 +63,8 @@ var demo := false
 var _demo_closed := {}
 var _demo_after := {}
 var _held_monster: MapMonster = null
+## La historia completa (`WorldStory`), si la partida la lleva.
+var story: WorldStory = null
 
 ## Estado del fundido y opacidad de la cortina, 0 a 1. Las leen las pruebas.
 var fade := Fade.NONE
@@ -390,6 +392,12 @@ func try_talk() -> String:
 		if MapMonster.cell_of(feet) != front:
 			continue
 		var key := "%s:%s" % [zone_id, child.get_meta("decor_id")]
+		if story != null:
+			var told := story.talk_id(key)
+			if told != "":
+				talk(told)
+				return told
+			continue
 		if _talk.has(key):
 			var id: String = _talk[key]
 			var state := get_node_or_null("/root/GameState")
@@ -405,7 +413,7 @@ func try_talk() -> String:
 
 ## La conversación de llegada de la zona, si no se ha oído. Devuelve su id o "".
 func try_arrival_talk() -> String:
-	var id: String = _on_enter.get(zone_id, "")
+	var id: String = _on_enter.get(zone_id, "") if story == null else story.arrival_id()
 	var state := get_node_or_null("/root/GameState")
 	if id.is_empty() or dialogue.is_running() or (state != null and state.flag("heard_" + id)):
 		return ""
@@ -427,15 +435,37 @@ func talk_once(id: String) -> bool:
 	return true
 
 
+## Abre una conversación aunque ya se haya oído, y la deja anotada.
+func talk(id: String) -> void:
+	if dialogue.is_running():
+		return
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		state.set_flag("heard_" + id)
+	_open_dialogue(id)
+
+
+## Una conversación con las líneas ya escritas: las pistas del ave de Yara.
+func talk_lines(id: String, lines: Array) -> void:
+	if dialogue.is_running():
+		return
+	_hold_world()
+	dialogue.start_lines(id, lines)
+
+
 ## Mientras se habla, ni Ilan ni el monstruo se mueven.
 ## Solo se reactiva el monstruo que paró la conversación, no uno que ya
 ## estaba parado por el combate o la huida.
 func _open_dialogue(id: String) -> void:
+	_hold_world()
+	dialogue.start(id)
+
+
+func _hold_world() -> void:
 	body.input_enabled = false
 	_held_monster = monster if monster != null and monster.active else null
 	if _held_monster != null:
 		_held_monster.active = false
-	dialogue.start(id)
 
 
 func _on_dialogue_finished(id: String) -> void:
@@ -445,11 +475,17 @@ func _on_dialogue_finished(id: String) -> void:
 	_held_monster = null
 	if demo and _demo_after.has(id):
 		_open_dialogue(_demo_after[id])
+	elif story != null:
+		story.after_dialogue(id)
 
 
 ## En la demo, una salida cerrada devuelve a Ilan al mapa y abre su conversación.
 func _close_for_demo(exit: Dictionary) -> bool:
-	var id: String = _demo_closed.get("%s>%s" % [exit["from"], exit["to"]], "")
+	return _refuse_exit(exit, _demo_closed.get("%s>%s" % [exit["from"], exit["to"]], ""))
+
+
+## Devuelve a Ilan dentro del mapa y abre la conversación `id`. Sin `id`, nada.
+func _refuse_exit(exit: Dictionary, id: String) -> bool:
 	if id.is_empty():
 		return false
 	var cell := ZoneRules.cell_of(exit, "cell")
@@ -463,7 +499,7 @@ func _close_for_demo(exit: Dictionary) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("confirm") and not dialogue.is_running():
-		if try_talk() != "":
+		if try_talk() != "" or (story != null and story.try_use()):
 			get_viewport().set_input_as_handled()
 
 
@@ -480,6 +516,8 @@ func _physics_process(_delta: float) -> void:
 			if exit.is_empty():
 				return
 			if demo and _close_for_demo(exit):
+				return
+			if story != null and _refuse_exit(exit, story.closed_exit(exit)):
 				return
 			_fade_frames = roundi(DesignTokens.duration(DesignTokens.DUR_ZONE_FADE)
 				* Engine.physics_ticks_per_second)

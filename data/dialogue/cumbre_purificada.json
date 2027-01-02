@@ -1,0 +1,25 @@
+{
+	"_doc": "Tras purificar la Cumbre.",
+	"lines": [
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Está nevando. De verdad está nevando."
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "Cinco regiones, Ilan. Y todavía siento que algo tira de las raíces."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "alerta",
+			"text": "Es la Cripta de la Avaricia. Ahí guardó el Barón Cendral todo lo que les quitó a las cinco."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "neutral",
+			"text": "El paso está al oeste de la Cumbre. Descansen primero en el semillero."
+		}
+	]
+}

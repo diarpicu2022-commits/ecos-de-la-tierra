@@ -1,0 +1,20 @@
+{
+	"_doc": "Cuenca: Rasgo por segunda vez.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Otra vez tú. ¿Sabes cuántos comen de esa refinería? Cuatrocientos doce. Yo los conté."
+		},
+		{
+			"who": "coral",
+			"mood": "neutral",
+			"text": "¿Y sabe cuántos se bañan en ese río?"
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Hable con el capataz antes de cerrar nada. Si es que le importa esa gente."
+		}
+	]
+}

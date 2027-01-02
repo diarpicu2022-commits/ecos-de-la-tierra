@@ -6,7 +6,7 @@ extends Node
 ## - la salida de Valdehoja a la Cripta no cambia de zona y lo explica;
 ## - al llegar al Bosque hablan Yara y después Rasgo, sin retrato viejo;
 ## - la salida del Bosque a la Cuenca cierra la demo y deja a Ilan en el mapa;
-## - la escena de juego lleva la demo encendida, y sin ella las salidas funcionan.
+## - la escena de juego ya no la usa (lleva la historia), y sin ella las salidas funcionan.
 
 var _pass := 0
 var _fail := 0
@@ -25,6 +25,12 @@ func _finish(runner: DialogueRunner) -> void:
 	while runner.is_running():
 		runner.box.confirm()
 		await get_tree().process_frame
+
+
+## Sin retrato, o con el del sistema «Tierra Viva».
+func _not_old(runner: DialogueRunner) -> bool:
+	var face := runner.box.portrait
+	return face == null or face.resource_path.contains("/tierra_viva/")
 
 
 func _cross(world: WorldRoot, outside: Vector2i) -> void:
@@ -47,7 +53,7 @@ func _shot(tag: String) -> void:
 
 func _ready() -> void:
 	var scene := FileAccess.get_file_as_string("res://scenes/game.tscn")
-	_check("la escena de juego lleva la demo encendida", scene.contains("demo = true"))
+	_check("la escena de juego lleva la historia, no la demo", scene.contains("story = true") and not scene.contains("demo = true"))
 	var state := get_node("/root/GameState")
 	state.flags.clear()
 	DesignTokens.reduced_motion = true
@@ -78,7 +84,7 @@ func _ready() -> void:
 		runner.box.confirm()
 		await get_tree().process_frame
 	_check("después aparece Rasgo", runner.is_running() and runner.conversation == "rasgo_bosque")
-	_check("Rasgo habla sin retrato viejo", runner.box.portrait == null)
+	_check("Rasgo habla sin retrato viejo", _not_old(runner))
 	await _shot("rasgo")
 	await _finish(runner)
 	_check("al terminar, Ilan y el monstruo se mueven",
@@ -110,7 +116,7 @@ func _ready() -> void:
 		var conv := world.try_talk()
 		if conv.begins_with("vecino_"):
 			heard.append(id)
-			_check("%s habla sin retrato viejo" % id, runner.box.portrait == null and runner.box.lines.size() > 0)
+			_check("%s habla sin retrato viejo" % id, _not_old(runner) and runner.box.lines.size() > 0)
 		await _finish(runner)
 	_check("hablan los cinco vecinos (%s)" % ", ".join(heard), heard.size() == 5)
 	world.enter_zone("ashen_forest", Vector2i(1, 16))

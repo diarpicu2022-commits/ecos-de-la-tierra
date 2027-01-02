@@ -1,0 +1,25 @@
+{
+	"_doc": "Costa, llegada: Nix se une.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "Quieto. Estás pisando mi motor."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Perdón. Pensé que era basura."
+		},
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Es las dos cosas. Soy Nix. Aquí todo sirve hasta que lo revuelves con lo demás."
+		},
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Al noroeste, en la playa, tengo tres fardos y tres contenedores. Ayúdame y te enseño a separar."
+		}
+	]
+}

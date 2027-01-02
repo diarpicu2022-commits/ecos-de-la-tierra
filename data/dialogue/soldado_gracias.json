@@ -1,0 +1,10 @@
+{
+	"_doc": "El soldado, ya curado.",
+	"lines": [
+		{
+			"who": "soldado",
+			"mood": "neutral",
+			"text": "Ya puedo cerrar la mano. En cuanto camine, me vuelvo a mi pueblo."
+		}
+	]
+}

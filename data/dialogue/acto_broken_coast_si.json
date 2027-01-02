@@ -1,0 +1,20 @@
+{
+	"_doc": "La máquina se reconvierte.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Dale media vuelta a esa llave. Eso. Ahora trabaja para la playa."
+		},
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "Espera, hay una placa detrás. «Expedición Siete, Compañía Áurea.» Trae nombres grabados."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Esos nombres son los de mis padres."
+		}
+	]
+}

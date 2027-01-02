@@ -1,0 +1,20 @@
+{
+	"_doc": "Tras purificar la Cuenca.",
+	"lines": [
+		{
+			"who": "coral",
+			"mood": "risa",
+			"text": "¡Se ve el fondo! ¡Ilan, mira, se ve el fondo!"
+		},
+		{
+			"who": "yara_ave",
+			"mood": "neutral",
+			"text": "El río llega distinto a Valdehoja. Hoy las cabras volvieron a beber."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "alerta",
+			"text": "Lo que cayó aquí termina en el mar. Sigan al oeste, a la Costa Quebrada."
+		}
+	]
+}

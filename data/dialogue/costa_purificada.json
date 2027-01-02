@@ -1,0 +1,25 @@
+{
+	"_doc": "Tras purificar la Costa.",
+	"lines": [
+		{
+			"who": "nix",
+			"mood": "neutral",
+			"text": "Se quedó sin plástico y no se cayó. Resulta que debajo tenía coral."
+		},
+		{
+			"who": "coral",
+			"mood": "risa",
+			"text": "¡Mira, tortugas! ¡Tres! ¡No, cuatro!"
+		},
+		{
+			"who": "yara_ave",
+			"mood": "neutral",
+			"text": "Revisen esa máquina junto a la montaña antes de irse. El ave no deja de mirarla."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "alerta",
+			"text": "Después vayan al este, a la Llanura Marchita. Allá la tierra se cansó."
+		}
+	]
+}

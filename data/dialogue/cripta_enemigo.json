@@ -1,0 +1,20 @@
+{
+	"_doc": "Cripta: Rasgo se queda con la Sombra (memoria baja).",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Hasta aquí. En todo el camino no te importó uno solo de los míos."
+		},
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "La Sombra al menos paga lo que promete. Si bajas, vas a tener que pasar por encima de los dos."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Entonces bajamos los cinco."
+		}
+	]
+}

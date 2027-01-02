@@ -1,0 +1,20 @@
+{
+	"_doc": "Costa: Rasgo por tercera vez.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "El soldado que dejé en el bosque volvió hablando de ti. No entendí qué ganabas."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Esa planta da envases baratos a medio continente. Si la rompes, mañana abren otra peor."
+		},
+		{
+			"who": "nix",
+			"mood": "concentrado",
+			"text": "O la arreglamos. Eso también se puede."
+		}
+	]
+}

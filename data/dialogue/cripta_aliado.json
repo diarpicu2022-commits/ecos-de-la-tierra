@@ -1,0 +1,30 @@
+{
+	"_doc": "Cripta: Rasgo abre la puerta (memoria alta).",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Llegan tarde. Ya saqué a los obreros y abrí la compuerta."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Ilan, toma. Es el diario de la Expedición Siete. Tus padres descubrieron que la Compañía sabía lo del río."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Quisieron contarlo. El Barón los dejó en el glaciar y a mí me ordenó callar. Callé once años."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Mi madre escribió la última página para mí."
+		},
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Dejo el uniforme aquí. Bajen tranquilos, que esta puerta no se cierra."
+		}
+	]
+}

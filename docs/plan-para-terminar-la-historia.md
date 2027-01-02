@@ -1,5 +1,7 @@
 # Plan para terminar Ecos de la Tierra
 
+**Cumplido el 2026-12-30.** La historia completa ya se puede jugar y el detalle está en `docs/ux/anexos/2026-12-30-juego-completo.md`.
+
 Escrito el 2026-11-03. Con Juan José vimos que por tiempo no alcanzamos a entregar el juego completo el 2026-11-04, así que presentamos una demo hasta el primer jefe y aquí queda planteado lo demás para acabar la historia.
 
 Este plan cambia el alcance que cerramos el 2026-09-14, que era el juego completo sin versión de muestra. El detalle técnico de cada parte sigue en `docs/guia-del-equipo.md`.

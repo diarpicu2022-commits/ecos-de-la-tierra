@@ -1,0 +1,20 @@
+{
+	"_doc": "Tras la Sombra de la Avaricia.",
+	"lines": [
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Se deshizo sola. No tenía nada adentro."
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "Nunca lo tuvo. Por eso pedía más."
+		},
+		{
+			"who": "yara_ave",
+			"mood": "neutral",
+			"text": "Vuelve a casa, Ilan. Vuelvan todos. Quiero que vean esto."
+		}
+	]
+}

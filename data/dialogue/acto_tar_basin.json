@@ -1,0 +1,29 @@
+{
+	"_doc": "Acto 2 de Rasgo: el capataz.",
+	"lines": [
+		{
+			"who": "petrolero",
+			"mood": "neutral",
+			"text": "Si cierran la refinería, yo aguanto. Los muchachos no. ¿A dónde los mando?"
+		},
+		{
+			"who": "bruma",
+			"mood": "neutral",
+			"text": "En Valdehoja hay terrazas caídas y bosque por sembrar. Manos es justo lo que falta.",
+			"choice": [
+				{
+					"text": "Ofrecerles trabajo en Valdehoja",
+					"flag": "act_tar_basin",
+					"value": true,
+					"goto": "acto_tar_basin_si"
+				},
+				{
+					"text": "Decirle que ese no es tu problema",
+					"flag": "act_tar_basin",
+					"value": false,
+					"goto": "acto_tar_basin_no"
+				}
+			]
+		}
+	]
+}

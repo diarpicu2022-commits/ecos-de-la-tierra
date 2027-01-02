@@ -1,0 +1,34 @@
+{
+	"_doc": "Acto 4 de Rasgo: dejar hablar a Suri.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "No pensaba volver a pisar este campo."
+		},
+		{
+			"who": "suri",
+			"mood": "firme",
+			"text": "Yo te conozco. Eres el hijo de los Rasgo, los del pozo. Nuestras familias perdieron la tierra el mismo año."
+		},
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Cállate. Eso no le importa a nadie.",
+			"choice": [
+				{
+					"text": "Dejar que Suri lo cuente",
+					"flag": "act_withered_plain",
+					"value": true,
+					"goto": "rasgo_llanura_si"
+				},
+				{
+					"text": "Cortarla y seguir",
+					"flag": "act_withered_plain",
+					"value": false,
+					"goto": "rasgo_llanura_no"
+				}
+			]
+		}
+	]
+}

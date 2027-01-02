@@ -1,0 +1,20 @@
+{
+	"_doc": "Un puzzle por región: ensayo de la contramedida que vence al jefe, en el mundo y sin presión (guía, parte 7). origin: casilla de la esquina superior izquierda. rows: un carácter por casilla; «*» es el poste que vuelve a empezar. Reglas en src/world/world_puzzle.gd; tools/verify_puzzles.gd resuelve los cinco.",
+	"puzzles": {
+		"ashen_forest": {"type": "firebreak", "origin": [41, 9], "eco": 1, "clears": 3,
+			"legend": "F brasas, b maleza, r roca, N nido",
+			"rows": ["bbrbb*.", "bbbbrbb", "FbbbbbN", "bbrbrbb", "bbbrbbb"]},
+		"tar_basin": {"type": "push", "origin": [22, 32], "eco": 2,
+			"legend": "o barrera, s hueco del canal, r roca",
+			"rows": ["........", "..o..s..", ".r..rs..", "..o..s..", "...o....", "*......."]},
+		"broken_coast": {"type": "sort", "origin": [14, 9], "eco": 3,
+			"legend": "p m c fardos (plástico, metal, papel), P M C contenedores, r roca",
+			"rows": ["........*", "..p.m.c..", ".........", "...r.r...", ".........", "..C.P.M.."]},
+		"withered_plain": {"type": "crops", "origin": [4, 12], "eco": 4, "uses": 12,
+			"legend": "1 parcela de maíz, 2 parcela ya sembrada de fríjol",
+			"rows": ["*211", ".111", ".111"]},
+		"waning_peak": {"type": "cover", "origin": [71, 4], "eco": 5, "covers": 3,
+			"legend": "x roca oscura al sol, o manto doblado",
+			"rows": [".x..x.", "xo..ox", "ox.o.o", ".xox..", "*.x..."]}
+	}
+}

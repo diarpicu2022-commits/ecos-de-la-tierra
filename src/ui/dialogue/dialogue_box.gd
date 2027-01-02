@@ -36,6 +36,8 @@ const LEAF := Rect2(3, 3, 3, 3)
 
 ## Opción del jugador (parte 10). Encendida por defecto.
 static var typewriter_enabled := true
+## Caracteres por paso: 2 con la velocidad «Rápida» de las opciones.
+static var chars_per_step := 1
 
 var side: int = Side.LEFT
 var speaker := ""
@@ -132,7 +134,7 @@ func _physics_process(_delta: float) -> void:
 	if _wait > 0:
 		_wait -= 1
 		return
-	visible_chars += 1
+	visible_chars = mini(total_chars, visible_chars + chars_per_step)
 	var ch := _char_at(visible_chars - 1)
 	_wait = roundi(DesignTokens.DUR_TYPE_CHAR * Engine.physics_ticks_per_second) - 1
 	if DesignTokens.TYPE_PAUSE_AFTER.contains(ch):

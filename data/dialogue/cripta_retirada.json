@@ -1,0 +1,20 @@
+{
+	"_doc": "Cripta: Rasgo se va (memoria media).",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "No voy a detenerlos. Tampoco voy a bajar."
+		},
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Conocí a tus padres, Ilan. Fueron valientes. Pregúntame otro día, cuando yo también lo sea."
+		},
+		{
+			"who": "ilan",
+			"mood": "determinado",
+			"text": "Te voy a buscar para preguntártelo."
+		}
+	]
+}

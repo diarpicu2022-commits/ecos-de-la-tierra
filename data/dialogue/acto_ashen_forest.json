@@ -1,0 +1,33 @@
+{
+	"_doc": "Acto 1 de Rasgo: el soldado herido.",
+	"lines": [
+		{
+			"who": "soldado",
+			"mood": "neutral",
+			"text": "No te acerques... El humo me quemó las manos. Los míos se fueron sin mí."
+		},
+		{
+			"who": "ilan",
+			"mood": "neutral",
+			"text": "Es de la patrulla de Rasgo. Con una Hierba de Valdehoja se le pasaría el dolor.",
+			"choice": [
+				{
+					"text": "Darle una Hierba de Valdehoja",
+					"flag": "act_ashen_forest",
+					"value": true,
+					"goto": "acto_ashen_forest_si",
+					"take": [
+						"Hierba de Valdehoja",
+						1
+					]
+				},
+				{
+					"text": "Seguir de largo",
+					"flag": "act_ashen_forest",
+					"value": false,
+					"goto": "acto_ashen_forest_no"
+				}
+			]
+		}
+	]
+}

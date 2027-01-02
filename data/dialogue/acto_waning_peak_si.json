@@ -1,0 +1,15 @@
+{
+	"_doc": "Ilan suelta a Rasgo.",
+	"lines": [
+		{
+			"who": "rasgo",
+			"mood": "duda",
+			"text": "Podías haber seguido. Yo habría seguido."
+		},
+		{
+			"who": "rasgo",
+			"mood": "neutral",
+			"text": "Había otra expedición, hace once años. La séptima. Yo cargaba las cajas. Ya hablaremos de eso."
+		}
+	]
+}

@@ -21,7 +21,7 @@ func _ready() -> void:
 	get_node("/root/GameState").flags.clear()
 	var world := WorldRoot.new()
 	world.start_zone = "valdehoja"
-	world.start_cell = Vector2i(32, 8)
+	world.start_cell = Vector2i(86, 22)
 	add_child(world)
 	await get_tree().physics_frame
 	world.label.visible = false
@@ -46,8 +46,8 @@ func _ready() -> void:
 			shots += 1
 		box.confirm()          # avanza
 		await get_tree().process_frame
-	_check("seis líneas, cada una con voz, lado izquierdo y retrato (%s)" % [seen.map(func(s): return s[0])],
-		seen.size() == 6 and seen.all(func(s): return s[1] == DialogueBox.Side.LEFT and s[2]))
+	_check("siete líneas, cada una con voz, lado izquierdo y retrato (%s)" % [seen.map(func(s): return s[0])],
+		seen.size() == 7 and seen.all(func(s): return s[1] == DialogueBox.Side.LEFT and s[2]))
 	_check("al terminar la caja se va e Ilan vuelve a moverse",
 		not world.dialogue.box.visible and world.body.input_enabled and not world.dialogue.is_running())
 	print("\n%d de %d OK" % [_pass, _pass + _fail])

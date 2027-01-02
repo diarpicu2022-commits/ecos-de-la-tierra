@@ -1,0 +1,33 @@
+{
+	"_doc": "IA-3: tres pistas por monstruo, de la más sutil a la más directa. Las trae el ave de Yara cuando el jugador no da con la causa (src/core/hint_model.gd). Nunca se repite una.",
+	"ashen_forest": [
+		"El fuego come lo que encuentra seco, Ilan. ¿Quién de ustedes sabe quitarle la comida?",
+		"Golpear la Llama la aviva. Bruma conoce una línea que el fuego no cruza.",
+		"Cambia a Bruma, usa la Línea Cortafuegos, espera y úsala otra vez antes de que se rehaga."
+	],
+	"tar_basin": [
+		"El crudo se esparce con cada golpe. Antes de limpiar, hay que cerrarle el paso.",
+		"Coral ya cerró un canal. Su barrera sirve igual con el Devorador.",
+		"Sal de los charcos, cambia a Coral y usa dos veces la Barrera Absorbente mientras está aturdido."
+	],
+	"broken_coast": [
+		"Cuando está cerrado, nada le entra. Obsérvalo justo después de que golpea.",
+		"El Gólem solo se abre al terminar su golpe. Nix sabe separar lo que lo sostiene.",
+		"Esquiva el golpe en línea, cambia a Nix y usa la Separación en la Fuente cuando diga ABIERTO."
+	],
+	"withered_plain": [
+		"Se copia a sí mismo. ¿De qué sirve tocar a uno si quedan dos iguales?",
+		"Primero los ecos pequeños y después el grande. Suri sabe con qué.",
+		"Cambia a Suri, usa la Rotación de Cultivos con cada eco y luego dos veces con el Espectro."
+	],
+	"waning_peak": [
+		"No es el frío lo que lo enfurece, es el calor que guarda la roca.",
+		"Tú llevas el manto, Ilan. Lo claro devuelve la luz.",
+		"Quédate con Ilan, busca el hueco de la avalancha y usa dos veces el Escudo de Albedo."
+	],
+	"greed_crypt": [
+		"La Sombra recuerda lo último que vio. ¿Qué pasa si cada vez ve algo distinto?",
+		"Hacen falta los cinco, uno tras otro y sin repetir a nadie.",
+		"Usa la habilidad eco, cambia con E, úsala otra vez y sigue así hasta encender las cinco marcas."
+	]
+}
